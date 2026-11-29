@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useState } from "react";
 import { useT } from "@/i18n";
-import { aiRecord, course, demoSite, exam, grading, lectureDates, lectureTime, tools, homeworks, lectures, policies, project, projectPrompt, scheduleEvents, week, type Homework } from "./content";
+import { aiRecord, course, demoSite, grading, lectureDates, lectureTime, tools, homeworks, lectures, policies, project, projectPrompt, scheduleEvents, week, type Homework } from "./content";
 
 type Route = "home" | "schedule" | "assignments" | "final" | "tools" | "policies" | `hw${number}`;
 
@@ -156,7 +156,7 @@ function Schedule() {
         </tbody>
       </table>
       <p className="course-note">
-        {t({ en: "HW7 and HW8 are due on Dec 22, the day before the final exam. The final project is due the same day at 23:59.", zh: "HW7、HW8 在 12 月 22 日（期末考试前一天）截止，期末大作业同一天 23:59 前提交。" })}
+        {t({ en: "HW7 and HW8 are due on Dec 22. The final project is due the same day at 23:59. There is no final exam.", zh: "HW7、HW8 在 12 月 22 日截止，期末大作业同一天 23:59 前提交。本课程不设期末考试。" })}
       </p>
     </section>
   );
@@ -327,37 +327,8 @@ function Final() {
   const s = (en: string, zh: string) => t({ en, zh });
   return (
     <>
-      <section aria-labelledby="exam">
-        <h2 id="exam">{s("Closed-book exam (30 points)", "闭卷考试（30 分）")}</h2>
-        <p>{t(exam.when)}</p>
-        <table className="course-table">
-          <thead>
-            <tr>
-              <th scope="col">{s("Type", "题型")}</th>
-              <th scope="col">{s("Questions", "题数")}</th>
-              <th scope="col">{s("Points each", "每题分值")}</th>
-              <th scope="col">{s("Total", "小计")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {exam.rows.map((r) => (
-              <tr key={r.item.en}>
-                <td>{t(r.item)}</td>
-                <td className="course-when">{r.n}</td>
-                <td className="course-when">{r.each}</td>
-                <td className="course-when">{r.total}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <ul className="plain-list">
-          {exam.notes.map((n) => (
-            <li key={n.en}>{t(n)}</li>
-          ))}
-        </ul>
-      </section>
       <section aria-labelledby="project">
-        <h2 id="project">{s("Final project (30 points): ", "期末大作业（30 分）：")}{t(project.title)}</h2>
+        <h2 id="project">{s("Final project (60 points): ", "期末大作业（60 分）：")}{t(project.title)}</h2>
         <p>{t(project.overview)}</p>
         <p>
           <strong>{s("Due: ", "截止：")}</strong>

@@ -81,7 +81,7 @@
     }));
   }
   function pct(v) { return (v * 100).toFixed(1) + '%'; }
-  function fmt3(v) { return v.toFixed(3); }
+  function fmt3(v) { return (Math.abs(v) < 5e-4 ? 0 : v).toFixed(3); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function css(name, fallback) { var v = window.TOOL ? window.TOOL.css(name) : ''; return v || fallback; }
   function tableSummary(t) {
@@ -147,9 +147,12 @@
     });
     return { title: t.title, cols: cols, rows: rows };
   }
-  function needClass(t) {
-    if (ML.yIdx(t) < 0) throw new Error(T('数据里没有目标列（要预测的类别）', 'The data has no target column (the class to predict)'));
-    if (t.cols[ML.yIdx(t)].type !== 'cat') throw new Error(T('目标列需要是类别型', 'The target column must be categorical'));
+  // 目标列是类别时做分类，是数值时做回归（2026-11-29 加回归，第3次作业房价预测用）
+  function needClass(t, def) {
+    if (ML.yIdx(t) < 0) throw new Error(T('数据里没有目标列（要预测的类别或数值）', 'The data has no target column (the class or number to predict)'));
+    def = def || {};
+    if (def.clsOnly && ML.isReg(t)) throw new Error(T('逻辑回归只能做分类。要预测房价这样的数，请用“线性回归”。', 'Logistic regression only classifies. To predict a number such as a price, use "Linear Regression".'));
+    if (def.regOnly && !ML.isReg(t)) throw new Error(T('线性回归用来预测一个数（例如房价）。目标列是类别时，请用逻辑回归、决策树等分类模型。', 'Linear regression predicts a number such as a price. For a categorical target, use a classifier such as Logistic Regression or Tree.'));
   }
   function noData() { return h('p', { class: 'ow-info', text: T('还没有输入数据。', 'No input data yet.') }); }
 
@@ -249,7 +252,7 @@
   }
 
   function treeSvg(model) {
-    var t = model.table, cls = model.classes, root = model.tree, sc = colorScale(t, ML.yIdx(t));
+    var t = model.table, cls = model.classes, root = model.tree, reg = !!model.reg, sc = reg ? { color: function () { return '#2f6dd0'; } } : colorScale(t, ML.yIdx(t));
     var BW = 150, BH = 62, GX = 22, GY = 56, leaves = 0, maxD = 0;
     (function lay(n, d) {
       n.depth = d; maxD = Math.max(maxD, d);
@@ -262,8 +265,8 @@
     var W = leaves * (BW + GX) + 20, H = (maxD + 1) * (BH + GY) + 20;
     var s = '<svg class="ow-svg tree" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">';
     (function draw(n) {
-      var x = n.cx + 10, y = n.depth * (BH + GY) + 10, total = n.dist.reduce(function (a, b) { return a + b; }, 0) || 1;
-      var k = cls.indexOf(n.label), share = n.dist[k] / total;
+      var x = n.cx + 10, y = n.depth * (BH + GY) + 10, total = reg ? n.n : (n.dist.reduce(function (a, b) { return a + b; }, 0) || 1);
+      var k = reg ? 0 : cls.indexOf(n.label), share = reg ? 1 : n.dist[k] / total;
       n.children.forEach(function (c) {
         var cx = c[1].cx + 10, cy = c[1].depth * (BH + GY) + 10;
         s += '<path d="M' + x + ',' + (y + BH) + ' C' + x + ',' + (y + BH + GY / 2) + ' ' + cx + ',' + (cy - GY / 2) + ' ' + cx + ',' + cy + '" class="branch" />';
@@ -272,12 +275,12 @@
       });
       s += '<g><rect x="' + (x - BW / 2) + '" y="' + y + '" width="' + BW + '" height="' + BH + '" rx="8" class="nodebox" stroke="' + sc.color(n.label) + '" stroke-width="2"/>';
       s += '<rect x="' + (x - BW / 2 + 4) + '" y="' + y + '" width="' + Math.max(0, (BW - 8) * share) + '" height="5" fill="' + sc.color(n.label) + '"/>';
-      s += '<text x="' + x + '" y="' + (y + 24) + '" text-anchor="middle" class="lab">' + esc(D(n.label)) + ' ' + (share * 100).toFixed(0) + '%</text>';
+      s += '<text x="' + x + '" y="' + (y + 24) + '" text-anchor="middle" class="lab">' + (reg ? T('平均 ', 'mean ') + (+n.value.toFixed(1)) : esc(D(n.label)) + ' ' + (share * 100).toFixed(0) + '%') + '</text>';
       s += '<text x="' + x + '" y="' + (y + 42) + '" text-anchor="middle" class="sub">' + T(total + ' 条', total + (total === 1 ? ' row' : ' rows')) + '</text>';
       if (!n.leaf) s += '<text x="' + x + '" y="' + (y + 57) + '" text-anchor="middle" class="q">' + esc(D(t.cols[n.f].name)) + '</text>';
       s += '</g>';
     })(root);
-    return { svg: s + '</svg>', leaves: leaves, depth: maxD, legend: legendHtml(sc) };
+    return { svg: s + '</svg>', leaves: leaves, depth: maxD, legend: reg ? '' : legendHtml(sc) };
   }
 
   // ---------- 组件 ----------
@@ -459,7 +462,7 @@
       inputs: [{ name: '数据', type: 'data' }], outputs: [{ name: '学习器', type: 'learner' }, { name: '模型', type: 'model' }],
       defaults: def.defaults,
       run: function (w, inp) {
-        var L = { name: w.title, fit: function (t) { needClass(t); return def.fit(t, w.params); } };
+        var L = { name: w.title, fit: function (t) { needClass(t, def); return def.fit(t, w.params); } };
         var out = { '学习器': L };
         w.summary = def.brief(w.params);
         if (inp['数据']) { var m = L.fit(inp['数据']); m.kind = def.kind; m.name = w.title; out['模型'] = m; }
@@ -470,6 +473,7 @@
         el.appendChild(h('p', { class: 'ow-info', text: T(def.explain, def.explainEn) }));
         if (w.out['模型']) {
           var n = w.inputs['数据'].rows.length;
+          if (def.extra) def.extra(w.out['模型'], el);
           el.appendChild(h('p', { class: 'ow-note', text: T('已用输入的 ' + n + ' 行数据训练出一个模型，可以连到“预测结果”或“树查看器”。',
             'A model has been trained on the ' + n + ' input rows. Connect it to "Predictions" or "Tree Viewer".') }));
         } else el.appendChild(h('p', { class: 'ow-note', text: T('把它的“学习器”连到“测试与评分”，就能和其他模型比成绩。',
@@ -500,7 +504,7 @@
     defaults: { k: 5, metric: 'euclidean', weights: 'uniform' },
     fit: function (t, p) { return ML.fitKnn(t, p); },
     brief: function (p) { return 'k = ' + p.k; },
-    explain: 'k 近邻不总结规律，只记住全部训练数据。来了新数据，就看离它最近的 k 个邻居多数是哪一类。k 太小时容易被个别标错的数据带偏。',
+    explain: 'k 近邻不总结规律，只记住全部训练数据。来了新数据，就看离它最近的 k 个邻居多数是哪一类；要预测一个数（例如房价）时，就取这 k 个邻居的平均值。k 太小时容易被个别标错的数据带偏。',
     explainEn: 'kNN does not look for rules. It simply remembers all the training data. For a new example, it checks which class most of its k nearest neighbors belong to. With a very small k, a few mislabeled examples can easily mislead it.',
     ui: function (w, el, ctx) {
       el.appendChild(box(T('邻居', 'Neighbors'), [spin(T('邻居个数 k', 'Number of neighbors k'), w.params.k, 1, 100, 1, function (v) { w.params.k = v; ctx.changed(); })]));
@@ -509,8 +513,25 @@
     }
   });
 
+  W.linreg = learner({
+    name: '线性回归', nameEn: 'Linear Regression', icon: 'LinearRegression.svg', kind: 'linreg', regOnly: true,
+    desc: '用加权求和预测一个数，例如房价。', descEn: 'Predict a number, such as a price, with a weighted sum.',
+    defaults: {},
+    fit: function (t) { return ML.fitLinReg(t, {}); },
+    brief: function () { return T('最小二乘', 'least squares'); },
+    explain: '线性回归给每个特征一个权重，加权求和再加一个常数，就是预测值。权重用最小二乘法定出来：让预测值和真实值之差的平方加起来最小。',
+    explainEn: 'Linear regression gives each feature a weight. The weighted sum plus a constant is the prediction. The weights are chosen by least squares: the sum of squared differences between predictions and true values is as small as possible.',
+    ui: function () {},
+    extra: function (m, el) {
+      var rows = m.coef.map(function (c) { return '<tr><td>' + esc(D(c.name)) + '</td><td>' + (c.w >= 0 ? '+' : '') + (+c.w.toPrecision(3)) + '</td></tr>'; }).join('');
+      el.appendChild(h('p', { class: 'ow-info', text: T('学到的公式：预测值 ＝ 下表每个特征 × 它的权重，加起来，再加常数 ' + (+m.intercept.toPrecision(4)) + '。权重的意思是：这个特征多 1，预测值多多少（其他特征不变）。',
+        'The learned formula: prediction = the sum of each feature times its weight below, plus the constant ' + (+m.intercept.toPrecision(4)) + '. A weight says how much the prediction rises when that feature goes up by 1, with the others held fixed.') }));
+      el.appendChild(h('div', { class: 'ow-scroll', html: '<table class="ow-grid score"><thead><tr><th>' + T('特征', 'Feature') + '</th><th>' + T('权重', 'Weight') + '</th></tr></thead><tbody>' + rows + '</tbody></table>' }));
+    }
+  });
+
   W.logit = learner({
-    name: '逻辑回归', nameEn: 'Logistic Regression', icon: 'LogisticRegression.svg', kind: 'logit', desc: '训练常用的线性分类模型。', descEn: 'Train a common linear classifier.',
+    name: '逻辑回归', nameEn: 'Logistic Regression', icon: 'LogisticRegression.svg', kind: 'logit', clsOnly: true, desc: '训练常用的线性分类模型。', descEn: 'Train a common linear classifier.',
     defaults: { cexp: 0 },
     fit: function (t, p) { return ML.fitLogit(t, { C: Math.pow(10, p.cexp) }); },
     brief: function (p) { return 'C = ' + +Math.pow(10, p.cexp).toPrecision(2); },
@@ -573,6 +594,7 @@
         el.appendChild(h('p', { class: 'ow-info', text: T('需要连接“数据”和至少一个“学习器”。', 'Connect "Data" and at least 1 "Learner".') }));
         return;
       }
+      if (res.reg) { regView(w, res, el); return; }
       var s = '<table class="ow-grid score"><thead><tr><th>' + T('模型', 'Model') + '</th><th>' + T('分类准确率 CA', 'Classification accuracy (CA)') + '</th><th>F1</th><th>' +
         T('精确率', 'Precision') + '</th><th>' + T('召回率', 'Recall') + '</th></tr></thead><tbody>';
       res.learners.forEach(function (L) {
@@ -592,12 +614,42 @@
     }
   };
 
+  // 回归的评分：平均误差、均方根误差、R²，再画“预测值—真实值”散点
+  function regView(w, res, el) {
+    var s = '<table class="ow-grid score"><thead><tr><th>' + T('模型', 'Model') + '</th><th>' + T('平均误差 MAE', 'Mean absolute error (MAE)') + '</th><th>' +
+      T('均方根误差 RMSE', 'Root mean squared error (RMSE)') + '</th><th>R²</th></tr></thead><tbody>';
+    res.learners.forEach(function (L) {
+      var sc = ML.scores(res, L);
+      s += '<tr' + (L.baseline ? ' style="color:var(--text-secondary)"' : '') + '><td>' + esc(OW.title(L.name)) + '</td><td>' + fmt3(sc.MAE) + '</td><td>' + fmt3(sc.RMSE) + '</td><td>' + fmt3(sc.R2) + '</td></tr>';
+    });
+    el.appendChild(h('div', { class: 'ow-scroll', html: s + '</tbody></table>' }));
+    el.appendChild(h('p', { class: 'ow-note', text: T('平均误差：预测值和真实值平均差多少，单位和目标列相同。R² 越接近 1 越好，等于 0 相当于都猜平均值。最后一行是参照：不看任何特征、都猜平均值，模型的误差要比它小才算学到了东西。',
+      'MAE: how far predictions are from the true values on average, in the target\'s unit. R² closer to 1 is better; 0 is no better than always guessing the mean. The last row is the baseline that ignores all features and always guesses the mean. A model must beat it to have learned anything.') }));
+    var Ls = res.learners.filter(function (L) { return !L.baseline; });
+    var all = []; Ls.forEach(function (L) { all = all.concat(L.actual, L.predicted); });
+    var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all), W = 420, H = 360, P = 46;
+    var sx = function (v) { return P + (v - lo) / (hi - lo || 1) * (W - P - 10); }, sy = function (v) { return H - P - (v - lo) / (hi - lo || 1) * (H - P - 10); };
+    var g = '<svg class="ow-svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">' +
+      '<line x1="' + sx(lo) + '" y1="' + sy(lo) + '" x2="' + sx(hi) + '" y2="' + sy(hi) + '" stroke="#999" stroke-dasharray="5 4"/>' +
+      '<line x1="' + P + '" y1="' + (H - P) + '" x2="' + (W - 10) + '" y2="' + (H - P) + '" stroke="#999"/><line x1="' + P + '" y1="10" x2="' + P + '" y2="' + (H - P) + '" stroke="#999"/>' +
+      '<text x="' + (W / 2) + '" y="' + (H - 12) + '" text-anchor="middle" class="sub">' + T('真实值', 'True value') + '</text>' +
+      '<text x="14" y="' + (H / 2) + '" text-anchor="middle" class="sub" transform="rotate(-90 14 ' + (H / 2) + ')">' + T('预测值', 'Predicted') + '</text>' +
+      '<text x="' + P + '" y="' + (H - P + 16) + '" text-anchor="middle" class="sub">' + (+lo.toPrecision(3)) + '</text><text x="' + (W - 10) + '" y="' + (H - P + 16) + '" text-anchor="end" class="sub">' + (+hi.toPrecision(3)) + '</text>';
+    Ls.forEach(function (L, k) {
+      L.actual.forEach(function (a, i) { g += '<circle cx="' + sx(a).toFixed(1) + '" cy="' + sy(L.predicted[i]).toFixed(1) + '" r="2.6" fill="' + PALETTE[k % PALETTE.length] + '" fill-opacity="0.55"/>'; });
+    });
+    el.appendChild(h('div', { class: 'ow-scroll', html: g + '</svg>' }));
+    el.appendChild(h('div', { html: '<div class="ow-legend">' + Ls.map(function (L, k) { return '<span><i style="background:' + PALETTE[k % PALETTE.length] + '"></i>' + esc(OW.title(L.name)) + '</span>'; }).join('') + '</div>' }));
+    el.appendChild(h('p', { class: 'ow-note', text: T('每个点是一条数据：横坐标是真实值，纵坐标是模型的预测。点越贴近虚线（预测＝真实），预测越准。',
+      'Each dot is one row: the true value across, the prediction up. The closer the dots are to the dashed line (prediction = truth), the better.') }));
+  }
+
   W.cm = {
     name: '混淆矩阵', nameEn: 'Confusion Matrix', cat: '评估', icon: 'ConfusionMatrix.svg', desc: '查看分类模型的正确和错误预测。', descEn: 'See which predictions of a classifier are right and which are wrong.',
     inputs: [{ name: '评估结果', type: 'eval' }], outputs: [], defaults: { learner: 0, show: 'count' },
     run: function (w, inp) { w.summary = ''; return {}; },
     ui: function (w, el, ctx) {
-      var res = w.inputs['评估结果']; if (!res) return;
+      var res = w.inputs['评估结果']; if (!res || res.reg) return;
       if (w.params.learner >= res.learners.length) w.params.learner = 0;
       el.appendChild(box(T('模型', 'Model'), [radios('l' + w.id, res.learners.map(function (L, i) { return [i, OW.title(L.name)]; }), w.params.learner, function (v) { w.params.learner = +v; ctx.redraw(); })]));
       el.appendChild(box(T('显示', 'Show'), [select([['count', T('样本数', 'Number of rows')], ['row', T('占真实类别的比例', 'Share of the actual class')], ['col', T('占预测类别的比例', 'Share of the predicted class')]], w.params.show, function (v) { w.params.show = v; ctx.redraw(); })]));
@@ -605,6 +657,7 @@
     view: function (w, el) {
       var res = w.inputs['评估结果'];
       if (!res) { el.appendChild(h('p', { class: 'ow-info', text: T('把“测试与评分”的评估结果连到这里。', 'Connect the Evaluation Results of "Test and Score" here.') })); return; }
+      if (res.reg) { el.appendChild(h('p', { class: 'ow-info', text: T('混淆矩阵只用于分类。预测房价这样的数，请看“测试与评分”里的平均误差和散点图。', 'A confusion matrix is only for classification. For a number such as a price, see the error and the scatter plot in "Test and Score".') })); return; }
       var L = res.learners[w.params.learner] || res.learners[0], m = ML.confusion(res, L), cls = res.classes;
       var rowSum = m.map(function (r) { return r.reduce(function (a, b) { return a + b; }, 0); });
       var colSum = cls.map(function (_, j) { return m.reduce(function (a, r) { return a + r[j]; }, 0); });
@@ -631,6 +684,20 @@
       var t = w.inputs['数据'], ms = w.inputs['模型'] || [];
       if (!t || !ms.length) { el.appendChild(h('p', { class: 'ow-info', text: T('需要连接“数据”和至少一个“模型”（决策树等组件在有数据输入时会输出模型）。', 'Connect "Data" and at least 1 "Model". A learner such as Tree outputs a model once it has input data.') })); return; }
       var y = ML.yIdx(t);
+      if (ms[0].reg) {
+        var pv = ms.map(function (m) { return ML.align(m.table, t).map(function (r) { return m.reg ? ML.predict(m, r) : null; }); });
+        var hd = ms.map(function (m) { return '<th class="pred">' + esc(OW.title(m.name)) + '</th>'; }).join('');
+        var info = ms.map(function (m, k) {
+          if (y < 0 || !m.reg) return '';
+          var e = 0; t.rows.forEach(function (r, i) { e += Math.abs(pv[k][i] - r[y]); });
+          return T(OW.title(m.name) + ' 平均误差 ' + fmt3(e / t.rows.length), OW.title(m.name) + ': mean absolute error ' + fmt3(e / t.rows.length));
+        }).filter(Boolean);
+        if (info.length) el.appendChild(h('p', { class: 'ow-info', text: info.join(T('；', '. ')) + T('。', '.') }));
+        el.appendChild(h('div', { class: 'ow-scroll', html: dataTableHtml(t, 500, hd, function (r, i) {
+          return pv.map(function (p) { return '<td class="pred">' + (p[i] === null ? '' : (+p[i].toFixed(1))) + (y >= 0 && p[i] !== null ? ' <span class="conf">' + (p[i] - r[y] >= 0 ? '+' : '') + (+(p[i] - r[y]).toFixed(1)) + '</span>' : '') + '</td>'; }).join('');
+        }) }));
+        return;
+      }
       // 每条预测带上模型的把握：逻辑回归是概率，k 近邻是票数占比，决策树是叶子里的占比
       var conf = ms.map(function (m) { return ML.align(m.table, t).map(function (r) { var d = m.dist(r); return Math.max.apply(null, d); }); });
       var rows = ms.map(function (m) { return ML.align(m.table, t).map(function (r) { return ML.predict(m, r); }); });
@@ -662,11 +729,13 @@
       var r = treeSvg(m);
       el.appendChild(h('p', { class: 'ow-info', text: T('一共 ' + r.depth + ' 层，' + r.leaves + ' 个最终判断。每个方框写着多数类别、它所占的比例和落到这里的数据条数，方框底部是下一步要问的特征。',
         'Depth ' + r.depth + ', ' + r.leaves + ' final decisions. Each box shows the majority class, its share and the number of rows that reach the box. The bottom line of a box names the feature asked next.') }));
+      if (m.reg) el.lastChild.textContent = T('一共 ' + r.depth + ' 层，' + r.leaves + ' 个最终预测。每个方框写着落到这里的数据的平均值和条数，方框底部是下一步要问的特征。预测时，新数据走到哪个方框，就猜那个平均值。',
+        'Depth ' + r.depth + ', ' + r.leaves + ' final predictions. Each box shows the mean value and the number of rows that reach it. The bottom line names the feature asked next. A new row gets the mean of the box it ends in.');
       el.appendChild(h('div', { class: 'ow-scroll tree-wrap', html: r.svg }));
       el.appendChild(h('div', { html: r.legend }));
       // 第一个问题下各分支、各类别的条数：用熵手算信息增益时要用
       var root = m.tree, cls = m.classes;
-      if (!root.leaf) {
+      if (!root.leaf && !m.reg) {
         var row = function (name, n) {
           var tot = n.dist.reduce(function (a, b) { return a + b; }, 0);
           return '<tr><th>' + esc(name) + '</th>' + n.dist.map(function (k) { return '<td>' + k + '</td>'; }).join('') + '<td>' + tot + '</td></tr>';
@@ -765,7 +834,7 @@
     widgets: W, h: h, PALETTE: PALETTE, T: T, D: D, ch: ch, title: title, wname: wname,
     wdesc: function (type) { var d = W[type]; return isEn() && d.descEn ? d.descEn : d.desc; },
     cat: function (c) { return isEn() && CAT_EN[c] ? CAT_EN[c] : c; },
-    order: [['数据', ['file', 'table', 'select', 'sampler']], ['可视化', ['scatter', 'box', 'treeview']], ['建模', ['tree', 'knn', 'logit', 'forest']],
+    order: [['数据', ['file', 'table', 'select', 'sampler']], ['可视化', ['scatter', 'box', 'treeview']], ['建模', ['linreg', 'tree', 'knn', 'logit', 'forest']],
       ['评估', ['test', 'cm', 'pred']], ['无监督', ['pca', 'kmeans']]],
     catColor: { '数据': '#ffd39f', '可视化': '#ffb7b1', '建模': '#fac1d9', '评估': '#c3f3f3', '无监督': '#cae1ef' }
   };

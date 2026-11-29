@@ -38,7 +38,9 @@
     if (c.order) out.sort(function (a, b) { return c.order.indexOf(a) - c.order.indexOf(b); });
     return out;
   }
-  function classes(t) { var y = yIdx(t); return y < 0 ? [] : levels(t, y); }
+  function classes(t) { var y = yIdx(t); return y < 0 || isReg(t) ? [] : levels(t, y); }
+  // 目标列是数值时做回归（预测一个数，例如房价），否则做分类
+  function isReg(t) { var y = yIdx(t); return y >= 0 && t.cols[y].type === 'num'; }
   function copyTable(t, rows, title) {
     return { title: title || t.title, cols: t.cols.map(function (c) { return Object.assign({}, c); }), rows: rows || t.rows.slice() };
   }
@@ -108,6 +110,7 @@
 
   // ---------- 决策树：按信息增益选问题；类别特征多路分叉，数值特征按阈值二分 ----------
   function fitTree(t, opt) {
+    if (isReg(t)) return fitRegTree(t, opt);
     var y = yIdx(t), cls = classes(t), F = feats(t), rand = opt.rand || rng(1);
     function grow(rows, used, depth) {
       var c = counts(rows, y, cls), maj = cls[argmax(c)];
@@ -176,6 +179,7 @@
 
   // ---------- k 近邻 ----------
   function fitKnn(t, opt) {
+    if (isReg(t)) return fitKnnReg(t, opt);
     var y = yIdx(t), cls = classes(t), enc = encoder(t, opt.normalize !== false);
     var pts = t.rows.map(function (r) { return { x: enc(r), c: cls.indexOf(r[y]) }; });
     var k = Math.max(1, Math.min(opt.k, pts.length));
@@ -236,6 +240,7 @@
 
   // ---------- 随机森林 ----------
   function fitForest(t, opt) {
+    if (isReg(t)) return fitForestReg(t, opt);
     var rand = rng(opt.seed || 42), cls = classes(t), trees = [];
     var mtry = opt.mtry || Math.max(1, Math.round(Math.sqrt(feats(t).length)));
     for (var i = 0; i < opt.n; i++) {
@@ -257,7 +262,121 @@
     };
   }
 
-  function predict(model, r) { return model.classes[argmax(model.dist(r))]; }
+  // ---------- 回归（2026-11-29 加，第3次作业房价预测用）：预测一个数 ----------
+  function yVals(rows, y) { return rows.map(function (r) { return r[y]; }).filter(function (v) { return !isMissing(v); }); }
+  function mean(a) { return a.length ? a.reduce(function (s, v) { return s + v; }, 0) / a.length : 0; }
+  // 线性回归：最小二乘（加很小的岭惩罚保证可解）。数值特征先标准化，结果换回原单位，方便读“每多 1，房价多多少”
+  function fitLinReg(t, opt) {
+    var y = yIdx(t), F = feats(t), names = [], cols = [];
+    F.forEach(function (f) {
+      if (t.cols[f].type === 'num') {
+        var v = t.rows.map(function (r) { return r[f]; }).filter(function (x) { return !isMissing(x); });
+        var m = mean(v), sd = Math.sqrt(mean(v.map(function (x) { return (x - m) * (x - m); }))) || 1;
+        cols.push({ f: f, m: m, s: sd }); names.push(t.cols[f].name);
+      } else levels(t, f).slice(1).forEach(function (lv) { cols.push({ f: f, lv: lv, m: 0, s: 1 }); names.push(t.cols[f].name + '=' + lv); });
+    });
+    function enc(r) { return cols.map(function (c) { var v = r[c.f]; if (c.lv !== undefined) return v === c.lv ? 1 : 0; return isMissing(v) ? 0 : (v - c.m) / c.s; }).concat([1]); }
+    var rows = t.rows.filter(function (r) { return !isMissing(r[y]); });
+    var X = rows.map(enc), Y = rows.map(function (r) { return r[y]; }), D = cols.length + 1, lam = opt.alpha === undefined ? 1e-6 : opt.alpha;
+    var A = [], b = [];
+    for (var i = 0; i < D; i++) { A.push([]); b.push(0); for (var j = 0; j < D; j++) A[i].push(i === j && i < D - 1 ? lam * X.length : 0); }
+    X.forEach(function (x, n) { for (var i = 0; i < D; i++) { b[i] += x[i] * Y[n]; for (var j = 0; j < D; j++) A[i][j] += x[i] * x[j]; } });
+    for (var c = 0; c < D; c++) {  // 高斯消元
+      var p = c; for (var k = c + 1; k < D; k++) if (Math.abs(A[k][c]) > Math.abs(A[p][c])) p = k;
+      var tmp = A[c]; A[c] = A[p]; A[p] = tmp; var tb = b[c]; b[c] = b[p]; b[p] = tb;
+      if (Math.abs(A[c][c]) < 1e-12) continue;
+      for (var k2 = 0; k2 < D; k2++) if (k2 !== c) { var fct = A[k2][c] / A[c][c]; for (var j2 = c; j2 < D; j2++) A[k2][j2] -= fct * A[c][j2]; b[k2] -= fct * b[c]; }
+    }
+    var w = b.map(function (v, i) { return Math.abs(A[i][i]) < 1e-12 ? 0 : v / A[i][i]; });
+    var coef = cols.map(function (c, i) { return { name: names[i], w: w[i] / c.s }; });
+    var icpt = w[D - 1] - cols.reduce(function (s, c, i) { return s + (c.lv === undefined ? w[i] * c.m / c.s : 0); }, 0);
+    return { reg: true, table: t, coef: coef, intercept: icpt,
+      value: function (r) { var x = enc(r), s = 0; for (var i = 0; i < D; i++) s += w[i] * x[i]; return s; } };
+  }
+  function fitKnnReg(t, opt) {
+    var y = yIdx(t), enc = encoder(t, opt.normalize !== false);
+    var pts = t.rows.filter(function (r) { return !isMissing(r[y]); }).map(function (r) { return { x: enc(r), v: r[y] }; });
+    var k = Math.max(1, Math.min(opt.k, pts.length));
+    return { reg: true, table: t, value: function (r) {
+      var q = enc(r);
+      var d = pts.map(function (p) {
+        var s = 0; for (var i = 0; i < q.length; i++) { var diff = p.x[i] - q[i]; s += opt.metric === 'manhattan' ? Math.abs(diff) : diff * diff; }
+        return { d: opt.metric === 'manhattan' ? s : Math.sqrt(s), v: p.v };
+      }).sort(function (a, b) { return a.d - b.d; });
+      var cut = d[k - 1].d + 1e-12, sw = 0, sv = 0;
+      d.forEach(function (o) { if (o.d <= cut) { var wt = opt.weights === 'distance' ? 1 / (o.d + 1e-9) : 1; sw += wt; sv += wt * o.v; } });
+      return sv / sw;
+    } };
+  }
+  // 回归树：每次挑让各组房价最整齐（平方误差下降最多）的问题，叶子给出这一组的平均值
+  function fitRegTree(t, opt) {
+    var y = yIdx(t), F = feats(t), rand = opt.rand || rng(1);
+    function sse(rows) { var m = mean(rows.map(function (r) { return r[y]; })); return rows.reduce(function (s, r) { return s + (r[y] - m) * (r[y] - m); }, 0); }
+    function grow(rows, used, depth) {
+      var vals = rows.map(function (r) { return r[y]; });
+      var node = { n: rows.length, value: mean(vals), leaf: true };
+      if (depth >= opt.maxDepth || rows.length < opt.minSplit || rows.length < 2) return node;
+      var cand = F.filter(function (f) { return !(t.cols[f].type === 'cat' && used.indexOf(f) >= 0); });
+      if (opt.mtry && cand.length > opt.mtry) cand = shuffled(cand.length, rand).slice(0, opt.mtry).sort(function (a, b) { return a - b; }).map(function (i) { return cand[i]; });
+      var base = sse(rows), best = null;
+      cand.forEach(function (f) {
+        var known = rows.filter(function (r) { return !isMissing(r[f]); });
+        if (known.length < 2) return;
+        if (t.cols[f].type === 'cat') {
+          var groups = {}; known.forEach(function (r) { (groups[r[f]] = groups[r[f]] || []).push(r); });
+          var keys = Object.keys(groups);
+          if (keys.length < 2 || keys.some(function (k) { return groups[k].length < opt.minLeaf; })) return;
+          var g = base - keys.reduce(function (a, k) { return a + sse(groups[k]); }, 0);
+          if (!best || g > best.gain + 1e-9) best = { gain: g, f: f, cat: true, groups: groups };
+        } else {
+          var sorted = known.slice().sort(function (a, b) { return a[f] - b[f]; }), n = sorted.length;
+          var tot = 0, tot2 = 0; sorted.forEach(function (r) { tot += r[y]; tot2 += r[y] * r[y]; });
+          var ls = 0, ls2 = 0;
+          for (var i = 0; i + 1 < n; i++) {
+            ls += sorted[i][y]; ls2 += sorted[i][y] * sorted[i][y];
+            if (sorted[i][f] === sorted[i + 1][f]) continue;
+            var nl = i + 1, nr = n - nl;
+            if (nl < opt.minLeaf || nr < opt.minLeaf) continue;
+            var rs = tot - ls, rs2 = tot2 - ls2;
+            var g2 = base - ((ls2 - ls * ls / nl) + (rs2 - rs * rs / nr));
+            if (!best || g2 > best.gain + 1e-9) best = { gain: g2, f: f, cat: false, th: (sorted[i][f] + sorted[i + 1][f]) / 2 };
+          }
+        }
+      });
+      if (!best || best.gain <= 1e-9) return node;
+      node.leaf = false; node.f = best.f; node.cat = best.cat;
+      if (best.cat) { node.kids = {}; Object.keys(best.groups).sort().forEach(function (k) { node.kids[k] = grow(best.groups[k], used.concat([best.f]), depth + 1); }); }
+      else {
+        node.th = best.th;
+        node.left = grow(rows.filter(function (r) { return !isMissing(r[best.f]) && r[best.f] <= best.th; }), used, depth + 1);
+        node.right = grow(rows.filter(function (r) { return !isMissing(r[best.f]) && r[best.f] > best.th; }), used, depth + 1);
+      }
+      return node;
+    }
+    var root = grow(t.rows.filter(function (r) { return !isMissing(r[y]); }), [], 0);
+    return { reg: true, tree: root, table: t, value: function (r) {
+      var n = root;
+      while (!n.leaf) {
+        var v = r[n.f]; if (isMissing(v)) break;
+        var next = n.cat ? n.kids[v] : (v <= n.th ? n.left : n.right);
+        if (!next || next.n === 0) break;
+        n = next;
+      }
+      return n.value;
+    } };
+  }
+  function fitForestReg(t, opt) {
+    var rand = rng(opt.seed || 42), trees = [];
+    var mtry = opt.mtry || Math.max(1, Math.round(feats(t).length / 3));
+    for (var i = 0; i < opt.n; i++) {
+      var boot = []; for (var j = 0; j < t.rows.length; j++) boot.push(t.rows[Math.floor(rand() * t.rows.length)]);
+      trees.push(fitRegTree(copyTable(t, boot), { maxDepth: opt.maxDepth || 99, minSplit: 2, minLeaf: 1, mtry: mtry, rand: rand }));
+    }
+    return { reg: true, table: t, value: function (r) { return mean(trees.map(function (m) { return m.value(r); })); } };
+  }
+  function fitMean(t) { var y = yIdx(t), m = mean(yVals(t.rows, y)); return { reg: true, table: t, value: function () { return m; } }; }
+
+  function predict(model, r) { return model.reg ? model.value(r) : model.classes[argmax(model.dist(r))]; }
 
   // ---------- 评估 ----------
   function stratifiedFolds(t, K, seed) {
@@ -288,21 +407,28 @@
     } else if (opt.method === 'test') {
       splits.push({ train: data, test: align(data, testData) });
     }
-    var cls = classes(data);
-    if (testData) classes(testData).forEach(function (c) { if (cls.indexOf(c) < 0) cls.push(c); });
+    var cls = classes(data), reg = isReg(data);
+    if (testData && !reg) classes(testData).forEach(function (c) { if (cls.indexOf(c) < 0) cls.push(c); });
+    // 回归时多算一行参照：不看任何特征、都猜训练数据的平均值。模型的误差要比它小，才算学到了东西
+    if (reg) learners = learners.concat([{ name: T('参照：都猜平均值', 'Baseline: always guess the mean'), baseline: true, fit: fitMean }]);
     return {
-      classes: cls,
+      classes: cls, reg: reg,
       learners: learners.map(function (L) {
         var actual = [], predicted = [];
         splits.forEach(function (s) {
           var m = L.fit(s.train);
           s.test.forEach(function (r) { actual.push(r[y]); predicted.push(predict(m, r)); });
         });
-        return { name: L.name, actual: actual, predicted: predicted };
+        return { name: L.name, baseline: !!L.baseline, actual: actual, predicted: predicted };
       })
     };
   }
   function scores(res, L) {
+    if (res.reg) {
+      var nn = L.actual.length, ae = 0, se = 0, m0 = mean(L.actual), st = 0;
+      L.actual.forEach(function (a, i) { var e = L.predicted[i] - a; ae += Math.abs(e); se += e * e; st += (a - m0) * (a - m0); });
+      return { MAE: ae / nn, RMSE: Math.sqrt(se / nn), R2: st ? 1 - se / st : 0 };
+    }
     var n = L.actual.length, ok = 0, f1 = 0, prec = 0, rec = 0;
     L.actual.forEach(function (a, i) { if (a === L.predicted[i]) ok++; });
     res.classes.forEach(function (c) {
@@ -410,7 +536,7 @@
   window.ML = {
     rng: rng, shuffled: shuffled, isMissing: isMissing, feats: feats, yIdx: yIdx, levels: levels, classes: classes,
     copyTable: copyTable, align: align, parseText: parseText,
-    fitTree: fitTree, fitKnn: fitKnn, fitLogit: fitLogit, fitForest: fitForest, predict: predict,
+    fitTree: fitTree, fitKnn: fitKnn, fitLogit: fitLogit, fitForest: fitForest, fitLinReg: fitLinReg, isReg: isReg, predict: predict,
     evaluate: evaluate, scores: scores, confusion: confusion, pca: pca, kmeans: kmeans
   };
 })();
