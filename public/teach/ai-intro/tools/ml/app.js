@@ -58,6 +58,25 @@
     }
     return false;
   }
+  // 模型要直接拿到数据才会训练出来。学生常只把数据接给“测试与评分”，
+  // 这时把同一份数据也接给这个模型，并提示一句。
+  function feedModel(a) {
+    if (!def(a).inputs.some(function (i) { return i.name === '数据'; })) return;
+    if (state.links.some(function (l) { return l.to === a.id && l.toCh === '数据'; })) return;
+    var src = null;
+    state.links.forEach(function (l) {
+      if (src || l.from !== a.id || l.fromCh !== '学习器') return;
+      state.links.forEach(function (m) { if (!src && m.to === l.to && m.toCh === '数据') src = { id: m.from, ch: m.fromCh }; });
+    });
+    if (!src) {
+      var files = state.nodes.filter(function (n) { return n.type === 'file'; });
+      if (files.length === 1) src = { id: files[0].id, ch: '数据' };
+    }
+    if (!src || wouldCycle(node(src.id), a)) return;
+    addLink(node(src.id), src.ch, a, '数据');
+    toast(T('“' + a.title + '”要直接拿到数据才能训练出模型，已把“' + node(src.id).title + '”的数据也接给它',
+      '"' + OW.title(a.title) + '" needs data of its own to train a model, so the data from "' + OW.title(node(src.id).title) + '" now goes into it too'));
+  }
   function connect(a, b, px, py, existing) {
     if (a === b) return;
     if (wouldCycle(a, b)) { toast(T('不能连成一个圈', 'Links cannot form a loop')); return; }
@@ -69,7 +88,9 @@
     var same = pool.filter(function (p) { return p.from === p.to; });
     var done = function (p) {
       if (existing) state.links = state.links.filter(function (l) { return l !== existing; });
-      addLink(a, p.from, b, p.to); changed();
+      addLink(a, p.from, b, p.to);
+      if (state.links.some(function (l) { return l.from === a.id && l.fromCh === '模型'; })) feedModel(a);
+      changed();
     };
     if (!existing && same.length === 1) return done(same[0]);
     if (!existing && pool.length === 1) return done(pool[0]);

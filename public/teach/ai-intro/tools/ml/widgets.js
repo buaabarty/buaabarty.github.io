@@ -657,7 +657,8 @@
     },
     view: function (w, el) {
       var m = w.inputs['树模型'];
-      if (!m) { el.appendChild(h('p', { class: 'ow-info', text: T('把一个有数据输入的“决策树”的“模型”连到这里。', 'Connect the "Model" output of a "Tree" that has input data.') })); return; }
+      if (!m) { el.appendChild(h('p', { class: 'ow-info', text: T('还没有树可以画。树查看器要连在“决策树”的“模型”输出上，而且这个决策树自己也要接上数据：把“文件”直接连到“决策树”。只连到“测试与评分”时，决策树不会长出一棵完整的树。',
+        'There is no tree to draw yet. Connect the "Model" output of a "Tree" here, and give that Tree its own data by linking "File" straight to it. A Tree linked only to "Test and Score" does not grow a full tree.') })); return; }
       var r = treeSvg(m);
       el.appendChild(h('p', { class: 'ow-info', text: T('一共 ' + r.depth + ' 层，' + r.leaves + ' 个最终判断。每个方框写着多数类别、它所占的比例和落到这里的数据条数，方框底部是下一步要问的特征。',
         'Depth ' + r.depth + ', ' + r.leaves + ' final decisions. Each box shows the majority class, its share and the number of rows that reach the box. The bottom line of a box names the feature asked next.') }));
