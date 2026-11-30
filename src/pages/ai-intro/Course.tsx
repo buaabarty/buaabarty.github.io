@@ -156,7 +156,7 @@ function Schedule() {
         </tbody>
       </table>
       <p className="course-note">
-        {t({ en: "HW7 and HW8 are due on Dec 22, the day before the final exam. The final project is due the same day at 23:59.", zh: "HW7、HW8 在 12 月 22 日（期末考试前一天）截止，期末大作业同一天 23:59 前提交。" })}
+        {t({ en: "HW7 and HW8 are due on Dec 22. The final project is due the same day at 23:59. The closed-book exam will be announced later, after New Year's Day at the earliest.", zh: "HW7、HW8 在 12 月 22 日截止，期末大作业同一天 23:59 前提交。闭卷考试时间另行通知，最早在元旦之后。" })}
       </p>
     </section>
   );
