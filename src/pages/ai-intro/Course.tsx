@@ -77,6 +77,8 @@ function CourseHome() {
           <a href={demoSite.href} target="_blank" rel="noopener">{t({ en: "Demo site", zh: "课堂演示站" })}</a>
           {" · "}
           <a href={demoSite.replays} target="_blank" rel="noopener">{t({ en: "Class replays", zh: "课堂回放" })}</a>
+          {" · "}
+          <a href={exam.mock} target="_blank" rel="noopener">{t({ en: "Mock final exam", zh: "期末模拟测验" })}</a>
         </p>
       </section>
       <section aria-labelledby="prereqs">
@@ -330,6 +332,12 @@ function Final() {
       <section aria-labelledby="exam">
         <h2 id="exam">{s("Closed-book exam (30 points)", "闭卷考试（30 分）")}</h2>
         <p>{t(exam.when)}</p>
+        <p>
+          <a href={exam.mock} target="_blank" rel="noopener">
+            <strong>{s("Take the online mock exam", "在线做一遍期末模拟测验")}</strong>
+          </a>
+          {s(": 40 minutes, same format as the real exam, scored as soon as you submit.", "：40 分钟，题型题量与正式考试相同，交卷即出分和解析。")}
+        </p>
         <table className="course-table">
           <thead>
             <tr>

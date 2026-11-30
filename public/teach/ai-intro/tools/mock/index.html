@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>期末模拟测验</title>
+  <link rel="stylesheet" href="../common/tool.css">
+  <script src="../common/tool.js"></script>
+  <style>
+    .wrap { max-width: 820px; margin: 0 auto; }
+    .card { border: 1px solid var(--border-subtle); border-radius: var(--radius-panel); background: var(--surface); padding: 18px 20px; margin-bottom: 14px; }
+    .card h2 { font-family: var(--font-display); font-size: var(--text-lg); margin: 0 0 8px; }
+    .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 12px 0 16px; }
+    .facts div { border: 1px solid var(--border-subtle); border-radius: var(--radius-control); padding: 10px; text-align: center; }
+    .facts b { display: block; font-family: var(--font-display); font-size: var(--text-xl); }
+    .facts span { color: var(--text-secondary); font-size: var(--text-sm); }
+    .hidden { display: none !important; }
+    .bar { position: sticky; top: 0; z-index: 5; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+           background: var(--background); border-bottom: 1px solid var(--border-subtle); padding: 10px 0; margin-bottom: 14px; }
+    .bar .clock { font-family: var(--font-display); font-size: var(--text-lg); font-variant-numeric: tabular-nums; }
+    .bar .clock.low { color: var(--tone-rose); }
+    .sec { font-family: var(--font-display); font-size: var(--text-lg); margin: 22px 0 10px; }
+    .q { border: 1px solid var(--border-subtle); border-radius: var(--radius-panel); background: var(--surface); padding: 14px 16px; margin-bottom: 10px; }
+    .q .no { color: var(--text-secondary); font-size: var(--text-sm); margin-bottom: 4px; }
+    .q p { margin: 0 0 8px; }
+    .q pre { background: var(--surface-muted); border-radius: var(--radius-control); padding: 10px 12px; overflow-x: auto; font-size: var(--text-sm); margin: 0 0 8px; }
+    .q table { border-collapse: collapse; margin: 0 0 8px; font-size: var(--text-sm); }
+    .q td { border: 1px solid var(--border-subtle); padding: 4px 10px; }
+    .q tr:first-child td { font-weight: 600; background: var(--surface-muted); }
+    .opt { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: var(--radius-control); border: 1px solid transparent; cursor: pointer; }
+    .opt:hover { background: var(--surface-muted); }
+    .opt input { margin-top: 3px; flex: 0 0 auto; }
+    .done .opt { cursor: default; }
+    .done .opt:hover { background: transparent; }
+    .opt.right { border-color: var(--tone-green); background: color-mix(in oklab, var(--tone-green) 12%, var(--surface)); }
+    .opt.wrong { border-color: var(--tone-rose); background: color-mix(in oklab, var(--tone-rose) 12%, var(--surface)); }
+    .why { margin-top: 8px; padding: 8px 10px; border-radius: var(--radius-control); background: var(--surface-muted); font-size: var(--text-sm); }
+    .mark { font-weight: 600; }
+    .mark.ok { color: var(--tone-green); }
+    .mark.no { color: var(--tone-rose); }
+    .score { font-family: var(--font-display); font-size: 44px; font-weight: 700; line-height: 1.1; }
+    .lec { width: 100%; border-collapse: collapse; font-size: var(--text-sm); margin-top: 10px; }
+    .lec th, .lec td { border-bottom: 1px solid var(--border-subtle); padding: 6px 8px; text-align: left; }
+    .lec td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .hint { color: var(--text-secondary); font-size: var(--text-sm); }
+    @media (max-width: 560px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  </style>
+</head>
+<body data-title-zh="期末模拟测验" data-title-en="Mock Final Exam">
+  <main class="app-shell">
+    <div class="wrap">
+      <section id="start" class="card">
+        <h2 data-en="Try the final exam once before the real one">考前先做一遍，心里有底</h2>
+        <p data-en="Same format as the real closed-book exam on Xuexitong: single choice and true or false only. The questions are in Chinese.">题型、题量和时长都和正式的学习通闭卷考试一样，只有单选和判断。</p>
+        <div class="facts">
+          <div><b>40</b><span data-en="minutes">分钟</span></div>
+          <div><b>30</b><span data-en="single choice">道单选</span></div>
+          <div><b>20</b><span data-en="true or false">道判断</span></div>
+          <div><b>100</b><span data-en="points, 2 each">分，每题 2 分</span></div>
+        </div>
+        <ul class="hint">
+          <li data-en="These questions will not appear in the real exam. The real exam asks about the same ideas in other situations.">这些题不会出现在正式考试中。正式考试考的是同样的知识点，换了别的情境。</li>
+          <li data-en="After you submit, you see your score, the correct answers, and an explanation for each question. You can take it again as many times as you like.">交卷后马上看到分数、正确答案和每道题的解析，可以反复做。</li>
+          <li data-en="Nothing is uploaded or recorded. Your answers stay in this browser and do not count toward your grade.">不上传、不记录、不计分，答案只保存在你自己的浏览器里。</li>
+        </ul>
+        <div class="row">
+          <button type="button" class="primary" id="go" data-en="Start (40-minute timer)">开始（计时 40 分钟）</button>
+          <button type="button" id="resume" class="hidden" data-en="Continue where I left off">接着上次做</button>
+        </div>
+      </section>
+
+      <section id="result" class="card hidden">
+        <h2 data-en="Your result">本次成绩</h2>
+        <div class="score" id="score"></div>
+        <p class="hint" id="scoreNote"></p>
+        <table class="lec">
+          <thead><tr><th data-en="Lecture">讲次</th><th class="n" data-en="Correct">答对</th></tr></thead>
+          <tbody id="byLec"></tbody>
+        </table>
+        <p class="hint" data-en="Wrong answers are marked in red below, with the correct answer in green. Read the explanation, then go back to that lecture's slides or replay.">下面错题标红、正确答案标绿。看完解析，再回到对应那一讲的课件或课堂回放复习。</p>
+        <div class="row">
+          <button type="button" class="primary" id="again" data-en="Take it again">再做一遍</button>
+          <button type="button" id="onlyWrong" data-en="Show wrong answers only">只看错题</button>
+        </div>
+      </section>
+
+      <div id="bar" class="bar hidden">
+        <span class="clock" id="clock">40:00</span>
+        <span class="hint" id="count"></span>
+        <button type="button" class="primary" id="submit" data-en="Submit">交卷</button>
+      </div>
+      <div id="paper"></div>
+    </div>
+  </main>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
