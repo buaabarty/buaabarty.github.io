@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>梯度下降</title>
+  <link rel="stylesheet" href="../common/tool.css">
+  <script src="../common/tool.js"></script>
+  <style>
+    .plots { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .plots.two { grid-template-columns: 1fr 1fr; }
+    .plots canvas { width: 100%; height: auto; display: block; border-radius: calc(var(--radius-panel) - 10px); border: 1px solid var(--border-subtle); background: var(--paper); cursor: crosshair; }
+    .cap { margin: 4px 0 0; text-align: center; color: var(--text-secondary); font-size: var(--text-sm); }
+    .steps { max-height: 260px; overflow-y: auto; margin-top: 12px; }
+    .steps table { width: 100%; }
+    .now { margin-top: 12px; padding: 10px 12px; border-radius: var(--radius-control); background: var(--surface-muted); font-size: var(--text-sm); line-height: 1.8; font-variant-numeric: tabular-nums; }
+    .now b { color: var(--accent); }
+    @media (max-width: 720px) { .plots.two { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body data-title-zh="梯度下降：一步一步下山" data-title-en="Gradient Descent: Down the Hill Step by Step">
+  <main class="app-shell">
+    <div class="tabs" id="tabs">
+      <button type="button" data-m="one" class="on" data-en="One knob">一个旋钮</button>
+      <button type="button" data-m="two" data-en="Two knobs: fit a line">两个旋钮：拟合一条直线</button>
+    </div>
+    <section class="workspace">
+      <aside class="control-panel" aria-label="控制面板">
+        <div class="field-group" id="curveGroup">
+          <label for="curve" data-en="Loss curve">损失曲线</label>
+          <select id="curve">
+            <option value="bowl" data-en="One valley">一个山谷</option>
+            <option value="bumpy" data-en="Bumpy: more than one dip">坑坑洼洼：低处不止一个</option>
+          </select>
+        </div>
+        <div class="field-group" id="sgdGroup" hidden>
+          <div class="inline-field">
+            <label for="sgd" data-en="Look at one random point per step">每步只随机看一个点</label>
+            <input id="sgd" type="checkbox">
+          </div>
+          <p class="hint" data-en="This is the idea of mini-batches: each step is cheaper but the path wobbles.">这就是“小批量”的思路：每一步算得快，但路线会抖。</p>
+        </div>
+        <div class="field-group">
+          <label for="lr"><span data-en="Learning rate (step size):&nbsp;">学习率（步子大小）：</span><b id="lrV"></b></label>
+          <input id="lr" type="range" min="1" max="110" step="1">
+          <p class="hint" id="lrHint"></p>
+        </div>
+        <div class="button-grid">
+          <button type="button" class="primary" id="stepBtn" data-en="One step">走一步</button>
+          <button type="button" id="runBtn" data-en="Keep going">一直走</button>
+          <button type="button" id="resetBtn" data-en="Back to start">回到起点</button>
+          <button type="button" id="randBtn" data-en="Random start">换个起点</button>
+        </div>
+        <p class="hint" style="margin-top:10px" data-en="You can also click on the picture to choose where to start.">也可以直接点图，选一个起点。</p>
+        <div class="tips">
+          <h2 data-en="Try this">试一试</h2>
+          <p id="tryText"></p>
+        </div>
+      </aside>
+
+      <section class="maze-area">
+        <div class="card">
+          <div class="plots" id="plots">
+            <div id="wrapA"><canvas id="cvA" width="900" height="560"></canvas><p class="cap" id="capA"></p></div>
+            <div id="wrapB" hidden><canvas id="cvB" width="560" height="560"></canvas><p class="cap" id="capB"></p></div>
+          </div>
+          <div class="now" id="now"></div>
+        </div>
+      </section>
+
+      <aside class="info-panel" aria-label="结果">
+        <div class="metric-list">
+          <div><span data-en="Steps">已走步数</span><strong id="mSteps"></strong></div>
+          <div><span data-en="Loss now">现在的损失</span><strong id="mLoss"></strong></div>
+          <div><span data-en="Lowest possible">最低能到</span><strong id="mBest"></strong></div>
+        </div>
+        <div class="steps"><table class="simple"><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+        <div class="tips">
+          <h2 data-en="The rule for each step">每一步的规则</h2>
+          <p data-en="Measure the slope where you stand, then set the knob to: old value − learning rate × slope. A negative slope moves right, a positive one moves left. Steep ground gives a big step, flat ground a small one.">在脚下量出坡度，再把旋钮改成：旧值 − 学习率 × 坡度。坡度为负就往右，为正就往左；坡陡步子大，坡缓步子小。</p>
+          <p data-en="With two knobs, each knob gets its own slope. That pair of slopes is the gradient.">有两个旋钮时，每个旋钮各有一个坡度，合在一起就是梯度。</p>
+        </div>
+      </aside>
+    </section>
+  </main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var T = function (zh, en) { return TOOL.t(zh, en); };
+  var mode = 'one', timer = null;
+
+  // ---------- 一个旋钮 ----------
+  var CURVES = {
+    bowl: { f: function (w) { return (w - 3) * (w - 3) + 1; }, lo: -1, hi: 7, ymax: 18, start: -1, best: 1, lr: [0, 1.1] },
+    bumpy: { f: function (w) { return 0.25 * (w - 3) * (w - 3) + 1.2 * Math.sin(2.2 * w) + 2; }, lo: -1.5, hi: 7.5, ymax: 9, start: -1.2, best: null, lr: [0, 1.1] }
+  };
+  function slope1(c, w) { var h = 1e-4; return (c.f(w + h) - c.f(w - h)) / (2 * h); }
+  // ---------- 两个旋钮：用 5 个点拟合 y = w x + b ----------
+  var PX = [1, 2, 3, 4, 5], PY = [2, 4, 5, 4, 5];
+  var WR = [-1, 2], BR = [-2, 6];
+  function loss2(w, b, idx) {
+    var s = 0, n = 0;
+    (idx || [0, 1, 2, 3, 4]).forEach(function (i) { var e = w * PX[i] + b - PY[i]; s += e * e; n++; });
+    return s / n;
+  }
+  function grad2(w, b, idx) {
+    var gw = 0, gb = 0, n = 0;
+    (idx || [0, 1, 2, 3, 4]).forEach(function (i) { var e = w * PX[i] + b - PY[i]; gw += 2 * e * PX[i]; gb += 2 * e; n++; });
+    return [gw / n, gb / n];
+  }
+
+  var st = {};   // one: {w, path:[w...]}, two: {w, b, path:[[w,b]...]}
+  // 一个旋钮：0 到 1.1，每格 0.01；两个旋钮：0 到 0.1，每格 0.001
+  function lrVal() { return mode === 'one' ? +$('lr').value / 100 : +$('lr').value / 1000; }
+  function setLr(x) { $('lr').max = mode === 'one' ? 110 : 100; $('lr').value = Math.round(mode === 'one' ? x * 100 : x * 1000); }
+
+  function reset(start) {
+    stop();
+    if (mode === 'one') { var c = CURVES[$('curve').value]; var w = start === undefined ? c.start : start; st = { w: w, path: [w], rows: [] }; }
+    else { var p = start || [0, 0]; st = { w: p[0], b: p[1], path: [p.slice()], rows: [] }; }
+    draw();
+  }
+
+  function step() {
+    var lr = lrVal();
+    if (mode === 'one') {
+      var c = CURVES[$('curve').value], g = slope1(c, st.w), nw = st.w - lr * g;
+      st.rows.push([st.path.length, st.w, c.f(st.w), g, -lr * g]);
+      st.w = Math.max(c.lo - 50, Math.min(c.hi + 50, nw)); st.path.push(st.w);
+    } else {
+      var idx = $('sgd').checked ? [Math.floor(Math.random() * 5)] : null;
+      var g2 = grad2(st.w, st.b, idx);
+      st.rows.push([st.path.length, st.w, st.b, loss2(st.w, st.b), g2[0], g2[1]]);
+      st.w -= lr * g2[0]; st.b -= lr * g2[1];
+      st.w = Math.max(-1e3, Math.min(1e3, st.w)); st.b = Math.max(-1e3, Math.min(1e3, st.b));
+      st.path.push([st.w, st.b]);
+    }
+    draw();
+  }
+  function stop() { if (timer) { clearInterval(timer); timer = null; } $('runBtn').textContent = T('一直走', 'Keep going'); }
+  function run() {
+    if (timer) return stop();
+    $('runBtn').textContent = T('停下', 'Stop');
+    timer = setInterval(function () { step(); if (st.rows.length > 2000) stop(); }, mode === 'one' ? 350 : 40);
+  }
+
+  function fmt(x, d) { if (!isFinite(x) || Math.abs(x) > 1e5) return '∞'; return (Math.round(x * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d); }
+  function col(name) { return TOOL.css(name); }
+
+  function prep(cv) {
+    var ctx = cv.getContext('2d'); ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.font = '22px ' + getComputedStyle(document.body).fontFamily; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    return ctx;
+  }
+
+  function drawOne() {
+    var cv = $('cvA'), ctx = prep(cv), c = CURVES[$('curve').value];
+    var L = 60, R = cv.width - 20, Tp = 20, B = cv.height - 50;
+    var X = function (w) { return L + (w - c.lo) / (c.hi - c.lo) * (R - L); };
+    var Y = function (v) { return B - v / c.ymax * (B - Tp); };
+    st.X = X; st.L = L; st.R = R;
+    ctx.strokeStyle = col('--border-strong'); ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(L, Tp); ctx.lineTo(L, B); ctx.lineTo(R, B); ctx.stroke();
+    ctx.fillStyle = col('--text-secondary');
+    ctx.fillText(T('损失', 'loss'), 6, Tp + 18);
+    ctx.textAlign = 'right'; ctx.fillText(T('旋钮（权重）的取值 →', 'knob (weight) value →'), R, B + 38); ctx.textAlign = 'left';
+    ctx.strokeStyle = col('--foreground'); ctx.lineWidth = 3; ctx.beginPath();
+    for (var i = 0; i <= 400; i++) { var w = c.lo + (c.hi - c.lo) * i / 400; var y = Y(Math.min(c.f(w), c.ymax * 1.2)); if (i) ctx.lineTo(X(w), y); else ctx.moveTo(X(w), y); }
+    ctx.stroke();
+    // 路径
+    ctx.save(); ctx.beginPath(); ctx.rect(L, Tp - 10, R - L, B - Tp + 10); ctx.clip();
+    ctx.strokeStyle = col('--tone-rose'); ctx.lineWidth = 2;
+    for (var k = 1; k < st.path.length; k++) {
+      var a = st.path[k - 1], b = st.path[k];
+      ctx.beginPath(); ctx.moveTo(X(a), Y(c.f(a))); ctx.lineTo(X(b), Y(c.f(b))); ctx.stroke();
+    }
+    st.path.forEach(function (w, k) {
+      ctx.fillStyle = k === st.path.length - 1 ? col('--tone-rose') : 'color-mix(in oklab, ' + col('--tone-rose') + ' 45%, ' + col('--surface') + ')';
+      ctx.beginPath(); ctx.arc(X(w), Y(c.f(w)), k === st.path.length - 1 ? 9 : 6, 0, 7); ctx.fill();
+    });
+    // 切线
+    var w0 = st.w, g = slope1(c, w0), dw = (c.hi - c.lo) * 0.09;
+    ctx.strokeStyle = col('--accent'); ctx.lineWidth = 3; ctx.setLineDash([8, 6]);
+    ctx.beginPath(); ctx.moveTo(X(w0 - dw), Y(c.f(w0) - g * dw)); ctx.lineTo(X(w0 + dw), Y(c.f(w0) + g * dw)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.restore();
+    $('capA').textContent = T('红点是现在的位置，蓝色虚线是脚下的坡度', 'The red dot is where you are. The dashed blue line is the slope under your feet.');
+    var lr = lrVal(), dir = g < -1e-6 ? T('往右', 'to the right') : g > 1e-6 ? T('往左', 'to the left') : T('不动', 'nowhere');
+    var nw = w0 - lr * g;
+    $('now').innerHTML = T('旋钮 ', 'knob ') + '<b>' + fmt(w0, 2) + '</b>' + T('，损失 ', ', loss ') + '<b>' + fmt(c.f(w0), 2) + '</b>' + T('，坡度 ', ', slope ') + '<b>' + fmt(g, 2) + '</b>' + '<br>' +
+      T('下一步：新旋钮 ＝ ' + fmt(w0, 2) + ' − ' + fmt(lr, 2) + ' × (' + fmt(g, 2) + ') ＝ ' + fmt(nw, 2) + '，' + dir + '走 ' + fmt(Math.abs(lr * g), 2),
+        'Next: new knob = ' + fmt(w0, 2) + ' − ' + fmt(lr, 2) + ' × (' + fmt(g, 2) + ') = ' + fmt(nw, 2) + ', moving ' + dir + ' by ' + fmt(Math.abs(lr * g), 2));
+    $('mLoss').textContent = fmt(c.f(w0), 3);
+    $('mBest').textContent = c.best === null ? fmt(bestBumpy(c), 3) : fmt(c.best, 3);
+    $('thead').innerHTML = '<tr><th>#</th><th>' + T('旋钮', 'knob') + '</th><th>' + T('损失', 'loss') + '</th><th>' + T('坡度', 'slope') + '</th></tr>';
+    $('tbody').innerHTML = st.rows.slice(-40).map(function (r) { return '<tr><td>' + r[0] + '</td><td class="num">' + fmt(r[1], 2) + '</td><td class="num">' + fmt(r[2], 2) + '</td><td class="num">' + fmt(r[3], 2) + '</td></tr>'; }).join('');
+  }
+  function bestBumpy(c) { var m = 1e9; for (var i = 0; i <= 4000; i++) { var w = c.lo + (c.hi - c.lo) * i / 4000; m = Math.min(m, c.f(w)); } return m; }
+
+  var heat = null;
+  function drawTwo() {
+    // 左：数据点和当前直线
+    var cv = $('cvA'), ctx = prep(cv);
+    var L = 60, R = cv.width - 20, Tp = 20, B = cv.height - 50;
+    var X = function (x) { return L + x / 6 * (R - L); }, Y = function (y) { return B - y / 7 * (B - Tp); };
+    ctx.strokeStyle = col('--border-strong'); ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(L, Tp); ctx.lineTo(L, B); ctx.lineTo(R, B); ctx.stroke();
+    ctx.fillStyle = col('--text-secondary');
+    for (var t = 1; t <= 5; t++) { ctx.fillText(String(t), X(t) - 6, B + 24); }
+    ctx.textAlign = 'right'; ctx.fillText(T('广告费（千元）→', 'ad spend →'), R, B + 46); ctx.textAlign = 'left';
+    ctx.fillText(T('销量', 'sales'), 6, Tp + 18);
+    ctx.save(); ctx.beginPath(); ctx.rect(L, Tp, R - L, B - Tp); ctx.clip();
+    PX.forEach(function (x, i) {
+      var p = st.w * x + st.b;
+      ctx.strokeStyle = col('--tone-rose'); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(x), Y(PY[i])); ctx.lineTo(X(x), Y(p)); ctx.stroke();
+    });
+    ctx.strokeStyle = col('--accent'); ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(X(0), Y(st.b)); ctx.lineTo(X(6), Y(st.w * 6 + st.b)); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = col('--foreground');
+    PX.forEach(function (x, i) { ctx.beginPath(); ctx.arc(X(x), Y(PY[i]), 9, 0, 7); ctx.fill(); });
+    $('capA').textContent = T('蓝线是现在的直线，红线是每个点的误差', 'The blue line is the current fit. Red segments are the errors.');
+    // 右：损失地图
+    var cv2 = $('cvB'), c2 = prep(cv2), W = cv2.width, H = cv2.height;
+    var GX = function (w) { return (w - WR[0]) / (WR[1] - WR[0]) * W; }, GY = function (b) { return H - (b - BR[0]) / (BR[1] - BR[0]) * H; };
+    if (!heat || heat.theme !== TOOL.theme) {
+      var img = c2.createImageData(W, H), dark = TOOL.theme === 'dark';
+      for (var py = 0; py < H; py++) for (var px = 0; px < W; px++) {
+        var w = WR[0] + px / W * (WR[1] - WR[0]), b = BR[0] + (H - py) / H * (BR[1] - BR[0]);
+        var v = Math.log(1 + loss2(w, b)) / Math.log(1 + 60), band = Math.floor(v * 14) % 2;
+        var k = (py * W + px) * 4, s = Math.min(1, v);
+        var base = dark ? [30 + 60 * (1 - s), 50 + 80 * (1 - s), 90 + 110 * (1 - s)] : [235 - 120 * (1 - s), 240 - 90 * (1 - s), 248 - 40 * (1 - s)];
+        img.data[k] = base[0] - band * 10; img.data[k + 1] = base[1] - band * 10; img.data[k + 2] = base[2] - band * 10; img.data[k + 3] = 255;
+      }
+      heat = { img: img, theme: TOOL.theme };
+    }
+    c2.putImageData(heat.img, 0, 0);
+    c2.fillStyle = col('--foreground'); c2.font = '20px ' + getComputedStyle(document.body).fontFamily;
+    c2.fillText('w →', W - 50, H - 10); c2.fillText('b ↑', 8, 24);
+    c2.strokeStyle = col('--success'); c2.lineWidth = 3; c2.beginPath(); c2.arc(GX(0.6), GY(2.2), 10, 0, 7); c2.stroke();
+    c2.strokeStyle = col('--tone-rose'); c2.lineWidth = 2; c2.beginPath();
+    st.path.forEach(function (p, k) { if (k) c2.lineTo(GX(p[0]), GY(p[1])); else c2.moveTo(GX(p[0]), GY(p[1])); }); c2.stroke();
+    c2.fillStyle = col('--tone-rose'); c2.beginPath(); c2.arc(GX(st.w), GY(st.b), 8, 0, 7); c2.fill();
+    $('capB').textContent = T('损失地图：越蓝越低，绿圈是谷底 w＝0.6、b＝2.2', 'Loss map: bluer is lower. The green ring is the bottom, w = 0.6, b = 2.2.');
+    var g = grad2(st.w, st.b), lr = lrVal();
+    $('now').innerHTML = T('直线：销量 ＝ ', 'line: sales = ') + '<b>' + fmt(st.w, 2) + '</b> × ' + T('广告费 ＋ ', 'ad + ') + '<b>' + fmt(st.b, 2) + '</b>' + T('，损失 ', ', loss ') + '<b>' + fmt(loss2(st.w, st.b), 3) + '</b><br>' +
+      T('两个坡度：w 方向 ' + fmt(g[0], 2) + '，b 方向 ' + fmt(g[1], 2) + '。下一步 w 改 ' + fmt(-lr * g[0], 3) + '，b 改 ' + fmt(-lr * g[1], 3) + '（都是 − 学习率 × 坡度）',
+        'Two slopes: along w ' + fmt(g[0], 2) + ', along b ' + fmt(g[1], 2) + '. Next step changes w by ' + fmt(-lr * g[0], 3) + ' and b by ' + fmt(-lr * g[1], 3));
+    $('mLoss').textContent = fmt(loss2(st.w, st.b), 3);
+    $('mBest').textContent = fmt(loss2(0.6, 2.2), 3);
+    $('thead').innerHTML = '<tr><th>#</th><th>w</th><th>b</th><th>' + T('损失', 'loss') + '</th></tr>';
+    $('tbody').innerHTML = st.rows.slice(-40).map(function (r) { return '<tr><td>' + r[0] + '</td><td class="num">' + fmt(r[1], 3) + '</td><td class="num">' + fmt(r[2], 3) + '</td><td class="num">' + fmt(r[3], 3) + '</td></tr>'; }).join('');
+  }
+
+  function draw() {
+    $('lrV').textContent = fmt(lrVal(), 3);
+    $('mSteps').textContent = st.path.length - 1;
+    if (mode === 'one') {
+      drawOne();
+      $('lrHint').textContent = T('一个山谷时试试 0.1、0.5、1、1.05：太小慢，正好快，太大来回跳甚至越跳越高。', 'On one valley try 0.1, 0.5, 1 and 1.05: too small is slow, right is fast, too big bounces or even climbs.');
+      $('tryText').textContent = $('curve').value === 'bowl'
+        ? T('学习率 0.5 时一步就到谷底；1 时在两边来回跳、永远停不下；超过 1 越跳越高。', 'At 0.5 one step reaches the bottom. At 1 it bounces forever. Above 1 it climbs higher each time.')
+        : T('从最左边出发，学习率 0.05，会停在左边的小坑里；换个起点或加大步子，可能落进更低的谷。', 'Start at the far left with 0.05 and it stops in the small dip. Another start or a bigger step may reach a lower valley.');
+    } else {
+      drawTwo();
+      $('lrHint').textContent = T('两个旋钮时步子要小：超过约 0.085 就会越走越远。', 'With two knobs the step must be small: above about 0.085 it runs away.');
+      $('tryText').textContent = T('学习率 0.05 一直走：路线先冲进细长的山谷，再沿谷底慢慢走到绿圈，这就是第3讲用最小二乘法算出的那条直线。勾上“每步只随机看一个点”再走，看路线怎么抖。',
+        'Keep going at 0.05: the path drops into the narrow valley, then creeps along it to the green ring, the line from least squares. Then tick “one random point per step” and watch the path wobble.');
+    }
+  }
+
+  function setMode(m) {
+    mode = m;
+    document.querySelectorAll('#tabs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-m') === m); });
+    $('wrapB').hidden = m === 'one'; $('plots').classList.toggle('two', m === 'two');
+    $('curveGroup').hidden = m === 'two'; $('sgdGroup').hidden = m === 'one';
+    $('cvA').width = m === 'one' ? 900 : 560; $('cvA').height = 560;
+    setLr(m === 'one' ? 0.1 : 0.05);
+    reset();
+  }
+
+  function pick(ev, cv) {
+    var r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * cv.width, y = (ev.clientY - r.top) / r.height * cv.height;
+    if (mode === 'one' && cv === $('cvA')) { var c = CURVES[$('curve').value]; var w = c.lo + (x - st.L) / (st.R - st.L) * (c.hi - c.lo); reset(Math.max(c.lo, Math.min(c.hi, w))); }
+    if (mode === 'two' && cv === $('cvB')) { reset([WR[0] + x / cv.width * (WR[1] - WR[0]), BR[0] + (cv.height - y) / cv.height * (BR[1] - BR[0])]); }
+  }
+  $('cvA').addEventListener('click', function (e) { pick(e, this); });
+  $('cvB').addEventListener('click', function (e) { pick(e, this); });
+  $('tabs').addEventListener('click', function (e) { var m = e.target.getAttribute && e.target.getAttribute('data-m'); if (m) setMode(m); });
+  $('curve').addEventListener('change', function () { reset(); });
+  $('lr').addEventListener('input', draw);
+  $('stepBtn').addEventListener('click', step);
+  $('runBtn').addEventListener('click', run);
+  $('resetBtn').addEventListener('click', function () { reset(mode === 'one' ? st.path[0] : st.path[0]); });
+  $('randBtn').addEventListener('click', function () {
+    if (mode === 'one') { var c = CURVES[$('curve').value]; reset(c.lo + Math.random() * (c.hi - c.lo)); }
+    else reset([WR[0] + Math.random() * (WR[1] - WR[0]), BR[0] + Math.random() * (BR[1] - BR[0])]);
+  });
+  TOOL.onLang(function (l, what) { if (what === 'theme') heat = null; draw(); });
+  var q = new URLSearchParams(location.search);
+  setMode(q.get('mode') === 'two' ? 'two' : 'one');
+  if (q.get('curve') === 'bumpy') { $('curve').value = 'bumpy'; reset(); }
+  var n0 = Math.min(500, +q.get('steps') || 0);
+  for (var i0 = 0; i0 < n0; i0++) step();
+})();
+</script>
+</body>
+</html>

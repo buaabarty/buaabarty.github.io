@@ -85,7 +85,7 @@ export const scheduleEvents: Record<number, { hw: number; kind: "out" | "due" }[
 };
 type Row = { item: L; points: string; look: L };
 
-export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes";
+export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes" | "gradient";
 /** Every lecture has at least one tool. `lecture` is the lecture it belongs to. */
 export const tools: { id: ToolId; lecture: number; href: string; title: L; text: L }[] = [
   {
@@ -166,6 +166,16 @@ export const tools: { id: ToolId; lecture: number; href: string; title: L; text:
     text: {
       en: "Find 33 body keypoints in each frame, then record two kinds of movement and train a classifier to tell them apart.",
       zh: "在每一帧画面里找出身体的 33 个关键点，再录两类动作，训练一个分类器来区分它们。",
+    },
+  },
+  {
+    id: "gradient",
+    lecture: 4,
+    href: "/teach/ai-intro/tools/gradient/",
+    title: { en: "Gradient descent", zh: "梯度下降" },
+    text: {
+      en: "Walk down a loss curve one step at a time and see the slope and the step size at each step. Then turn two knobs together to fit a line, and watch the path on the loss map.",
+      zh: "在损失曲线上一步步下山，每一步都看得到坡度和步子多大。再同时拧两个旋钮拟合一条直线，看路线在损失地图上怎么走。",
     },
   },
   {
