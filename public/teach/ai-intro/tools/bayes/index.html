@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>贝叶斯更新</title>
+  <link rel="stylesheet" href="../common/tool.css">
+  <script src="../common/tool.js"></script>
+  <style>
+    .dots { display: block; width: 100%; max-width: 860px; margin: 0 auto; }
+    .dots rect { transition: opacity .25s, fill .25s; }
+    .c-tp { background: var(--tone-rose); } .c-fn { background: color-mix(in oklab, var(--tone-rose) 35%, var(--surface)); }
+    .c-fp { background: var(--tone-amber); } .c-tn { background: var(--neutral-3); }
+    .legend i { flex: 0 0 auto; }
+    .story { margin: 14px 0 0; line-height: 1.8; }
+    .story b { font-variant-numeric: tabular-nums; }
+    .ba { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin: 16px 0 4px; text-align: center; }
+    .ba div span { display: block; color: var(--text-secondary); font-size: var(--text-sm); }
+    .ba div strong { display: block; font-family: var(--font-display); font-size: var(--text-3xl); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.15; }
+    .ba .arrow { color: var(--text-secondary); font-size: var(--text-sm); }
+    .ba .post strong { color: var(--accent); }
+    .formula { margin-top: 12px; padding: 10px 12px; border-radius: var(--radius-control); background: var(--surface-muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; line-height: 1.8; overflow-x: auto; }
+    .viewseg { display: flex; justify-content: center; margin: 4px 0 12px; }
+    .viewseg .seg { flex-wrap: wrap; }
+    .history { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 0; font-variant-numeric: tabular-nums; }
+    .history span { padding: 2px 10px; border-radius: var(--radius-pill); background: var(--surface-muted); font-size: var(--text-sm); }
+    .history span.last { background: var(--accent-subtle); color: var(--accent); font-weight: 600; }
+    .history em { font-style: normal; color: var(--text-muted); font-size: var(--text-sm); }
+    .card + .card { margin-top: 18px; }
+    .card h2 { margin: 0 0 6px; font-family: var(--font-display); font-weight: 500; font-size: var(--text-lg); }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+    .pair div { padding: 12px; border-radius: var(--radius-control); background: var(--surface-muted); }
+    .pair b { display: block; font-family: var(--font-display); font-size: var(--text-2xl); font-variant-numeric: tabular-nums; }
+    .pair p { margin: 4px 0 0; font-size: var(--text-sm); color: var(--text-secondary); }
+    @media (max-width: 560px) { .pair { grid-template-columns: 1fr; } .ba div strong { font-size: var(--text-2xl); } }
+  </style>
+</head>
+<body data-title-zh="贝叶斯更新：证据怎样改变判断" data-title-en="Bayesian Updating: How Evidence Changes a Belief">
+  <main class="app-shell">
+    <section class="workspace">
+      <aside class="control-panel" aria-label="控制面板">
+        <div class="field-group">
+          <label for="scene" data-en="Example">例子</label>
+          <select id="scene">
+            <option value="med" data-en="A medical test comes back positive">体检阳性，真的患病吗</option>
+            <option value="code" data-en="A code checker raises an alarm">代码检查工具报警，函数真有缺陷吗</option>
+            <option value="spam" data-en="An email contains “you won a prize”">邮件里有“中奖”，是垃圾邮件吗</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="prior"><span data-en="Prior:&nbsp;">先验：</span><span id="priorName"></span> <b id="priorV"></b></label>
+          <input id="prior" type="range" min="1" max="990" step="1">
+          <p class="hint" id="priorHint"></p>
+        </div>
+        <div class="field-group">
+          <label for="hit"><span data-en="Likelihood:&nbsp;">似然：</span><span id="hitName"></span> <b id="hitV"></b></label>
+          <input id="hit" type="range" min="1" max="100" step="1">
+        </div>
+        <div class="field-group">
+          <label for="fa"><span id="faName"></span> <b id="faV"></b></label>
+          <input id="fa" type="range" min="0" max="50" step="1">
+        </div>
+        <div class="button-grid">
+          <button type="button" id="resetBtn" data-en="Reset">恢复原值</button>
+          <button type="button" id="rareBtn" data-en="Make it rarer">让它更少见</button>
+        </div>
+        <div class="tips">
+          <h2 data-en="Try this">试一试</h2>
+          <p data-en="Keep the likelihood at 90% and drag the prior down. The posterior falls fast, because false alarms from the large group start to outnumber the real cases.">似然保持 90% 不动，把先验往小拖。后验掉得很快，因为人数多的那一组里误报的越来越多，超过了真正的那几例。</p>
+          <p data-en="Then set the false alarm rate to 0. Now the evidence proves the guess, whatever the prior.">再把误报率拖到 0。这时只要出现证据，猜想就一定成立，先验多小都一样。</p>
+        </div>
+      </aside>
+
+      <section class="maze-area">
+        <div class="card">
+          <div class="viewseg"><div class="seg" role="group" aria-label="view" id="viewSeg"></div></div>
+          <svg class="dots" id="dots" viewBox="0 0 400 160" role="img"></svg>
+          <div class="legend" id="legend"></div>
+          <p class="story" id="story"></p>
+          <div class="ba">
+            <div><span data-en="Prior, before the evidence">先验：看到证据之前</span><strong id="baPrior"></strong></div>
+            <div class="arrow" id="baEvidence"></div>
+            <div class="post"><span data-en="Posterior, after the evidence">后验：看到证据之后</span><strong id="baPost"></strong></div>
+          </div>
+          <div class="formula" id="formula"></div>
+        </div>
+
+        <div class="card">
+          <h2 data-en="Likelihood and posterior point in opposite directions">似然和后验，方向正好相反</h2>
+          <p class="hint" data-en="Both are a share of something, but of different groups. Click the two views above the dots to see which group each one counts.">两者都是一个比例，但分母是不同的人群。点上面小点图的两个视图，看各自数的是哪一群。</p>
+          <div class="pair">
+            <div><span data-en="Likelihood: from cause to evidence">似然：从原因看证据</span><b id="pLik"></b><p id="pLikText"></p></div>
+            <div><span data-en="Posterior: from evidence back to cause">后验：从证据推原因</span><b id="pPost"></b><p id="pPostText"></p></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 data-en="Today's posterior is tomorrow's prior">这一次的后验，是下一次的先验</h2>
+          <p class="hint" id="againHint"></p>
+          <div class="button-grid" style="margin-top:10px">
+            <button type="button" class="primary" id="againBtn"></button>
+            <button type="button" id="restartBtn" data-en="Start the chain again">从头再来</button>
+          </div>
+          <div class="history" id="history"></div>
+          <p class="hint" data-en="This only works when each check is independent of the others. Running the same checker twice on the same thing adds no new evidence.">前提是每次检查互不相关。同一个工具对同一个对象重复跑一遍，并不是新证据，不能再更新一次。</p>
+        </div>
+      </section>
+
+      <aside class="info-panel" aria-label="结果">
+        <div class="metric-list">
+          <div><span data-en="Prior">先验</span><strong id="mPrior"></strong></div>
+          <div><span data-en="Likelihood">似然</span><strong id="mHit"></strong></div>
+          <div><span data-en="False alarm rate">误报率</span><strong id="mFa"></strong></div>
+          <div><span id="mEvName"></span><strong id="mEv"></strong></div>
+          <div><span data-en="Posterior">后验</span><strong id="mPost"></strong></div>
+        </div>
+        <div class="tips">
+          <h2 data-en="Four words">四个词</h2>
+          <p data-en="<b>Prior</b>: how likely the guess is before seeing the evidence."><b>先验</b>：看到证据之前，猜想成立的可能。</p>
+          <p data-en="<b>Likelihood</b>: if the guess is true, how likely this evidence is."><b>似然</b>：假如猜想成立，出现这个证据的可能。</p>
+          <p data-en="<b>Evidence</b>: how often this evidence shows up at all, counting every case."><b>证据</b>：把所有情况算在一起，这个证据出现的比例。</p>
+          <p data-en="<b>Posterior</b>: how likely the guess is after seeing the evidence."><b>后验</b>：看到证据之后，猜想成立的可能。</p>
+          <h2 data-en="In one line">记住一条</h2>
+          <p data-en="The posterior grows with prior × likelihood. Dividing by the evidence turns it back into a share.">先验 × 似然越大，后验越大。除以证据，只是把结果变回一个比例。</p>
+        </div>
+      </aside>
+    </section>
+  </main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var T = function (zh, en) { return TOOL.t(zh, en); };
+  var N = 1000, COLS = 50;
+  // 先验用千分比存（1 到 990），似然和误报率用百分比
+  var SCENES = {
+    med: { prior: 10, hit: 90, fa: 9,
+      unit: ['人', 'people'], yes: ['患病', 'have the disease'], no: ['健康', 'are healthy'], ev: ['阳性', 'test positive'],
+      hitT: ['患病者查出阳性', 'positive if ill'], faT: ['误报率：健康人也查出阳性', 'False alarm rate: positive if healthy'],
+      priorHint: ['这种病在人群中的比例', 'How common the disease is'], again: ['换一家医院、用另一种方法再查一次，又是阳性。', 'Test again at another hospital with a different method. Positive again.'], againBtn: ['再查一次，又是阳性', 'Test again: positive'] },
+    code: { prior: 100, hit: 90, fa: 5,
+      unit: ['个函数', 'functions'], yes: ['有缺陷', 'have a bug'], no: ['没有缺陷', 'have no bug'], ev: ['报警', 'raise an alarm'],
+      hitT: ['有缺陷时工具报警', 'alarm if buggy'], faT: ['误报率：没有缺陷也报警', 'False alarm rate: alarm if not buggy'],
+      priorHint: ['函数里有缺陷的比例', 'Share of functions with a bug'], again: ['再跑一种原理不同的检查，比如单元测试，也报了问题。', 'Run a different kind of check, such as a unit test. It also fails.'], againBtn: ['再查一次，又报了问题', 'Check again: it fails'] },
+    spam: { prior: 400, hit: 30, fa: 1,
+      unit: ['封邮件', 'emails'], yes: ['是垃圾邮件', 'are spam'], no: ['是正常邮件', 'are normal'], ev: ['含“中奖”', 'contain “you won”'],
+      hitT: ['垃圾邮件里含“中奖”', '“you won” if spam'], faT: ['误报率：正常邮件里也含“中奖”', 'False alarm rate: “you won” if normal'],
+      priorHint: ['收到的邮件里垃圾邮件的比例', 'Share of incoming email that is spam'], again: ['再看另一个词，比如“点击领取”，这封邮件里也有。', 'Look at another phrase, such as “click to claim”. This email has it too.'], againBtn: ['再看一个词，也出现了', 'Another phrase: present'] }
+  };
+  var scene = 'med', view = 'all', chain = [];
+
+  function sc() { return SCENES[scene]; }
+  function L(pair) { return T(pair[0], pair[1]); }
+  function pct(x) { var v = x * 100; return (v >= 10 ? v.toFixed(1) : v >= 1 ? v.toFixed(2) : v.toFixed(2)).replace(/\.?0+$/, '') + '%'; }
+  function num(x) { return Math.round(x).toLocaleString(); }
+
+  function vals() {
+    var p = +$('prior').value / 1000, h = +$('hit').value / 100, f = +$('fa').value / 100;
+    var ev = p * h + (1 - p) * f;
+    return { p: p, h: h, f: f, ev: ev, post: ev > 0 ? p * h / ev : 0 };
+  }
+
+  function counts(v) {
+    var yes = Math.round(N * v.p), tp = Math.round(yes * v.h), fp = Math.round((N - yes) * v.f);
+    return { yes: yes, tp: tp, fn: yes - tp, no: N - yes, fp: fp, tn: N - yes - fp };
+  }
+
+  function drawDots(c) {
+    var svg = $('dots'), cell = 400 / COLS, html = '';
+    var kinds = [];
+    var i;
+    for (i = 0; i < c.tp; i++) kinds.push('tp');
+    for (i = 0; i < c.fn; i++) kinds.push('fn');
+    for (i = 0; i < c.fp; i++) kinds.push('fp');
+    for (i = 0; i < c.tn; i++) kinds.push('tn');
+    var fill = { tp: TOOL.css('--tone-rose'), fn: 'color-mix(in oklab, ' + TOOL.css('--tone-rose') + ' 35%, ' + TOOL.css('--surface') + ')',
+      fp: TOOL.css('--tone-amber'), tn: TOOL.css('--neutral-3') };
+    kinds.forEach(function (k, j) {
+      var on = view === 'all' || (view === 'yes' && (k === 'tp' || k === 'fn')) || (view === 'ev' && (k === 'tp' || k === 'fp'));
+      var x = (j % COLS) * cell + 1, y = Math.floor(j / COLS) * cell + 1;
+      html += '<rect x="' + x + '" y="' + y + '" width="' + (cell - 2) + '" height="' + (cell - 2) + '" rx="2" style="fill:' + fill[k] + ';opacity:' + (on ? 1 : 0.12) + '"></rect>';
+    });
+    svg.innerHTML = html;
+    svg.setAttribute('aria-label', T('1000 个小方块表示 1000 ' + L(sc().unit), '1000 squares for 1000 ' + L(sc().unit)));
+  }
+
+  function render() {
+    var s = sc(), v = vals(), c = counts(v);
+    $('priorName').textContent = L(s.priorHint);
+    $('priorV').textContent = pct(v.p);
+    $('priorHint').textContent = '';
+    $('hitName').textContent = L(s.hitT); $('hitV').textContent = pct(v.h);
+    $('faName').textContent = L(s.faT) + T('：', ': '); $('faV').textContent = pct(v.f);
+    var VIEWS = [['all', '全部', 'All'], ['yes', '只看' + s.yes[0] + '的：似然', 'Only those that ' + s.yes[1] + ': likelihood'], ['ev', '只看' + s.ev[0] + '的：后验', 'Only those that ' + s.ev[1] + ': posterior']];
+    $('mEvName').textContent = T('证据：' + s.ev[0] + '的比例', 'Evidence: share that ' + s.ev[1]);
+    $('viewSeg').innerHTML = VIEWS.map(function (w) { return '<button type="button" data-v="' + w[0] + '" class="' + (view === w[0] ? 'on' : '') + '">' + T(w[1], w[2]) + '</button>'; }).join('');
+    $('viewSeg').querySelectorAll('button').forEach(function (b) { b.onclick = function () { view = b.getAttribute('data-v'); render(); }; });
+    drawDots(c);
+    var u = L(s.unit);
+    $('legend').innerHTML =
+      '<span><i class="c-tp"></i>' + T(s.yes[0] + '，' + s.ev[0], s.yes[1] + ' and ' + s.ev[1]) + ' ' + c.tp + '</span>' +
+      '<span><i class="c-fn"></i>' + T(s.yes[0] + '，没有' + s.ev[0], s.yes[1] + ', no evidence') + ' ' + c.fn + '</span>' +
+      '<span><i class="c-fp"></i>' + T(s.no[0] + '，却' + s.ev[0], s.no[1] + ' but ' + s.ev[1]) + ' ' + c.fp + '</span>' +
+      '<span><i class="c-tn"></i>' + T(s.no[0] + '，没有' + s.ev[0], s.no[1] + ', no evidence') + ' ' + c.tn + '</span>';
+    var evN = c.tp + c.fp;
+    $('story').innerHTML = T(
+      '设想 <b>1000</b> ' + u + '：<b>' + c.yes + '</b> ' + u + s.yes[0] + '，其中 <b>' + c.tp + '</b> ' + u + s.ev[0] + '；<b>' + c.no + '</b> ' + u + s.no[0] + '，其中也有 <b>' + c.fp + '</b> ' + u + s.ev[0] + '。' +
+      s.ev[0] + '的一共 <b>' + evN + '</b> ' + u + '，真正' + s.yes[0] + '的只有 <b>' + c.tp + '</b> ' + u + '。',
+      'Picture <b>1000</b> ' + u + ': <b>' + c.yes + '</b> ' + s.yes[1] + ', and <b>' + c.tp + '</b> of them ' + s.ev[1] + '. <b>' + c.no + '</b> ' + s.no[1] + ', yet <b>' + c.fp + '</b> of them also ' + s.ev[1] + '. ' +
+      'Of the <b>' + evN + '</b> that ' + s.ev[1] + ', only <b>' + c.tp + '</b> really ' + s.yes[1] + '.');
+    $('baPrior').textContent = pct(v.p);
+    $('baPost').textContent = v.ev > 0 ? pct(v.post) : '—';
+    $('baEvidence').textContent = T('看到证据：' + s.ev[0] + ' →', 'evidence: ' + s.ev[1] + ' →');
+    $('formula').innerHTML = v.ev > 0 ?
+      T('后验 = 似然 × 先验 ÷ 证据 = ', 'posterior = likelihood × prior ÷ evidence = ') + pct(v.h) + ' × ' + pct(v.p) + ' ÷ ' + pct(v.ev) + ' = <b>' + pct(v.post) + '</b><br>' +
+      T('证据 = ', 'evidence = ') + pct(v.p) + ' × ' + pct(v.h) + ' + ' + pct(1 - v.p) + ' × ' + pct(v.f) + ' = ' + pct(v.ev) +
+      T('（' + s.yes[0] + '的里' + s.ev[0] + '的，加上' + s.no[0] + '的里' + s.ev[0] + '的）', ' (those that ' + s.yes[1] + ' and ' + s.ev[1] + ', plus those that ' + s.no[1] + ' and ' + s.ev[1] + ')')
+      : T('没有任何一个出现证据，无法更新判断。', 'Nothing shows the evidence, so there is nothing to update.');
+    $('mPrior').textContent = pct(v.p); $('mHit').textContent = pct(v.h); $('mFa').textContent = pct(v.f);
+    $('mEv').textContent = pct(v.ev); $('mPost').textContent = v.ev > 0 ? pct(v.post) : '—';
+    $('pLik').textContent = pct(v.h);
+    $('pLikText').textContent = T('在' + s.yes[0] + '的 ' + c.yes + ' ' + u + '里，' + s.ev[0] + '的占多少', 'Among the ' + c.yes + ' that ' + s.yes[1] + ', the share that ' + s.ev[1]);
+    $('pPost').textContent = v.ev > 0 ? pct(v.post) : '—';
+    $('pPostText').textContent = T('在' + s.ev[0] + '的 ' + evN + ' ' + u + '里，真正' + s.yes[0] + '的占多少', 'Among the ' + evN + ' that ' + s.ev[1] + ', the share that really ' + s.yes[1]);
+    $('againHint').textContent = L(s.again) + T('把刚才的后验当成新的先验，似然和误报率不变，再更新一次。', ' Use the posterior as the new prior, keep the likelihood and false alarm rate, and update again.');
+    $('againBtn').textContent = L(s.againBtn);
+    $('againBtn').disabled = v.ev === 0 || +$('prior').value >= 990;
+    if (!chain.length) chain = [v.p];
+    var seq = v.ev > 0 ? chain.concat([v.post]) : chain;
+    $('history').innerHTML = seq.map(function (x, i) { return (i ? '<em>→</em>' : '') + '<span class="' + (i === seq.length - 1 ? 'last' : '') + '">' + pct(x) + '</span>'; }).join('');
+  }
+
+  function setScene(k) {
+    scene = k; var s = SCENES[k];
+    $('prior').value = s.prior; $('hit').value = s.hit; $('fa').value = s.fa;
+    chain = []; render();
+  }
+
+  ['prior', 'hit', 'fa'].forEach(function (id) { $(id).addEventListener('input', function () { chain = []; render(); }); });
+  $('scene').addEventListener('change', function () { setScene(this.value); });
+  $('resetBtn').addEventListener('click', function () { setScene(scene); });
+  $('rareBtn').addEventListener('click', function () { $('prior').value = Math.max(1, Math.round(+$('prior').value / 10)); chain = []; render(); });
+  $('againBtn').addEventListener('click', function () {
+    var v = vals(); if (!v.ev) return;
+    var next = Math.min(990, Math.max(1, Math.round(v.post * 1000)));
+    $('prior').value = next; chain.push(next / 1000); render();
+  });
+  $('restartBtn').addEventListener('click', function () { setScene(scene); });
+  TOOL.onLang(render);
+  var q = new URLSearchParams(location.search).get('example');
+  if (q && SCENES[q]) $('scene').value = q;
+  setScene($('scene').value);
+})();
+</script>
+</body>
+</html>

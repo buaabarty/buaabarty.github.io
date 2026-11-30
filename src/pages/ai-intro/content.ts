@@ -85,7 +85,7 @@ export const scheduleEvents: Record<number, { hw: number; kind: "out" | "due" }[
 };
 type Row = { item: L; points: string; look: L };
 
-export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose";
+export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes";
 /** Every lecture has at least one tool. `lecture` is the lecture it belongs to. */
 export const tools: { id: ToolId; lecture: number; href: string; title: L; text: L }[] = [
   {
@@ -146,6 +146,16 @@ export const tools: { id: ToolId; lecture: number; href: string; title: L; text:
     text: {
       en: "Teach the computer to tell things apart from a few dozen camera frames or photos, and see which examples it finds most similar. It replaces Teachable Machine, which is not reachable in China.",
       zh: "用摄像头录几十张画面或上传照片，教电脑分辨不同的东西，看它找出了哪几个最像的例子。代替国内打不开的 Teachable Machine。",
+    },
+  },
+  {
+    id: "bayes",
+    lecture: 3,
+    href: "/teach/ai-intro/tools/bayes/",
+    title: { en: "Bayesian updating", zh: "贝叶斯更新" },
+    text: {
+      en: "Drag the prior, the likelihood, and the false alarm rate, and watch 1000 squares show how a positive test, an alarm, or a suspicious word changes the posterior. Then update again with a second piece of evidence.",
+      zh: "拖动先验、似然和误报率，用 1000 个小方块看体检阳性、工具报警或可疑词语怎样改变后验，再用第二条证据接着更新。",
     },
   },
   {
