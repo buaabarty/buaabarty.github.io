@@ -27,8 +27,8 @@ function AboutEn() {
       <p>
         I am a Senior Member of IEEE and CCF, an Executive Committee Member of the CCF Technical Committee on System
         Software, and an external supervisor at Wuhan University. I represented Beihang University in the ACM International
-        Collegiate Programming Contest (ICPC) World Finals and achieved 27th place. I have published 7 papers in top-tier
-        venues (ICSE, TOSEM, ISSTA), 4 of which I am the first author.
+        Collegiate Programming Contest (ICPC) World Finals and achieved 27th place. I have published 8 papers in top-tier
+        venues (ICSE, TOSEM, ISSTA, AAAI), 5 of which I am the first author.
       </p>
       <p>
         I have served as a Program Committee member for FSE'26 IVR, FSE'27 Industry, ICPC'27 Research, ICSME'26 Industry,
@@ -48,7 +48,7 @@ function AboutZh() {
       </p>
       <p>
         我是 IEEE 和 CCF 高级会员、CCF 系统软件专委会执行委员，并担任武汉大学校外导师。曾代表北京航空航天大学参加 ACM 国际大学生程序设计竞赛（ICPC）全球总决赛，获第
-        27 名。已在 ICSE、TOSEM、ISSTA 等顶级会议和期刊发表论文 7 篇，其中第一作者 4 篇。
+        27 名。已在 ICSE、TOSEM、ISSTA、AAAI 等顶级会议和期刊发表论文 8 篇，其中第一作者 5 篇。
       </p>
       <p>
         担任 FSE'26 IVR、FSE'27 Industry、ICPC'27 Research、ICSME'26 Industry、ICST'26、MSR'26 和 AIware'26 程序委员会委员，以及
