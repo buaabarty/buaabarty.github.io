@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>期末题库练习</title>
+  <link rel="stylesheet" href="../common/tool.css">
+  <script src="../common/tool.js"></script>
+  <style>
+    .wrap { max-width: 820px; margin: 0 auto; }
+    .card { border: 1px solid var(--border-subtle); border-radius: var(--radius-panel); background: var(--surface); padding: 18px 20px; margin-bottom: 14px; }
+    .card h2 { font-family: var(--font-display); font-size: var(--text-lg); margin: 0 0 8px; }
+    .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 12px 0 16px; }
+    .facts div { border: 1px solid var(--border-subtle); border-radius: var(--radius-control); padding: 10px; text-align: center; }
+    .facts b { display: block; font-family: var(--font-display); font-size: var(--text-xl); }
+    .facts span { color: var(--text-secondary); font-size: var(--text-sm); }
+    .hidden { display: none !important; }
+    .bar { position: sticky; top: 0; z-index: 5; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+           background: var(--background); border-bottom: 1px solid var(--border-subtle); padding: 10px 0; margin-bottom: 14px; }
+    .bar .clock { font-family: var(--font-display); font-size: var(--text-lg); font-variant-numeric: tabular-nums; }
+    .bar .clock.low { color: var(--tone-rose); }
+    .sec { font-family: var(--font-display); font-size: var(--text-lg); margin: 22px 0 10px; }
+    .q { border: 1px solid var(--border-subtle); border-radius: var(--radius-panel); background: var(--surface); padding: 14px 16px; margin-bottom: 10px; }
+    .q .no { color: var(--text-secondary); font-size: var(--text-sm); margin-bottom: 4px; }
+    .q p { margin: 0 0 8px; }
+    .q pre { background: var(--surface-muted); border-radius: var(--radius-control); padding: 10px 12px; overflow-x: auto; font-size: var(--text-sm); margin: 0 0 8px; }
+    .q table { border-collapse: collapse; margin: 0 0 8px; font-size: var(--text-sm); }
+    .q td { border: 1px solid var(--border-subtle); padding: 4px 10px; }
+    .q tr:first-child td { font-weight: 600; background: var(--surface-muted); }
+    .opt { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: var(--radius-control); border: 1px solid transparent; cursor: pointer; }
+    .opt:hover { background: var(--surface-muted); }
+    .opt input { margin-top: 3px; flex: 0 0 auto; }
+    .done .opt { cursor: default; }
+    .done .opt:hover { background: transparent; }
+    .opt.right { border-color: var(--tone-green); background: color-mix(in oklab, var(--tone-green) 12%, var(--surface)); }
+    .opt.wrong { border-color: var(--tone-rose); background: color-mix(in oklab, var(--tone-rose) 12%, var(--surface)); }
+    .why { margin-top: 8px; padding: 8px 10px; border-radius: var(--radius-control); background: var(--surface-muted); font-size: var(--text-sm); }
+    .mark { font-weight: 600; }
+    .mark.ok { color: var(--tone-green); }
+    .mark.no { color: var(--tone-rose); }
+    .score { font-family: var(--font-display); font-size: 44px; font-weight: 700; line-height: 1.1; }
+    .lec { width: 100%; border-collapse: collapse; font-size: var(--text-sm); margin-top: 10px; }
+    .lec th, .lec td { border-bottom: 1px solid var(--border-subtle); padding: 6px 8px; text-align: left; }
+    .lec td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .hint { color: var(--text-secondary); font-size: var(--text-sm); }
+    @media (max-width: 560px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .pick { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 0; }
+    .pick label { display: flex; gap: 6px; align-items: center; font-size: var(--text-sm); cursor: pointer; }
+    .prog { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .q.answered .opt { cursor: default; }
+    .q.answered .opt:hover { background: transparent; }
+  </style>
+</head>
+<body data-title-zh="期末题库练习" data-title-en="Final Exam Question Bank">
+  <main class="app-shell">
+    <div class="wrap">
+      <section id="start" class="card">
+        <h2 data-en="Practice with the final exam question bank">期末题库练习</h2>
+        <p data-en="Every question gives you a situation. You answer by understanding the ideas, principles and ethics of the course, not by remembering names, dates or numbers. The questions are in Chinese.">每道题给一个情境，靠理解这门课的思想、准则和道德规范作答，不考人名、年份和数字。</p>
+        <div class="facts">
+          <div><b id="nAll">208</b><span data-en="questions">道题</span></div>
+          <div><b>8</b><span data-en="lectures">讲</span></div>
+          <div><b id="nDone">0</b><span data-en="practised">已练过</span></div>
+          <div><b id="nWrong">0</b><span data-en="still wrong">道错题</span></div>
+        </div>
+        <ul class="hint">
+          <li data-en="The real closed-book exam (40 minutes, 30 single choice and 20 true or false) is drawn from this bank, with the options in a new order.">正式闭卷考试（40 分钟，单选 30 题、判断 20 题）从这个题库里抽题，选项顺序会重新打乱。</li>
+          <li data-en="Choose an answer and you see at once whether it is right, with an explanation. Read the explanation even when you are right.">选完马上知道对错，并给出解析。答对了也看一眼解析，弄懂为什么。</li>
+          <li data-en="Nothing is uploaded. Your progress is kept only in this browser.">不上传、不计分，练习记录只保存在你自己的浏览器里。</li>
+        </ul>
+        <div class="pick" id="lecs"></div>
+        <div class="pick">
+          <label><input type="radio" name="kind" value="all" checked><span data-en="Both types">单选和判断</span></label>
+          <label><input type="radio" name="kind" value="单选"><span data-en="Single choice only">只练单选</span></label>
+          <label><input type="radio" name="kind" value="判断"><span data-en="True or false only">只练判断</span></label>
+        </div>
+        <div class="row">
+          <button type="button" class="primary" id="goOrder" data-en="Practise in order">按顺序练</button>
+          <button type="button" id="goRand" data-en="20 random questions">随机抽 20 题</button>
+          <button type="button" id="goWrong" data-en="Only my wrong answers">只练错题</button>
+          <button type="button" id="reset" data-en="Clear my record">清空练习记录</button>
+        </div>
+        <table class="lec">
+          <thead><tr><th data-en="Lecture">讲次</th><th class="n" data-en="Practised">已练</th><th class="n" data-en="Wrong">错题</th></tr></thead>
+          <tbody id="byLec"></tbody>
+        </table>
+      </section>
+
+      <section id="run" class="hidden">
+        <div class="prog">
+          <span class="hint" id="prog"></span>
+          <span class="row" style="margin:0">
+            <button type="button" id="prev" data-en="Previous">上一题</button>
+            <button type="button" class="primary" id="next" data-en="Next">下一题</button>
+            <button type="button" id="back" data-en="Back to the list">返回</button>
+          </span>
+        </div>
+        <div id="paper"></div>
+      </section>
+    </div>
+  </main>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

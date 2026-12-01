@@ -79,6 +79,8 @@ function CourseHome() {
           <a href={demoSite.replays} target="_blank" rel="noopener">{t({ en: "Class replays", zh: "课堂回放" })}</a>
           {" · "}
           <a href={exam.mock} target="_blank" rel="noopener">{t({ en: "Mock final exam", zh: "期末模拟测验" })}</a>
+          {" · "}
+          <a href={exam.bank} target="_blank" rel="noopener">{t({ en: "Question bank", zh: "期末题库练习" })}</a>
         </p>
       </section>
       <section aria-labelledby="prereqs">
@@ -337,6 +339,12 @@ function Final() {
             <strong>{s("Take the online mock exam", "在线做一遍期末模拟测验")}</strong>
           </a>
           {s(": 40 minutes, same format as the real exam, scored as soon as you submit.", "：40 分钟，题型题量与正式考试相同，交卷即出分和解析。")}
+        </p>
+        <p>
+          <a href={exam.bank} target="_blank" rel="noopener">
+            <strong>{s("Practise with the question bank", "到期末题库里练习")}</strong>
+          </a>
+          {s(": 208 questions by lecture, with the answer and an explanation right after each one. The real exam is drawn from this bank.", "：按讲次分好的 208 道题，每题选完即给答案和解析，正式考试从这里抽题。")}
         </p>
         <table className="course-table">
           <thead>

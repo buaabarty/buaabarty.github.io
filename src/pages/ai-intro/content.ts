@@ -646,6 +646,7 @@ export const homeworks: Homework[] = [
 
 export const exam = {
   mock: "/teach/ai-intro/tools/mock/",
+  bank: "/teach/ai-intro/tools/bank/",
   when: { en: "Time and place to be announced, after New Year's Day at the earliest.", zh: "时间、地点另行通知，最早在元旦之后。" },
   rows: [
     { item: { en: "Single choice", zh: "单项选择" }, n: "30", each: "2", total: "60" },
@@ -654,6 +655,7 @@ export const exam = {
   notes: [
     { en: "A short, simple exam: closed book on Xuexitong, 40 minutes, single choice and true or false only, 100 points, counted as 30% of the final grade. No AI tools, search engines, or notes. Switching windows is monitored.", zh: "一场简单的考试：学习通闭卷，40 分钟，只有单选和判断，卷面 100 分，按 30% 计入总评。不得使用 AI 工具、搜索引擎或资料，开启防切屏。" },
     { en: "It checks the basic ideas of the course: the main methods, what their results mean, and the risks of AI.", zh: "考的是这门课的基本概念：主要方法、结果怎么看，以及人工智能的风险。" },
+    { en: "The real exam is drawn from the public question bank (208 questions with answers and explanations), with the options shuffled. Every question gives a situation to reason about; none asks you to recall names, dates or numbers.", zh: "正式考试从公开题库（208 题，附答案和解析）里抽题，选项顺序重新打乱。每道题都是给一个情境让你判断，不考人名、年份和数字。" },
     { en: "The online mock exam can be taken as many times as you like. Nothing is recorded, and its questions will not appear in the real exam.", zh: "在线模拟测验可以反复做，不记录、不计分，模拟题不会出现在正式考试中。" },
   ] as L[],
 };
