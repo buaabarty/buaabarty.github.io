@@ -97,8 +97,20 @@
       var h = document.createElement('header'); h.className = 'topbar'; h.setAttribute('data-auto', '');
       document.body.insertBefore(h, document.body.firstChild);
     }
-    apply(); renderBar();
+    apply(); renderBar(); countVisit();
   });
+
+  // 访客统计：和主页用同一个 MapMyVisitors 计数，地图放在屏幕外，不影响页面。
+  function countVisit() {
+    if (location.protocol === 'file:' || document.getElementById('mapmyvisitors')) return;
+    var box = document.createElement('div');
+    box.setAttribute('aria-hidden', 'true');
+    box.style.cssText = 'position:absolute;left:-10000px;top:0;width:1px;height:1px;overflow:hidden';
+    var s = document.createElement('script');
+    s.id = 'mapmyvisitors'; s.async = true;
+    s.src = 'https://mapmyvisitors.com/map.js?d=w5sJvatzL3GJIwhotI1_Lx1_HbH6CVeNwqvVV0x4nsM&cl=ffffff&w=a';
+    box.appendChild(s); document.body.appendChild(box);
+  }
   // 主页在另一个标签页切换语言或主题时同步
   window.addEventListener('storage', function (e) {
     if (e.key === 'lang' && (e.newValue === 'zh' || e.newValue === 'en')) setLang(e.newValue);
