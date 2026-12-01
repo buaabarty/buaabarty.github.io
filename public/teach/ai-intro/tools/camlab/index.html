@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>摄像头看图流水线</title>
+  <link rel="stylesheet" href="../common/tool.css">
+  <script src="../common/tool.js"></script>
+  <style>
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    .card { border: 1px solid var(--border-subtle); border-radius: var(--radius-panel); background: var(--surface); padding: 14px 16px; }
+    .card h2, .card h3 { font-family: var(--font-display); margin: 0 0 6px; }
+    .card h3 { font-size: var(--text-md, 17px); }
+    .hint { color: var(--text-secondary); font-size: var(--text-sm); }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 12px; }
+    canvas.view { width: 100%; image-rendering: pixelated; border-radius: var(--radius-control); background: #000; display: block; }
+    .step { font-size: var(--text-sm); color: var(--text-secondary); margin-bottom: 4px; }
+    .ctl { margin-top: 8px; font-size: var(--text-sm); }
+    .ctl input[type=range] { width: 100%; }
+    .kern { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; margin-top: 6px; max-width: 180px; }
+    .kern span { border: 1px solid var(--border-subtle); border-radius: 4px; text-align: center; font-variant-numeric: tabular-nums; font-size: var(--text-sm); padding: 2px 0; }
+    .top { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 12px; margin-top: 12px; }
+    @media (max-width: 760px) { .top { grid-template-columns: 1fr; } }
+    .bar { display: grid; grid-template-columns: 9.5em 1fr 3.5em; gap: 8px; align-items: center; margin: 6px 0; font-size: var(--text-sm); }
+    .bar .b { height: 14px; border-radius: 7px; background: var(--surface-muted); overflow: hidden; }
+    .bar .b i { display: block; height: 100%; background: var(--accent, #2563eb); }
+    .bar .n { text-align: right; font-variant-numeric: tabular-nums; }
+    .bar .en { display: block; color: var(--text-secondary); font-size: 12px; }
+    video { display: none; }
+    label.button { display: inline-flex; align-items: center; border: 1px solid var(--border-subtle); border-radius: var(--radius-control); padding: 6px 12px; cursor: pointer; background: var(--surface); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body data-title-zh="摄像头看图流水线" data-title-en="Camera Vision Pipeline">
+  <main class="app-shell">
+    <div class="wrap">
+      <section class="card">
+        <h2 data-en="From a camera picture to a guess, one step at a time">从一张摄像头画面出发，一步步看网络怎么“看”</h2>
+        <p class="hint" data-en="Everything runs in your browser. Nothing is uploaded. The first steps (gray, blur, convolution, pooling) are the operations inside a convolutional network, done by hand here with numbers you can change. The last card is a small trained network that names what it sees.">全部在你的浏览器里计算，画面不上传。前几步（灰度、高斯模糊、卷积、负数归零、池化）就是卷积网络里的基本操作，这里用你能改的数字手动做一遍；最后一张卡片是一个训练好的小网络，说出它看到的是什么。</p>
+        <div class="row">
+          <button type="button" class="primary" id="cam" data-en="Turn on the camera">打开摄像头</button>
+          <button type="button" id="freeze" data-en="Freeze the frame">定格这一帧</button>
+          <label class="button"><span data-en="Use a photo">用一张照片</span><input type="file" id="file" accept="image/*" class="hidden"></label>
+          <span class="hint" id="status"></span>
+        </div>
+        <video id="video" playsinline muted></video>
+      </section>
+
+      <div class="top">
+        <section class="card">
+          <div class="step" data-en="Step 0 · Input (shrunk to 160 × 120 pixels)">第 0 步 · 输入（缩到 160 × 120 像素）</div>
+          <canvas class="view" id="c0" width="160" height="120"></canvas>
+        </section>
+        <section class="card">
+          <h3 data-en="A small trained network names what it sees">小网络认一认：这是什么</h3>
+          <p class="hint" data-en="MobileNet V2 (width 0.5), about 2 million weights, trained on ImageNet's 1000 categories. Hold an object up to the camera.">MobileNet V2（宽度 0.5），约 200 万个权重，在 ImageNet 的 1000 类图片上训练过。把一样东西举到摄像头前试试。</p>
+          <div class="row"><button type="button" id="load" data-en="Load the network (about 8 MB)">加载网络（约 8 MB）</button><span class="hint" id="mstat"></span></div>
+          <div id="top5" style="margin-top:8px"></div>
+          <p class="hint" id="mnote"></p>
+        </section>
+      </div>
+
+      <div class="grid">
+        <section class="card">
+          <div class="step" data-en="Step 1 · Gray: keep only brightness">第 1 步 · 灰度：只留亮度</div>
+          <canvas class="view" id="c1" width="160" height="120"></canvas>
+          <p class="hint" data-en="Each pixel becomes one number from 0 (black) to 255 (white).">每个像素只剩一个 0（黑）到 255（白）的数。</p>
+        </section>
+        <section class="card">
+          <div class="step" data-en="Step 2 · Gaussian blur: a soft average">第 2 步 · 高斯模糊：带权重的平均</div>
+          <canvas class="view" id="c2" width="160" height="120"></canvas>
+          <div class="ctl"><span data-en="Blur strength σ">模糊程度 σ</span>：<b id="sv"></b><input type="range" id="sigma" min="0" max="4" step="0.25" value="1"></div>
+          <p class="hint" id="gnote"></p>
+        </section>
+        <section class="card">
+          <div class="step" data-en="Step 3 · Convolution: a 3 × 3 window slides over the picture">第 3 步 · 卷积：3 × 3 小窗扫过整张图</div>
+          <canvas class="view" id="c3" width="160" height="120"></canvas>
+          <div class="ctl"><select id="kern"></select></div>
+          <div class="kern" id="kv"></div>
+          <p class="hint" data-en="Gray means 0; brighter means positive, darker means negative.">灰色是 0，越亮越正，越暗越负。</p>
+        </section>
+        <section class="card">
+          <div class="step" data-en="Step 4 · Set negatives to zero (ReLU)">第 4 步 · 负数归零（ReLU）</div>
+          <canvas class="view" id="c4" width="160" height="120"></canvas>
+          <p class="hint" data-en="Only places where the window found its pattern stay lit.">只有小窗“找到”它要的图案的地方还亮着。</p>
+        </section>
+        <section class="card">
+          <div class="step" data-en="Step 5 · Max pooling: keep the largest of each 2 × 2">第 5 步 · 最大池化：每 2 × 2 只留最大的</div>
+          <canvas class="view" id="c5" width="160" height="120"></canvas>
+          <div class="ctl"><span data-en="Pool">池化</span> <b id="pv"></b> <span data-en="times">次</span><input type="range" id="pool" min="1" max="4" step="1" value="2"></div>
+          <p class="hint" id="pnote"></p>
+        </section>
+      </div>
+      <p class="hint" style="margin-top:12px" data-en="A real convolutional network does steps 3 to 5 many times, with dozens of windows per layer, and learns the nine numbers in each window from data instead of having them set by hand.">真正的卷积网络会把第 3 到第 5 步重复很多层，每层有几十上百个小窗，而且每个小窗里的九个数是从数据里学出来的，不是人填的。</p>
+    </div>
+  </main>
+  <script src="vendor/tf.min.js"></script>
+  <script src="labels.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

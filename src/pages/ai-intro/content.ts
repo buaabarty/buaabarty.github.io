@@ -85,7 +85,7 @@ export const scheduleEvents: Record<number, { hw: number; kind: "out" | "due" }[
 };
 type Row = { item: L; points: string; look: L };
 
-export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes" | "gradient";
+export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab";
 /** Every lecture has at least one tool. `lecture` is the lecture it belongs to. */
 export const tools: { id: ToolId; lecture: number; href: string; title: L; text: L }[] = [
   {
@@ -186,6 +186,16 @@ export const tools: { id: ToolId; lecture: number; href: string; title: L; text:
     text: {
       en: "Change the data, layers, neurons, and learning rate, then watch the decision boundary and the training and test loss curves.",
       zh: "调整数据、层数、神经元数和学习率，观察决策边界以及训练损失和测试损失两条曲线。",
+    },
+  },
+  {
+    id: "camlab",
+    lecture: 4,
+    href: "/teach/ai-intro/tools/camlab/",
+    title: { en: "Camera vision pipeline", zh: "摄像头看图流水线" },
+    text: {
+      en: "Take a camera picture through gray, Gaussian blur, convolution, ReLU and max pooling, changing the numbers as you go, and let a small trained network name what it sees.",
+      zh: "把摄像头画面依次做灰度、高斯模糊、卷积、负数归零和最大池化，每一步的数字都能改；再让一个训练好的小网络说出它看到的是什么。",
     },
   },
   {
