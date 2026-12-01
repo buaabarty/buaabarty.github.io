@@ -3,6 +3,7 @@ import { SiteHeader } from "@/components/arc/blocks/site-header/site-header";
 import { ThemeSwitch, type Theme } from "@/components/arc/theme-switch/theme-switch";
 import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
 import { useLang, useT, type Lang } from "./i18n";
+import { VisitorCounter } from "./pages/Visitors";
 
 export type PageId = "home" | "publications" | "teaching" | "team" | "aiIntro";
 
@@ -92,6 +93,8 @@ export function Layout({ page, children }: { page: PageId; children: ReactNode }
           <li><a href="https://github.com/buaabarty" rel="noopener">GitHub</a></li>
         </ul>
       </footer>
+      {/* The homepage shows the visitor map itself, so count the other pages here. */}
+      {page !== "home" && <VisitorCounter />}
     </>
   );
 }
