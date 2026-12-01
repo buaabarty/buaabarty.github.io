@@ -1,7 +1,7 @@
 // Newest first. Add new items at the top.
 type L = { en: string; zh: string };
 export const news: { date: L; text: L }[] = [
-  { date: { en: "Dec 2026", zh: "2026.12" }, text: { en: "One paper was accepted by AAAI'27.", zh: "1 篇论文被 AAAI'27 录用。" } },
+  { date: { en: "Dec 2026", zh: "2026.12" }, text: { en: "One paper was accepted by AAAI'27 (acceptance rate 13.2%).", zh: "1 篇论文被 AAAI'27 录用（录用率 13.2%）。" } },
   { date: { en: "Oct 2026", zh: "2026.10" }, text: { en: "Invited as a reviewer of WWW'27.", zh: "受邀担任 WWW'27 审稿人。" } },
   { date: { en: "Sept 2026", zh: "2026.09" }, text: { en: "Invited as a Program Committee of ICPC'27 Research Track.", zh: "受邀担任 ICPC'27 Research Track 程序委员会委员。" } },
   { date: { en: "Aug 2026", zh: "2026.08" }, text: { en: "One paper was accepted by TOSEM.", zh: "1 篇论文被 TOSEM 录用。" } },

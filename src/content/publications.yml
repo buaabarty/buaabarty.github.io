@@ -1,5 +1,15 @@
 main:
 
+  - id: aaai27-judge
+    tag: "AAAI'27"
+    title: "When Correct Code Looks Wrong: Counterfactual Family Supervision for LLM Code Judges"
+    authors: <strong>Boyang Yang</strong>, Hai Jiang, Haoye Tian<sup>#</sup>
+    conference_short: AAAI
+    ccf: CCF-A
+    conference:
+      en: AAAI Conference on Artificial Intelligence, 2027. Acceptance rate 13.2%.
+      zh: AAAI Conference on Artificial Intelligence, 2027。录用率 13.2%。
+
   - id: tosem26-survey
     tag: "TOSEM'26"
     title: "A Survey of LLM-based Automated Program Repair: Taxonomies, Design Paradigms, and Applications"
