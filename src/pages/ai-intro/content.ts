@@ -85,7 +85,7 @@ export const scheduleEvents: Record<number, { hw: number; kind: "out" | "due" }[
 };
 type Row = { item: L; points: string; look: L };
 
-export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab";
+export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab" | "cnntrain";
 /** Every lecture has at least one tool. `lecture` is the lecture it belongs to. */
 export const tools: { id: ToolId; lecture: number; href: string; title: L; text: L }[] = [
   {
@@ -196,6 +196,16 @@ export const tools: { id: ToolId; lecture: number; href: string; title: L; text:
     text: {
       en: "Take a camera picture through gray, Gaussian blur, convolution, ReLU and max pooling, changing the numbers as you go, and let a small trained network name what it sees.",
       zh: "把摄像头画面依次做灰度、高斯模糊、卷积、负数归零和最大池化，每一步的数字都能改；再让一个训练好的小网络说出它看到的是什么。",
+    },
+  },
+  {
+    id: "cnntrain",
+    lecture: 4,
+    href: "/teach/ai-intro/tools/cnntrain/",
+    title: { en: "Train a convolutional network", zh: "训练一个卷积网络" },
+    text: {
+      en: "Train LeNet-5 on MNIST digits or Fashion-MNIST clothing in your browser. Watch the loss and accuracy curves, the first-layer windows, every layer of one picture, the test predictions and the confusion matrix change as it learns, then write a digit for it to read.",
+      zh: "在浏览器里用 MNIST 手写数字或 Fashion-MNIST 服装图片训练经典的 LeNet-5，看损失和准确率曲线、第一层小窗、一张图经过的每一层、测试集预测和混淆矩阵怎样随训练变化，最后自己写一个数字让它认。",
     },
   },
   {

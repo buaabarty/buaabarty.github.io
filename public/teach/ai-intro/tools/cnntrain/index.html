@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>训练一个卷积网络</title>
+  <link rel="stylesheet" href="../common/tool.css">
+  <script src="../common/tool.js"></script>
+  <style>
+    .wrap { max-width: 1240px; margin: 0 auto; }
+    .card { border: 1px solid var(--border-subtle); border-radius: var(--radius-panel); background: var(--surface); padding: 14px 16px; min-width: 0; }
+    .card h2, .card h3 { font-family: var(--font-display); margin: 0 0 6px; }
+    .card h3 { font-size: var(--text-md, 17px); }
+    .hint { color: var(--text-secondary); font-size: var(--text-sm); margin: 4px 0; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .ctl { font-size: var(--text-sm); display: inline-flex; gap: 6px; align-items: center; }
+    .g2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 12px; }
+    .g3 { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 0.9fr); gap: 12px; margin-top: 12px; }
+    @media (max-width: 980px) { .g2, .g3 { grid-template-columns: 1fr; } }
+    .full { margin-top: 12px; }
+    .num { font-variant-numeric: tabular-nums; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 8px 0; }
+    .stat { border: 1px solid var(--border-subtle); border-radius: var(--radius-control); padding: 6px 8px; }
+    .stat b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+    .stat span { font-size: 12px; color: var(--text-secondary); }
+    canvas { display: block; max-width: 100%; }
+    canvas.px { image-rendering: pixelated; }
+    .samples { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
+    .samples figure { margin: 0; text-align: center; font-size: 12px; color: var(--text-secondary); cursor: pointer; }
+    .samples canvas { width: 100%; border-radius: 3px; background: #000; }
+    .samples figure.bad canvas { outline: 2px solid #b3261e; }
+    .samples figure.sel canvas { outline: 3px solid var(--accent, #2563eb); }
+    .samples figure.bad figcaption { color: #b3261e; font-weight: 600; }
+    .arch { display: flex; gap: 4px; align-items: stretch; flex-wrap: wrap; margin: 6px 0; }
+    .arch div { flex: 1 1 90px; border: 1px solid var(--border-subtle); border-radius: var(--radius-control); padding: 6px; font-size: 12px; text-align: center; }
+    .arch div b { display: block; font-size: 13px; }
+    .arch div i { font-style: normal; color: var(--text-secondary); display: block; }
+    .maps { display: flex; flex-wrap: wrap; gap: 3px; margin: 2px 0 8px; }
+    .maps canvas { background: #000; border-radius: 2px; image-rendering: pixelated; }
+    .lay { font-size: var(--text-sm); color: var(--text-secondary); margin-top: 6px; }
+    .bar { display: grid; grid-template-columns: 5.5em 1fr 3.6em; gap: 6px; align-items: center; margin: 3px 0; font-size: var(--text-sm); }
+    .bar .b { height: 13px; border-radius: 6px; background: var(--surface-muted); overflow: hidden; }
+    .bar .b i { display: block; height: 100%; background: var(--accent, #2563eb); }
+    .bar.top .b i { background: #A67C52; }
+    .bar .n { text-align: right; font-variant-numeric: tabular-nums; }
+    .chg { display: grid; grid-template-columns: 7em 1fr 4em; gap: 6px; align-items: center; margin: 3px 0; font-size: var(--text-sm); }
+    .chg .b { height: 10px; border-radius: 5px; background: var(--surface-muted); overflow: hidden; }
+    .chg .b i { display: block; height: 100%; background: #A67C52; }
+    table.cm { border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; margin-top: 6px; }
+    table.cm td, table.cm th { width: 30px; height: 24px; text-align: center; border: 1px solid var(--border-subtle); padding: 0; }
+    table.cm td { cursor: pointer; }
+    table.cm th { font-weight: 600; color: var(--text-secondary); }
+    #pad { background: #000; border-radius: var(--radius-control); touch-action: none; cursor: crosshair; width: 196px; height: 196px; }
+    .legend { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-secondary); }
+    .legend b { display: block; width: 22px; height: 3px; margin-left: 8px; }
+    #kernels { display: grid; grid-template-columns: repeat(3, 110px); gap: 10px; }
+    .ctl > span { white-space: nowrap; }
+  </style>
+</head>
+<body data-title-zh="训练一个卷积网络" data-title-en="Train a Convolutional Network">
+  <main class="app-shell">
+    <div class="wrap">
+      <section class="card">
+        <h2 data-en="Train a real network on real data, and watch every part of it">在真实数据上训练一个真实的网络，每一步都看得见</h2>
+        <p class="hint" data-en="The data are public: MNIST handwritten digits or Fashion-MNIST clothing photos, 28 × 28 pixels each. The network is LeNet-5, the classic convolutional network that read cheques in the 1990s. Training runs in your browser, nothing is uploaded.">数据是公开数据集：MNIST 手写数字，或 Fashion-MNIST 服装照片，每张 28 × 28 像素。网络是 LeNet-5，上世纪 90 年代读支票的那个经典卷积网络。训练就在你的浏览器里进行，不上传任何东西。</p>
+        <div class="row">
+          <label class="ctl"><span data-en="Data">数据</span>
+            <select id="ds"><option value="mnist" data-en="MNIST handwritten digits">MNIST 手写数字</option><option value="fashion" data-en="Fashion-MNIST clothing">Fashion-MNIST 服装</option></select></label>
+          <label class="ctl"><span data-en="Training images">训练图片</span>
+            <select id="ntrain"><option value="120">120</option><option value="1200">1200</option><option value="12000" selected>12000</option></select></label>
+          <label class="ctl"><span data-en="Learning rate">学习率</span>
+            <select id="lr"><option value="0.0005" data-en="0.0005 (very small)">0.0005（很小）</option><option value="0.005">0.005</option><option value="0.02" selected data-en="0.02 (default)">0.02（默认）</option><option value="0.1">0.1</option><option value="0.8" data-en="0.8 (too large)">0.8（太大）</option></select></label>
+          <label class="ctl"><span data-en="Batch">每批</span>
+            <select id="bs"><option value="8">8</option><option value="32" selected>32</option><option value="128">128</option></select></label>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button type="button" class="primary" id="go" data-en="Start training">开始训练</button>
+          <button type="button" id="step" data-en="Train one batch">只练一批</button>
+          <button type="button" id="reset" data-en="Start over with random weights">重新随机初始化</button>
+          <span class="hint" id="status"></span>
+        </div>
+        <div class="stats">
+          <div class="stat"><span data-en="Images seen">已看过的图片</span><b id="sSeen">0</b></div>
+          <div class="stat"><span data-en="Epochs (passes over the training set)">轮数（训练集过了几遍）</span><b id="sEp">0</b></div>
+          <div class="stat"><span data-en="Training accuracy">训练集准确率</span><b id="sTr">–</b></div>
+          <div class="stat"><span data-en="Test accuracy (2000 unseen images)">测试集准确率（2000 张没见过的图）</span><b id="sTe">–</b></div>
+        </div>
+      </section>
+
+      <div class="g2">
+        <section class="card">
+          <h3 data-en="① Data: images with answers">① 数据：带答案的图片</h3>
+          <p class="hint" id="dataNote"></p>
+          <div class="samples" id="trainSamples"></div>
+        </section>
+        <section class="card">
+          <h3 data-en="② The network: LeNet-5">② 网络：LeNet-5</h3>
+          <div class="arch" id="arch"></div>
+          <p class="hint" id="archNote"></p>
+          <h3 style="margin-top:10px" data-en="How far each layer's weights have moved from the start">各层权重离开起点多远</h3>
+          <div id="chg"></div>
+          <p class="hint" data-en="Training changes nothing but these weights. The bar is the size of the change divided by the size of the starting weights.">训练改的只有这些权重。条的长短＝改动的大小 ÷ 初始权重的大小。</p>
+        </section>
+      </div>
+
+      <div class="g2">
+        <section class="card">
+          <h3 data-en="③ Training curves">③ 训练曲线</h3>
+          <div class="legend"><b style="background:#3d6fb6"></b><span data-en="training set">训练集</span><b style="background:#A67C52"></b><span data-en="test set">测试集</span></div>
+          <canvas id="lossChart" width="560" height="190"></canvas>
+          <canvas id="accChart" width="560" height="190" style="margin-top:6px"></canvas>
+          <p class="hint" data-en="The training set changes the weights. The test set never does; it is only used to give a score. When the training curve keeps improving and the test curve does not, the network is memorising.">训练集用来改权重；测试集从不参与训练，只用来打分。训练集的曲线一直变好、测试集却不跟着变好，就是在死记硬背。</p>
+        </section>
+        <section class="card">
+          <h3 data-en="The first layer's six 5 × 5 windows, live">第一层的 6 扇 5 × 5 小窗，实时变化</h3>
+          <div class="maps" id="kernels"></div>
+          <p class="hint" data-en="Blue means a positive weight, orange a negative one. They start as random numbers and keep changing while the network trains. Nobody decides what they end up looking like; it is all learned from the data.">蓝色是正权重，橙色是负权重。开始时是随机数，训练中一直在变。它们最后长成什么样，没有人规定，全是从数据里学出来的。</p>
+        </section>
+      </div>
+
+      <section class="card full">
+        <h3 data-en="④ Follow one picture through the network">④ 跟着一张图走一遍网络</h3>
+        <p class="hint" data-en="Click any picture below, or draw one yourself. Every layer updates as the network trains.">点下面任意一张图，或者自己写一个。网络一边训练，每一层一边更新。</p>
+        <div class="g3" style="margin-top:4px">
+          <div>
+            <div class="row" style="align-items:flex-start">
+              <div><div class="lay" data-en="Input 28 × 28">输入 28 × 28</div><canvas id="inImg" class="px" width="28" height="28" style="width:112px;height:112px;background:#000;border-radius:3px"></canvas></div>
+              <div><div class="lay" data-en="Write a digit here">在这里写一个数字</div><canvas id="pad" width="196" height="196"></canvas>
+                <div class="row" style="margin-top:4px"><button type="button" id="clear" data-en="Clear">清空</button></div></div>
+            </div>
+            <div class="lay" data-en="Convolution 1: 6 windows, 28 × 28 each">卷积层 1：6 扇小窗，每张 28 × 28</div><div class="maps" id="m1"></div>
+            <div class="lay" data-en="Pooling 1: 14 × 14">池化 1：缩到 14 × 14</div><div class="maps" id="m2"></div>
+          </div>
+          <div>
+            <div class="lay" data-en="Convolution 2: 16 windows, 10 × 10 each">卷积层 2：16 扇小窗，每张 10 × 10</div><div class="maps" id="m3"></div>
+            <div class="lay" data-en="Pooling 2: 5 × 5">池化 2：缩到 5 × 5</div><div class="maps" id="m4"></div>
+            <div class="lay" data-en="Fully connected: 120 neurons, then 84">全连接：120 个神经元，再到 84 个</div><div class="maps" id="m5"></div><div class="maps" id="m6"></div>
+          </div>
+          <div>
+            <div class="lay" data-en="Output: 10 probabilities that add up to 100%">输出：10 个概率，加起来是 100%</div>
+            <div id="out"></div>
+            <p class="hint" id="outNote"></p>
+          </div>
+        </div>
+      </section>
+
+      <div class="g2">
+        <section class="card">
+          <h3 data-en="⑤ Predictions on the test set">⑤ 测试集上的预测</h3>
+          <div class="row"><button type="button" id="more" data-en="Another 40">换 40 张</button><label class="ctl"><input type="checkbox" id="onlyBad"><span data-en="Show only mistakes">只看错的</span></label><span class="hint" id="galNote"></span></div>
+          <div class="samples" id="gallery" style="margin-top:8px"></div>
+          <p class="hint" data-en="Under each picture is the network's answer. Red frames are wrong; the caption then gives the answer and, after the slash, the truth.">图下是网络的回答。红框是答错的，标成“回答 / 实际”。</p>
+        </section>
+        <section class="card">
+          <h3 data-en="Which ones does it mix up? (confusion matrix)">它把谁认成了谁（混淆矩阵）</h3>
+          <p class="hint" data-en="Rows are the true class, columns the network's answer. The diagonal counts correct answers. Click a cell to see those pictures.">行是实际类别，列是网络的回答，对角线上是答对的张数。点一个格子，左边就只放这些图。</p>
+          <div style="overflow-x:auto"><table class="cm" id="cm"></table></div>
+        </section>
+      </div>
+      <p class="hint" style="margin-top:12px" data-en="Data: MNIST (Y. LeCun, C. Cortes, C. Burges; CC BY-SA 3.0) and Fashion-MNIST (Zalando Research; MIT), the first 12000 training and 2000 test images of each. Optimiser: gradient descent with momentum. Running on TensorFlow.js, hosted on this site.">数据：MNIST（LeCun、Cortes、Burges，CC BY-SA 3.0）和 Fashion-MNIST（Zalando Research，MIT），各取官方训练集前 12000 张、测试集前 2000 张。优化方法：带惯性的梯度下降。运行库 TensorFlow.js，由本站提供。</p>
+    </div>
+  </main>
+  <script src="../camlab/vendor/tf.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
