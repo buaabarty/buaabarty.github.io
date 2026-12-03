@@ -20,13 +20,25 @@ type Pub = {
   notes?: string;
 };
 
-export function PublicationList({ items = data.main as Pub[], legend = true }: { items?: Pub[]; legend?: boolean }) {
+// `compact` puts the links on the venue line and tightens the spacing; the homepage uses it.
+export function PublicationList({ items = data.main as Pub[], legend = true, compact = false }: { items?: Pub[]; legend?: boolean; compact?: boolean }) {
   const t = useT();
   const L = (v: Text) => (typeof v === "string" ? v : t(v));
+  const links = (p: Pub) => (
+    <>
+      {p.pdf && <a href={p.pdf} target="_blank" rel="noopener">{t({ en: "Paper", zh: "论文" })}</a>}
+      {p.code && <a href={p.code} target="_blank" rel="noopener">{t({ en: "Code", zh: "代码" })}</a>}
+      {p.slides && <a href={p.slides} target="_blank" rel="noopener">{t({ en: "Slides", zh: "幻灯片" })}</a>}
+      {p.page && <a href={p.page} target="_blank" rel="noopener">{t({ en: "Project", zh: "项目主页" })}</a>}
+      {p.bibtex && <a href={p.bibtex} target="_blank" rel="noopener">BibTeX</a>}
+      {p.notes && <span>{p.notes}</span>}
+    </>
+  );
+  const hasLinks = (p: Pub) => Boolean(p.pdf || p.code || p.slides || p.page || p.bibtex || p.notes);
   return (
     <>
       {legend && <p className="legend"><sup>#</sup> {t({ en: "Corresponding author", zh: "通讯作者" })}</p>}
-      <ol className="pubs">
+      <ol className={compact ? "pubs compact" : "pubs"}>
         {items.map((p) => (
           <li key={p.id} id={p.id} className="pub">
             <p className="pub-title">
@@ -38,17 +50,9 @@ export function PublicationList({ items = data.main as Pub[], legend = true }: {
               {p.conference_short && <Badge key={L(p.conference_short)} size="sm" tone="info">{L(p.conference_short)}</Badge>}
               {p.ccf && <Badge size="sm" outline>{p.ccf}</Badge>}
               <span>{L(p.conference)}</span>
+              {compact && hasLinks(p) && <span className="pub-links-inline">{links(p)}</span>}
             </p>
-            {(p.pdf || p.code || p.slides || p.page || p.bibtex || p.notes) && (
-              <p className="pub-links">
-                {p.pdf && <a href={p.pdf} target="_blank" rel="noopener">{t({ en: "Paper", zh: "论文" })}</a>}
-                {p.code && <a href={p.code} target="_blank" rel="noopener">{t({ en: "Code", zh: "代码" })}</a>}
-                {p.slides && <a href={p.slides} target="_blank" rel="noopener">{t({ en: "Slides", zh: "幻灯片" })}</a>}
-                {p.page && <a href={p.page} target="_blank" rel="noopener">{t({ en: "Project", zh: "项目主页" })}</a>}
-                {p.bibtex && <a href={p.bibtex} target="_blank" rel="noopener">BibTeX</a>}
-                {p.notes && <span>{p.notes}</span>}
-              </p>
-            )}
+            {!compact && hasLinks(p) && <p className="pub-links">{links(p)}</p>}
           </li>
         ))}
       </ol>

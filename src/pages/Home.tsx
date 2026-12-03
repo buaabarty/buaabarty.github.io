@@ -113,7 +113,7 @@ export function Home() {
 
       <section aria-labelledby="publications">
         <h2 id="publications">{t({ en: "Publications", zh: "论文" })}</h2>
-        <PublicationList />
+        <PublicationList compact />
       </section>
 
       <section aria-labelledby="services">

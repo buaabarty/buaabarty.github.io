@@ -176,6 +176,12 @@ a:hover { text-decoration: underline; }
   margin-top: 8px !important;
   font-size: var(--text-sm);
 }
+.pubs.compact .pub { padding: 11px 0; }
+.pubs.compact .pub:first-child { padding-top: 4px; }
+.pubs.compact .pub-title { line-height: 1.35; }
+.pubs.compact .pub-authors { margin-top: 2px !important; }
+.pubs.compact .pub-venue { margin-top: 4px !important; gap: 4px 8px; }
+.pub-links-inline { display: inline-flex; gap: 12px; margin-left: 4px; }
 
 /* Teaching entries */
 
