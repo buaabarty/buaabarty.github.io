@@ -3,8 +3,8 @@ type L = { en: string; zh: string };
 export type Topic = { name: L; papers?: string[]; children?: Topic[] };
 
 export const summary: L = {
-  en: "My research uses large language models to locate, repair, and explain bugs in software, while keeping the data and code involved private.",
-  zh: "我的研究利用大语言模型定位、修复和解释软件缺陷，同时保护其中涉及的数据与代码隐私。",
+  en: "My research uses large language models to locate, repair, and explain bugs in software and to assess software quality, while keeping the data and code involved private.",
+  zh: "我的研究利用大语言模型定位、修复和解释软件缺陷，评估软件质量，同时保护其中涉及的数据与代码隐私。",
 };
 
 export const interests: L[] = [
@@ -18,20 +18,20 @@ export const topics: Topic[] = [
   {
     name: { en: "Program repair", zh: "程序修复" },
     children: [
-      { name: { en: "Fine-tuning LLMs for repair", zh: "面向修复的大模型微调" }, papers: ["tosem25-morepair"] },
+      { name: { en: "LLM fine-tuning", zh: "大模型微调" }, papers: ["tosem25-morepair"] },
       { name: { en: "Inference optimization", zh: "推理优化" }, papers: ["icse26-input", "icse26-translate"] },
-      { name: { en: "Low-resource languages", zh: "低资源编程语言" }, papers: ["issta26-helo"] },
-      { name: { en: "Repair for programming education", zh: "面向编程教学的修复" }, papers: ["issta24-cref"] },
-      { name: { en: "Data privacy", zh: "数据隐私" }, papers: ["tosem25-federated"] },
+      { name: { en: "Multilingual code", zh: "多语言代码" }, papers: ["issta26-helo"] },
+      { name: { en: "Programming education", zh: "编程教育" }, papers: ["issta24-cref"] },
+      { name: { en: "Trustworthy AI", zh: "可信人工智能" }, papers: ["tosem25-federated"] },
       { name: { en: "Survey", zh: "综述" }, papers: ["tosem26-survey"] },
     ],
   },
   {
-    name: { en: "Fault localization", zh: "缺陷定位" },
+    name: { en: "Software defect analysis", zh: "软件缺陷分析" },
     children: [{ name: { en: "Empirical study of LLMs", zh: "大模型实证研究" }, papers: ["ijseke26-fl"] }],
   },
   {
-    name: { en: "Code evaluation", zh: "代码评估" },
-    children: [{ name: { en: "LLM code judges", zh: "大模型代码评判" }, papers: ["aaai27-judge"] }],
+    name: { en: "Software quality assessment", zh: "软件质量评估" },
+    children: [{ name: { en: "LLM-as-a-judge", zh: "大模型评判" }, papers: ["aaai27-judge"] }],
   },
 ];
