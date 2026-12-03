@@ -31,7 +31,7 @@ function AboutEn() {
         venues (ICSE, TOSEM, ISSTA, AAAI), 5 of which I am the first author.
       </p>
       <p>
-        I have served as a Program Committee member for FSE'26 IVR, FSE'27 Industry, ICPC'27 Research, ICSME'26 Industry,
+        I have served as a Program Committee member for ASE'27 Research, ISSTA'27 Research, FSE'26 IVR, FSE'27 Industry, ICPC'27 Research, ICSME'26 Industry,
         ICST'26, MSR'26, and AIware'26, and served as a reviewer for WWW'27 and the journal EMSE, ASEJ, TOSEM, TSE and TAAS.
       </p>
     </>
@@ -51,7 +51,7 @@ function AboutZh() {
         27 名。已在 ICSE、TOSEM、ISSTA、AAAI 等顶级会议和期刊发表论文 8 篇，其中第一作者 5 篇。
       </p>
       <p>
-        担任 FSE'26 IVR、FSE'27 Industry、ICPC'27 Research、ICSME'26 Industry、ICST'26、MSR'26 和 AIware'26 程序委员会委员，以及
+        担任 ASE'27 Research、ISSTA'27 Research、FSE'26 IVR、FSE'27 Industry、ICPC'27 Research、ICSME'26 Industry、ICST'26、MSR'26 和 AIware'26 程序委员会委员，以及
         WWW'27 和 EMSE、ASEJ、TOSEM、TSE、TAAS 等期刊的审稿人。
       </p>
     </>
@@ -59,6 +59,8 @@ function AboutZh() {
 }
 
 const committees = [
+  { label: "ASE 2027", href: "https://conf.researchr.org/committee/ase-2027/ase-2027-research-track-program-committee" },
+  { label: "ISSTA 2027", href: "https://conf.researchr.org/committee/issta-2027/issta-2027-research-papers-program-committee" },
   { label: "WWW 2027" },
   { label: "ICPC 2027", href: "https://conf.researchr.org/committee/icpc-2027/icpc-2027-research-track-program-committee" },
   { label: "FSE 2027 (Industry)", href: "https://conf.researchr.org/committee/fse-2027/fse-2027-industry-papers-program-committee" },
