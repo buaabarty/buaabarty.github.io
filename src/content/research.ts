@@ -30,4 +30,8 @@ export const topics: Topic[] = [
     name: { en: "Fault localization", zh: "缺陷定位" },
     children: [{ name: { en: "Empirical study of LLMs", zh: "大模型实证研究" }, papers: ["ijseke26-fl"] }],
   },
+  {
+    name: { en: "Code evaluation", zh: "代码评估" },
+    children: [{ name: { en: "LLM code judges", zh: "大模型代码评判" }, papers: ["aaai27-judge"] }],
+  },
 ];
