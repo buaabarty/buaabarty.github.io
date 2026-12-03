@@ -20,7 +20,8 @@ type Pub = {
   notes?: string;
 };
 
-// `compact` puts the links on the venue line and tightens the spacing; the homepage uses it.
+// The homepage uses `compact`: one row per paper, the venue tag in a left gutter like the news dates,
+// and the links on the author line. The Publications page keeps the full venue line.
 export function PublicationList({ items = data.main as Pub[], legend = true, compact = false }: { items?: Pub[]; legend?: boolean; compact?: boolean }) {
   const t = useT();
   const L = (v: Text) => (typeof v === "string" ? v : t(v));
@@ -35,24 +36,49 @@ export function PublicationList({ items = data.main as Pub[], legend = true, com
     </>
   );
   const hasLinks = (p: Pub) => Boolean(p.pdf || p.code || p.slides || p.page || p.bibtex || p.notes);
+  const title = (p: Pub) => (p.pdf ? <a href={p.pdf} target="_blank" rel="noopener">{L(p.title)}</a> : L(p.title));
+
+  if (compact) {
+    return (
+      <>
+        {legend && <p className="legend"><sup>#</sup> {t({ en: "Corresponding author", zh: "通讯作者" })}</p>}
+        <ol className="pubs compact">
+          {items.map((p) => (
+            <li key={p.id} id={p.id} className="pub">
+              {/* The a/b suffix only tells same-venue papers apart in the research map. */}
+              <p className="pub-tag" title={L(p.conference)}>
+                <span>{p.tag.replace(/[a-z]$/, "")}</span>
+                {p.ccf && <span className="pub-ccf">{p.ccf}</span>}
+              </p>
+              <div>
+                <p className="pub-title">{title(p)}</p>
+                <p className="pub-authors">
+                  <span dangerouslySetInnerHTML={{ __html: L(p.authors) }} />
+                  {hasLinks(p) && <span className="pub-links-inline">{links(p)}</span>}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </>
+    );
+  }
+
   return (
     <>
       {legend && <p className="legend"><sup>#</sup> {t({ en: "Corresponding author", zh: "通讯作者" })}</p>}
-      <ol className={compact ? "pubs compact" : "pubs"}>
+      <ol className="pubs">
         {items.map((p) => (
           <li key={p.id} id={p.id} className="pub">
-            <p className="pub-title">
-              {p.pdf ? <a href={p.pdf} target="_blank" rel="noopener">{L(p.title)}</a> : L(p.title)}
-            </p>
+            <p className="pub-title">{title(p)}</p>
             {/* Author strings carry <strong> and <sup> from the site's own data file. */}
             <p className="pub-authors" dangerouslySetInnerHTML={{ __html: L(p.authors) }} />
             <p className="pub-venue">
               {p.conference_short && <Badge key={L(p.conference_short)} size="sm" tone="info">{L(p.conference_short)}</Badge>}
               {p.ccf && <Badge size="sm" outline>{p.ccf}</Badge>}
               <span>{L(p.conference)}</span>
-              {compact && hasLinks(p) && <span className="pub-links-inline">{links(p)}</span>}
             </p>
-            {!compact && hasLinks(p) && <p className="pub-links">{links(p)}</p>}
+            {hasLinks(p) && <p className="pub-links">{links(p)}</p>}
           </li>
         ))}
       </ol>
