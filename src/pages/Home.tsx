@@ -6,6 +6,7 @@ import { Profile } from "./Profile";
 import { PublicationList } from "./PublicationList";
 import { Research } from "./Research";
 import { Visitors } from "./Visitors";
+import { SectionNav } from "./SectionNav";
 
 const KEEP = 6;
 
@@ -78,9 +79,13 @@ export function Home() {
   const shown = allNews ? news : news.slice(0, KEEP);
 
   return (
-    <>
-      <Profile />
-
+    <div className="home">
+      {/* On wide screens this column stays in view while the sections scroll. */}
+      <aside className="home-side">
+        <Profile />
+        <SectionNav />
+      </aside>
+      <div className="home-main">
       <section aria-labelledby="about">
         <h2 id="about">{t({ en: "About me", zh: "个人简介" })}</h2>
         {lang === "zh" ? <AboutZh /> : <AboutEn />}
@@ -133,6 +138,7 @@ export function Home() {
         </ul>
       </section>
       <Visitors />
-    </>
+      </div>
+    </div>
   );
 }

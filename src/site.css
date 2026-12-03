@@ -112,6 +112,47 @@ a:hover { text-decoration: underline; }
   font-size: var(--text-sm);
 }
 
+/* Homepage: profile and section list in a side column that stays in view on wide screens. */
+
+.section-nav { display: none; }
+h2 { scroll-margin-top: 88px; }
+
+@media (min-width: 1080px) {
+  .page.page-home { max-width: 1048px; }
+  .footer.page-home { max-width: 1000px; }
+  .home {
+    display: grid;
+    grid-template-columns: 216px minmax(0, 720px);
+    justify-content: space-between;
+    align-items: start;
+  }
+  .home-side { position: sticky; top: 104px; }
+  .home-main > section:first-child > h2 { margin-top: 0; }
+
+  .home-side .profile { flex-direction: column; align-items: flex-start; gap: 20px; }
+  .home-side .profile-photo { width: 128px; height: 128px; }
+  .home-side h1 { font-size: var(--text-2xl); margin-bottom: 8px; }
+  .home-side .profile-role { font-size: var(--text-sm); }
+  .home-side .profile-email { margin-top: 2px; }
+
+  .section-nav { display: block; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border); }
+  .section-nav ul { list-style: none; margin: 0; padding: 0; }
+  .section-nav a {
+    display: block;
+    padding: 5px 0 5px 12px;
+    border-left: 2px solid transparent;
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+    text-decoration: none;
+  }
+  .section-nav a:hover { color: var(--foreground); }
+  .section-nav a[aria-current] { color: var(--foreground); font-weight: 500; border-left-color: var(--foreground); }
+}
+/* A short window cannot hold the whole side column, so let it scroll with the page. */
+@media (min-width: 1080px) and (max-height: 620px) {
+  .home-side { position: static; }
+}
+
 /* Lists */
 
 .plain-list {

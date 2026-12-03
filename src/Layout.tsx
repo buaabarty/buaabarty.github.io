@@ -81,10 +81,10 @@ export function Layout({ page, children }: { page: PageId; children: ReactNode }
           />
         </div>
       </div>
-      <main id="main" className="page">
+      <main id="main" className={page === "home" ? "page page-home" : "page"}>
         {children}
       </main>
-      <footer className="page footer">
+      <footer className={page === "home" ? "page footer page-home" : "page footer"}>
         <p>© {new Date().getFullYear()} {t({ en: "Boyang Yang", zh: "杨博洋" })}</p>
         <ul className="footer-links">
           <li><a href="mailto:yby@ieee.org">{t({ en: "Email", zh: "邮箱" })}</a></li>
