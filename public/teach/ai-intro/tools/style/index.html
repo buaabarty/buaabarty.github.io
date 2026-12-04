@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>摄像头变名画</title>
+  <link rel="stylesheet" href="../common/tool.css">
+  <script src="../common/tool.js"></script>
+  <style>
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    .card { border: 1px solid var(--border-subtle); border-radius: var(--radius-panel); background: var(--surface); padding: 14px 16px; margin-top: 12px; }
+    .card h2, .card h3 { font-family: var(--font-display); margin: 0 0 6px; }
+    .hint { color: var(--text-secondary); font-size: var(--text-sm); }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+    canvas.view { width: 100%; border-radius: var(--radius-control); background: #111; display: block; }
+    .styles { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin-top: 8px; }
+    .styles button { padding: 0; border: 3px solid transparent; border-radius: 8px; overflow: hidden; background: none; display: block; text-align: left; }
+    .styles button.on { border-color: var(--accent, #2563eb); }
+    .styles img { width: 100%; height: 84px; object-fit: cover; display: block; }
+    .styles span { display: block; font-size: 13px; padding: 3px 6px; color: var(--text-secondary); }
+    .ctl { display: grid; grid-template-columns: 9em 1fr 3.5em; gap: 8px; align-items: center; margin: 8px 0; font-size: var(--text-sm); }
+    .ctl b { font-variant-numeric: tabular-nums; text-align: right; }
+    #vec { width: 100%; height: 70px; display: block; }
+    video { display: none; }
+    label.button { display: inline-flex; align-items: center; border: 1px solid var(--border-subtle); border-radius: var(--radius-control); padding: 6px 12px; cursor: pointer; background: var(--surface); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body data-title-zh="摄像头变名画：风格迁移" data-title-en="Camera to Masterpiece: Style Transfer">
+  <main class="app-shell">
+    <div class="wrap">
+      <section class="card" style="margin-top:0">
+        <h2 data-en="Repaint the camera picture in a painter's style">把摄像头画面，用名画的风格重画一遍</h2>
+        <p class="hint" data-en="Everything runs in your browser and nothing is uploaded. One network squeezes a painting's style into 100 numbers. A second network repaints your picture with those 100 numbers, keeping what is in it and changing how it is painted.">全部在你的浏览器里计算，画面不上传。一个网络把一幅画的风格压缩成 100 个数；另一个网络拿着这 100 个数重画你的画面：画的内容不变，画法换掉。</p>
+        <div class="row">
+          <button type="button" class="primary" id="cam" data-en="Turn on the camera">打开摄像头</button>
+          <button type="button" id="snap" data-en="Freeze the frame">定格这一帧</button>
+          <label class="button"><span data-en="Use a photo">用一张照片</span><input type="file" id="file" accept="image/*" class="hidden"></label>
+          <label class="inline-field"><input type="checkbox" id="live"> <span data-en="Live (keeps repainting)">实时（不停地重画）</span></label>
+          <button type="button" id="save" data-en="Save the painting">保存这幅画</button>
+          <span class="hint" id="status"></span>
+        </div>
+        <video id="video" playsinline muted></video>
+      </section>
+
+      <div class="two">
+        <section class="card">
+          <h3 data-en="Your picture (content)">你的画面（内容）</h3>
+          <canvas class="view" id="content" width="384" height="288"></canvas>
+        </section>
+        <section class="card">
+          <h3 data-en="Repainted">重画之后</h3>
+          <canvas class="view" id="out" width="384" height="288"></canvas>
+          <p class="hint" id="took"></p>
+        </section>
+      </div>
+
+      <section class="card">
+        <h3 data-en="Pick a style">选一种风格</h3>
+        <div class="styles" id="styles"></div>
+        <div class="row" style="margin-top:8px"><label class="button"><span data-en="Use my own picture as the style">用我自己的图当风格</span><input type="file" id="sfile" accept="image/*" class="hidden"></label></div>
+        <div class="ctl"><span data-en="Style strength">风格强度</span><input type="range" id="ratio" min="0" max="100" value="100"><b id="ratioV"></b></div>
+        <div class="ctl"><span data-en="Mix in a second style">混入第二种风格</span><select id="second"></select><span></span></div>
+        <div class="ctl"><span data-en="Second style share">第二种的比例</span><input type="range" id="mix" min="0" max="100" value="0"><b id="mixV"></b></div>
+        <div class="ctl"><span data-en="Picture size">画面大小</span><select id="size"><option value="256">256</option><option value="384" selected>384</option><option value="512">512</option></select><span></span></div>
+      </section>
+
+      <section class="card">
+        <h3 data-en="The style, as 100 numbers">这种风格的 100 个数</h3>
+        <canvas id="vec" width="1000" height="70"></canvas>
+        <p class="hint" data-en="Each bar is one of the 100 numbers, above the line positive and below negative. Mixing two styles just mixes their 100 numbers, a walk through the style space. Turning the strength down mixes in the 100 numbers of your own picture.">每根竖条是 100 个数中的一个，线上为正、线下为负。混合两种风格，就是把两组 100 个数按比例混在一起，相当于在“风格空间”里走一段路。调低风格强度，就是混进你自己画面的那 100 个数。</p>
+      </section>
+      <p class="hint" style="margin-top:12px" id="credit"></p>
+    </div>
+  </main>
+  <script src="../camlab/vendor/tf.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

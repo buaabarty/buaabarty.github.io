@@ -289,6 +289,46 @@ export const tools: { id: ToolId; lecture: number; href: string; title: L; text:
     },
   },
   {
+    id: "latent",
+    lecture: 6,
+    href: "/teach/ai-intro/tools/latent/",
+    title: { en: "Latent space mixer", zh: "隐空间调音台" },
+    text: {
+      en: "A small generator squeezes every picture into just two numbers. Drag a point on the map or push two faders and watch digits and clothes change smoothly, or make a new one at random.",
+      zh: "一个小生成模型把每张图压缩成两个数。在地图上拖动一个点或推两个推子，看手写数字和服装怎样连续变化，也可以随机生成一张数据里没有的新图。",
+    },
+  },
+  {
+    id: "gan",
+    lecture: 6,
+    href: "/teach/ai-intro/tools/gan/",
+    title: { en: "Forger and detective: a GAN", zh: "造假者与鉴定师：生成对抗网络" },
+    text: {
+      en: "Draw the real data yourself, then watch a generator and a discriminator train against each other in your browser until the detective can no longer tell real from fake. Raise the learning rate to see mode collapse.",
+      zh: "自己画出真数据，看生成器和判别器在浏览器里互相较劲，直到鉴定师分不出真假；把学习率调大，还能看到“模式坍塌”。",
+    },
+  },
+  {
+    id: "style",
+    lecture: 6,
+    href: "/teach/ai-intro/tools/style/",
+    title: { en: "Camera to masterpiece: style transfer", zh: "摄像头变名画：风格迁移" },
+    text: {
+      en: "Repaint the camera picture in the style of Van Gogh, Hokusai or A Thousand Li of Rivers and Mountains. Each style is squeezed into 100 numbers, and two styles can be mixed.",
+      zh: "把摄像头画面用梵高、葛饰北斋、《千里江山图》的风格重画一遍。每种风格被压缩成 100 个数，还能把两种风格按比例混合。",
+    },
+  },
+  {
+    id: "realfake",
+    lecture: 6,
+    href: "/teach/ai-intro/tools/realfake/",
+    title: { en: "Real photo or AI image?", zh: "真图还是 AI 图" },
+    text: {
+      en: "Ten rounds, each a real photo and an AI image of the same scene. Pick the AI one, then see where it gives itself away and where it does not.",
+      zh: "十道题，每题是同一场景的一张真实照片和一张 AI 生成图。先猜哪张是 AI 画的，再看它的破绽，以及哪些图已经几乎找不出破绽。",
+    },
+  },
+  {
     id: "agent",
     lecture: 7,
     href: "/teach/ai-intro/tools/agent/",

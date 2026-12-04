@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>造假者与鉴定师</title>
+  <link rel="stylesheet" href="../common/tool.css">
+  <script src="../common/tool.js"></script>
+  <style>
+    #board { width: 100%; max-width: 560px; aspect-ratio: 1; touch-action: none; cursor: crosshair; border-radius: var(--radius-control); }
+    #curve { width: 100%; max-width: 560px; height: 120px; }
+    .big { font-family: var(--font-display); font-size: var(--text-lg); font-variant-numeric: tabular-nums; }
+    .key i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin: 0 4px 0 10px; vertical-align: -1px; }
+    .presets { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  </style>
+</head>
+<body data-title-zh="造假者与鉴定师：生成对抗网络" data-title-en="Forger and Detective: a GAN">
+  <main class="app-shell">
+    <section class="workspace">
+      <aside class="control-panel" aria-label="控制面板">
+        <div class="field-group">
+          <span class="field-label" data-en="Real data (what the forger must imitate)">真数据（造假者要模仿的）</span>
+          <div class="segmented presets" id="presets"></div>
+          <p class="hint" data-en="Or draw your own: drag on the board to sprinkle real points. Drag with the right button to erase.">也可以自己画：在画板上拖动鼠标撒下真点，右键拖动擦掉。</p>
+        </div>
+        <div class="button-grid">
+          <button type="button" class="primary" id="play"></button>
+          <button type="button" id="reset" data-en="Start over">从头再来</button>
+        </div>
+        <div class="field-group">
+          <label for="lr"><span data-en="Learning rate">学习率</span> <b id="lrv"></b></label>
+          <input id="lr" type="range" min="0" max="4" step="1" value="1">
+        </div>
+        <div class="field-group">
+          <label for="dk"><span data-en="Detective practice rounds per forger round">鉴定师每轮练几次</span> <b id="dkv"></b></label>
+          <input id="dk" type="range" min="1" max="5" step="1" value="1">
+        </div>
+        <div class="field-group">
+          <label class="inline-field"><input type="checkbox" id="arrows" checked> <span data-en="Show the detective's hints to the forger (arrows)">显示鉴定师给造假者的“修改意见”（箭头）</span></label>
+          <label class="inline-field"><input type="checkbox" id="heat" checked> <span data-en="Show the detective's judgment (background)">显示鉴定师的判断（背景颜色）</span></label>
+        </div>
+        <div class="metric-list">
+          <div><span data-en="Rounds trained">训练轮数</span><strong id="mIt">0</strong></div>
+          <div><span data-en="Detective's score for real points">鉴定师给真点打分</span><strong id="mR">-</strong></div>
+          <div><span data-en="Detective's score for fake points">鉴定师给假点打分</span><strong id="mF">-</strong></div>
+        </div>
+      </aside>
+
+      <section class="maze-area">
+        <div class="canvas-frame">
+          <div class="key hint"><i style="background:#1d4ed8"></i><span data-en="real points">真点</span><i style="background:#ea580c"></i><span data-en="forger's fake points">造假者的假点</span></div>
+          <canvas id="board" width="560" height="560"></canvas>
+          <canvas id="curve" width="560" height="120"></canvas>
+          <p class="hint" id="curveNote"></p>
+        </div>
+      </section>
+
+      <aside class="info-panel" aria-label="说明">
+        <div class="tips" style="margin-top:0;padding-top:0;border-top:0">
+          <h2 data-en="Two networks, one game">两个网络，一场比赛</h2>
+          <p data-en="The forger (generator) turns random noise into points. The detective (discriminator) scores every place on the board from 0 (fake) to 1 (real). Blue background means the detective thinks points there are real; gray means fake.">造假者（生成器）把一把随机数变成一个个点。鉴定师（判别器）给画板上每个位置打分，0 分是假，1 分是真。背景越蓝，鉴定师越相信这里的点是真的；越灰，越认为是假的。</p>
+          <p data-en="Each round the detective studies real and fake points a little, then the forger moves its points the way the detective's score rises fastest. The arrows show that direction.">每一轮，鉴定师先对着真点和假点练一练，造假者再把假点往“鉴定师打分升得最快”的方向挪一点。箭头就是这个方向。</p>
+          <h2 data-en="Try this">试试看</h2>
+          <p data-en="Pick the ring and press start. When do the fake points first form a ring? When both scores settle near 0.5, the detective can no longer tell real from fake.">选“圆环”，点开始。假点第几百轮开始围成一个圈？两个分数都接近 0.5 时，鉴定师已经分不出真假。</p>
+          <p data-en="Pick eight clusters. At the default learning rate the fake points slowly spread over all eight.">选“八团”。默认学习率下，假点会一团一团慢慢铺满八团。</p>
+          <p data-en="Now set the learning rate to 0.01 and start over. Often, after a thousand or so rounds, several clusters lose every fake point while the rest get crowded. This is mode collapse: the forger only paints the few kinds that fool the detective most easily.">再把学习率调到 0.01，点“从头再来”重新训练。常常训练到一千多轮时，有几团一个假点都不剩，假点全挤到另外几团里。这就是“模式坍塌”：造假者只画最容易骗过鉴定师的那几种。</p>
+          <p data-en="Draw your own initials and let the forger learn them.">画出你名字的首字母，让造假者学着画。</p>
+        </div>
+      </aside>
+    </section>
+  </main>
+  <script src="../camlab/vendor/tf.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

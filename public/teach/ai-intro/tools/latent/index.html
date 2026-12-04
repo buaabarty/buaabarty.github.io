@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>隐空间调音台</title>
+  <link rel="stylesheet" href="../common/tool.css">
+  <script src="../common/tool.js"></script>
+  <style>
+    .pair { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; width: 100%; align-items: start; }
+    @media (max-width: 900px) { .pair { grid-template-columns: 1fr; } }
+    #map { width: 100%; aspect-ratio: 1; touch-action: none; cursor: crosshair; border-radius: var(--radius-control); background: #fff; }
+    #out { width: 100%; aspect-ratio: 1; image-rendering: pixelated; border-radius: var(--radius-control); background: #000; }
+    #grid { width: 100%; image-rendering: pixelated; border-radius: var(--radius-control); background: #000; cursor: pointer; }
+    #strip { width: 100%; image-rendering: pixelated; border-radius: var(--radius-control); background: #000; }
+    .legend2 { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: var(--text-sm); color: var(--text-secondary); margin-top: 6px; }
+    .legend2 i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; }
+    .coord { font-family: var(--font-display); font-variant-numeric: tabular-nums; font-size: var(--text-md, 17px); text-align: center; margin: 6px 0; }
+    .sub { font-size: var(--text-sm); color: var(--text-secondary); margin: 14px 0 6px; }
+  </style>
+</head>
+<body data-title-zh="隐空间调音台" data-title-en="Latent Space Mixer">
+  <main class="app-shell">
+    <section class="workspace">
+      <aside class="control-panel" aria-label="控制面板">
+        <div class="field-group">
+          <span class="field-label" data-en="What the model learned">模型学的是</span>
+          <div class="segmented" id="sets"></div>
+        </div>
+        <div class="field-group">
+          <label for="z1"><span data-en="Fader 1">推子 1</span> <b id="z1v"></b></label>
+          <input id="z1" type="range" min="-3" max="3" step="0.01" value="0">
+          <label for="z2"><span data-en="Fader 2">推子 2</span> <b id="z2v"></b></label>
+          <input id="z2" type="range" min="-3" max="3" step="0.01" value="0">
+        </div>
+        <div class="button-grid">
+          <button type="button" class="primary" id="rand" data-en="Make one">随机生成</button>
+          <button type="button" id="tour" data-en="Take a walk">自动漫游</button>
+        </div>
+        <div class="field-group">
+          <span class="field-label" data-en="From A to B">从 A 走到 B</span>
+          <div class="button-grid">
+            <button type="button" id="setA" data-en="Mark as A">记为 A</button>
+            <button type="button" id="setB" data-en="Mark as B">记为 B</button>
+          </div>
+          <input id="ab" type="range" min="0" max="1" step="0.01" value="0" aria-label="A→B">
+        </div>
+      </aside>
+
+      <section class="maze-area">
+        <div class="canvas-frame">
+          <div class="pair">
+            <div>
+              <canvas id="map" width="520" height="520"></canvas>
+              <div class="legend2" id="legend"></div>
+            </div>
+            <div>
+              <canvas id="out" width="28" height="28"></canvas>
+              <div class="coord" id="coord"></div>
+              <p class="hint" data-en="These two numbers are all the model gets. Its decoder turns them into all 784 pixels of the picture, right here in your browser.">左边这两个数就是模型拿到的全部输入。模型的解码器当场在你的浏览器里把它们变成这张图的全部 784 个像素。</p>
+            </div>
+          </div>
+          <div class="sub" id="stripTitle" data-en="The walk from A to B, in 10 steps">从 A 走到 B，分 10 步</div>
+          <canvas id="strip" width="280" height="28"></canvas>
+          <div class="sub" data-en="The whole map, decoded: a 15 × 15 grid of points across the space. Click a picture to jump there.">把整张地图都解码出来：在隐空间里均匀取 15 × 15 个点，每个点画成一张图。点一张图就跳到那里。</div>
+          <canvas id="grid" width="420" height="420"></canvas>
+        </div>
+      </section>
+
+      <aside class="info-panel" aria-label="说明">
+        <div class="tips" style="margin-top:0;padding-top:0;border-top:0">
+          <h2 data-en="What you are seeing">你看到的是什么</h2>
+          <p data-en="This model (a variational autoencoder) studied 12,000 pictures and learned to squeeze each one into just two numbers, then rebuild the picture from them. The two numbers are a point on the map: the latent space.">这个模型（变分自编码器）看了 12000 张图，学会把每张图压缩成两个数，再从这两个数把图画回来。这两个数就是地图上的一个点，这张地图叫隐空间。</p>
+          <p data-en="Each colored dot is one test picture the model has never trained on, placed where the model puts it. Pictures of the same kind gather in the same area, although nobody told the model the categories.">每个彩色小点是一张模型没训练过的测试图，放在模型给它算出的位置上。同一类的图自己聚到了一片，而模型从来没被告知类别。</p>
+          <h2 data-en="Try this">试试看</h2>
+          <p data-en="Drag on the map, or push the two faders. Watch the picture on the right change smoothly. Find the border between two kinds, where a 4 slowly becomes a 9.">在地图上拖动，或者推两个推子，看右边的图怎样连续变化。找一找两类之间的交界，比如 4 慢慢变成 9 的地方。</p>
+          <p data-en="Press “Make one”. The picture comes from a random point, so it is a new picture that is not in the data.">点“随机生成”。图来自一个随机的点，所以是数据里没有的新图，这就是“生成”。</p>
+          <p data-en="Mark a 1 as A and a 7 as B, then slide from A to B.">把一个 1 记为 A，一个 7 记为 B，再拖“从 A 走到 B”。</p>
+          <h2 data-en="Discuss">讨论</h2>
+          <p data-en="Image generators such as Stable Diffusion work in a latent space too, with thousands of numbers instead of two. What might one direction in that space control?">Stable Diffusion 这类图片生成模型也在隐空间里工作，只是有几千个数，不是两个。那里的一个方向可能管着什么？</p>
+        </div>
+      </aside>
+    </section>
+  </main>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
