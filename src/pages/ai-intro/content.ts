@@ -85,7 +85,7 @@ export const scheduleEvents: Record<number, { hw: number; kind: "out" | "due" }[
 };
 type Row = { item: L; points: string; look: L };
 
-export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab" | "cnntrain" | "tokenizer" | "embedding" | "attention";
+export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab" | "cnntrain" | "tokenizer" | "embedding" | "attention" | "latent" | "gan" | "style" | "realfake";
 /** Every lecture has at least one tool. `lecture` is the lecture it belongs to. */
 export const tools: { id: ToolId; lecture: number; href: string; title: L; text: L }[] = [
   {
@@ -614,7 +614,7 @@ export const homeworks: Homework[] = [
     id: 6,
     title: { en: "Get AI to draw it right", zh: "让 AI 画对一张图" },
     lectures: [6],
-    tools: ["denoise"],
+    tools: ["latent", "gan", "denoise", "style", "realfake"],
     out: { en: "Wed, Dec 9, after class", zh: "12 月 9 日 周三课后" },
     due: { en: "Mon, Dec 14, before class", zh: "12 月 14 日 周一上课前" },
     overview: {
