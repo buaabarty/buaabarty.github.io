@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>词嵌入：词的坐标</title>
+  <link rel="stylesheet" href="../common/tool.css">
+  <script src="../common/tool.js"></script>
+  <script src="data.js"></script>
+  <style>
+    @media (max-width: 980px) { .g2 { grid-template-columns: 1fr; } }
+    #map { width: 100%; height: auto; display: block; border: 1px solid var(--border-subtle); border-radius: var(--radius-control); background: var(--background); }
+    #map text { font-size: 13px; cursor: pointer; paint-order: stroke; stroke: var(--background); stroke-width: 3px; }
+    #map text.dim { opacity: .18; }
+    #map text.sel { font-weight: 700; font-size: 16px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    .legend button { font-size: var(--text-sm); display: inline-flex; align-items: center; gap: 6px; }
+    .legend button i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .legend button[aria-pressed="false"] { opacity: .45; }
+    .nb { display: grid; gap: 4px; margin-top: 8px; }
+    .nb div { display: grid; grid-template-columns: 7em 1fr 3.5em; gap: 8px; align-items: center; font-size: var(--text-sm); }
+    .nb .bar { height: 10px; background: var(--accent); border-radius: 3px; }
+    .nb .v { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-muted); }
+    .eq { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 20px; }
+    .eq input { width: 6.5em; font: inherit; font-size: 18px; padding: 4px 8px; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--background); color: var(--foreground); }
+    .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .presets button { font-size: var(--text-sm); }
+    #para { width: 100%; max-width: 420px; height: auto; display: block; margin-top: 10px; }
+    #para text { font-size: 15px; paint-order: stroke; stroke: var(--background); stroke-width: 3px; }
+  </style>
+</head>
+<body data-title-zh="词嵌入：词的坐标" data-title-en="Word Embeddings: Coordinates for Words">
+  <main class="app-shell">
+    <div class="wrap">
+      <section class="card">
+        <h2 data-en="Every word becomes a list of 1024 numbers">每个词变成一串 1024 个数</h2>
+        <p class="hint" data-en="These are real word vectors from OpenAI's embedding model text-embedding-3-large, 1024 numbers per word. Words with similar meanings get similar numbers. The map squeezes 1024 dimensions into 2 with t-SNE, so it is only a rough picture; the similarity scores and the arithmetic below use all 1024 numbers.">这里是真实的词向量：用 OpenAI 的嵌入模型 text-embedding-3-large 算出，每个词 1024 个数。意思相近的词，这串数也相近。地图用 t-SNE 把 1024 维压到 2 维，只是近似示意；下面的相似度和算术题都用完整的 1024 个数计算。</p>
+      </section>
+      <div class="g2">
+        <section class="card">
+          <h3 data-en="The embedding space, flattened">嵌入空间（压成二维）</h3>
+          <div class="legend" id="legend"></div>
+          <svg id="map" viewBox="0 0 760 560"></svg>
+          <p class="hint" data-en="Click a word to see its nearest neighbours.">点一个词，右边列出离它最近的词。</p>
+        </section>
+        <section class="card">
+          <h3 data-en="Nearest neighbours">最近的邻居</h3>
+          <p class="hint" id="nbHead"></p>
+          <div class="nb" id="nb"></div>
+          <p class="hint" data-en="Similarity is the cosine of the angle between two vectors: 1 means the same direction, 0 means unrelated.">相似度是两个向量夹角的余弦：1 表示方向完全相同，0 表示不相关。</p>
+        </section>
+      </div>
+      <section class="card">
+        <h3 data-en="Word-vector arithmetic">词向量的算术题</h3>
+        <div class="eq">
+          <input id="a" list="wl"><span>－</span><input id="b" list="wl"><span>＋</span><input id="c" list="wl"><span>≈</span><b id="ans">?</b>
+          <button type="button" class="primary" id="calc" data-en="Compute">计算</button>
+        </div>
+        <datalist id="wl"></datalist>
+        <div class="presets" id="presets"></div>
+        <div class="g2" style="margin-top:6px">
+          <div><div class="nb" id="anb"></div><p class="hint" id="anote"></p></div>
+          <div><svg id="para" viewBox="0 0 420 300"></svg><p class="hint" data-en="These words drawn alone, flattened with PCA. The two arrows point in nearly the same direction: the vector for “male → female” is the same in both pairs.">只取这几个词，用主成分分析压成二维。两支箭头方向接近：两组词里“男→女”这一步，在向量上是同一个方向。</p></div>
+        </div>
+        <p class="hint" data-en="Try doctor − male + female: the answer is “nurse”. The vectors also learned the gender stereotypes in the text they were trained on. Biased data gives a biased model, even when nobody meant it.">试试“医生－男＋女”：算出来是“护士”。向量把训练文本里的职业性别偏见也学了进去。数据有偏，模型就有偏，哪怕没有人故意这样教。</p>
+        <p class="hint" data-en="Only the 180 words on this page can be chosen. The three input words are left out of the answers. Nobody taught the model these analogies; they come out of reading huge amounts of text.">只能从本页的 180 个词里选；三个输入词本身不算在答案里。这些类比没有人教过模型，是它从海量文本里学出来的。</p>
+      </section>
+    </div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -85,7 +85,7 @@ export const scheduleEvents: Record<number, { hw: number; kind: "out" | "due" }[
 };
 type Row = { item: L; points: string; look: L };
 
-export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab" | "cnntrain";
+export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab" | "cnntrain" | "tokenizer" | "embedding" | "attention";
 /** Every lecture has at least one tool. `lecture` is the lecture it belongs to. */
 export const tools: { id: ToolId; lecture: number; href: string; title: L; text: L }[] = [
   {
@@ -236,6 +236,36 @@ export const tools: { id: ToolId; lecture: number; href: string; title: L; text:
     text: {
       en: "Sort everyday examples into AI, machine learning, and deep learning, then check the reasons.",
       zh: "把生活中的例子归进 AI、机器学习、深度学习三个圆圈，再看每一题的理由。",
+    },
+  },
+  {
+    id: "tokenizer",
+    lecture: 5,
+    href: "/teach/ai-intro/tools/tokenizer/",
+    title: { en: "Tokenizer", zh: "分词：模型眼里的字" },
+    text: {
+      en: "Type any text and see how GPT-4o, GPT-4, and Qwen2.5 cut it into tokens: common words stay whole, rare words are split, and numbers are cut into short runs.",
+      zh: "输入任意文字，看 GPT-4o、GPT-4 和通义千问 Qwen2.5 怎样把它切成 token：常用词整块，生僻词拆开，数字切成几段。",
+    },
+  },
+  {
+    id: "embedding",
+    lecture: 5,
+    href: "/teach/ai-intro/tools/embedding/",
+    title: { en: "Word embeddings", zh: "词嵌入：词的坐标" },
+    text: {
+      en: "Explore real 1024-dimensional word vectors on a map, find each word's nearest neighbours, and compute king − male + female.",
+      zh: "在地图上看 180 个词的真实词向量，查每个词最近的邻居，再算“国王－男＋女”这类词向量算术题。",
+    },
+  },
+  {
+    id: "attention",
+    lecture: 5,
+    href: "/teach/ai-intro/tools/attention/",
+    title: { en: "Self-attention", zh: "注意力：每个词在看谁" },
+    text: {
+      en: "See where each character looks in all 144 heads of Chinese BERT, and how the vector of 行 changes with its context after attention.",
+      zh: "看中文 BERT 全部 144 个注意力头里，每个字把注意力分给了谁；再看“行”字的向量经过注意力后怎样随上下文变化。",
     },
   },
   {

@@ -407,22 +407,27 @@
   $('reset').onclick = function () { restart(['权重重新换成了随机数。', 'All weights are random again.']); };
   $('lr').onchange = function () { if (model) { setOpt(); status('学习率改成 ' + $('lr').value + '，接着当前的权重训练。', 'Learning rate set to ' + $('lr').value + '; training continues from the current weights.'); } };
   $('ntrain').onchange = function () { tensors(); restart(['训练图片换成 ' + $('ntrain').value + ' 张，网络从头开始。', 'Now ' + $('ntrain').value + ' training images; the network starts over.']); };
+  var dataReq = 0;   // 初始化和每次切换共用一个请求序号，只接收最后一次选择的结果，晚到的旧数据丢掉
   $('ds').onchange = function () {
     running = false;
-    loadData($('ds').value).then(function (d) {
-      dsName = $('ds').value; pix = d.pix; labels = d.labels; sel = { kind: 'test', i: 0 };
+    var my = ++dataReq, name = $('ds').value;
+    loadData(name).then(function (d) {
+      if (my !== dataReq) return;
+      dsName = name; pix = d.pix; labels = d.labels; sel = { kind: 'test', i: 0 };
       $('pad').parentNode.style.display = dsName === 'mnist' ? '' : 'none';
       tensors(); restart(['数据换好了，网络从头开始。', 'Data switched; the network starts over.']);
-    }).catch(function (e) { status('数据下载失败：' + e.message, 'Download failed: ' + e.message); });
+    }).catch(function (e) { if (my === dataReq) status('数据下载失败：' + e.message, 'Download failed: ' + e.message); });
   };
   $('more').onclick = function () { galStart += 40; gallery(); };
   $('onlyBad').onchange = function () { galStart = 0; galFilter = null; gallery(); confusion(); };
   if (window.TOOL && TOOL.onLang) TOOL.onLang(function () { if (!model) return; drawArch(); samples(); charts(); gallery(); confusion(); walk(); });
 
   var BK = { webgl: '显卡 WebGL', webgpu: '显卡 WebGPU', cpu: 'CPU。这台电脑的浏览器没打开显卡加速，训练会很慢，可以把训练图片改成 1200 张' };
+  var initReq = ++dataReq;
   Promise.all([tf.ready(), loadData('mnist')]).then(function (r) { var d = r[1];
+    if (initReq !== dataReq) return;   // 加载完之前已经切换过数据集，交给切换那次处理
     pix = d.pix; labels = d.labels;
     tensors(); build(); evaluate();
     status('准备好了（运行在' + (BK[tf.getBackend()] || tf.getBackend()) + '）。先看看没训练的网络怎么回答，再点“开始训练”。', 'Ready (running on ' + tf.getBackend() + '). See how the untrained network answers, then press Start training.');
-  }).catch(function (e) { status('数据下载失败：' + e.message, 'Download failed: ' + e.message); });
+  }).catch(function (e) { if (initReq === dataReq) status('数据下载失败：' + e.message, 'Download failed: ' + e.message); });
 })();

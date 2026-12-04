@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>分词：模型眼里的字</title>
+  <link rel="stylesheet" href="../common/tool.css">
+  <script src="../common/tool.js"></script>
+  <style>
+    #text { width: 100%; min-height: 96px; font: inherit; font-size: var(--text-base); line-height: 1.7; padding: 10px 12px;
+            border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--background); color: var(--foreground); resize: vertical; }
+    .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .presets button { font-size: var(--text-sm); }
+    .tk { display: grid; gap: 14px; }
+    .tk .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+    .tk .head b { font-size: var(--text-base); }
+    .tk .num { font-variant-numeric: tabular-nums; font-size: 22px; font-weight: 600; color: var(--accent); }
+    .toks { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 6px; line-height: 1.5; font-size: var(--text-base); }
+    .toks span { padding: 2px 4px; border-radius: 4px; white-space: pre; border: 1px solid transparent; cursor: default; }
+    .toks span.part { border-style: dashed; border-color: var(--border-strong); }
+    .toks span:hover { border-color: var(--foreground); }
+    .toks br + span { margin-left: 0; }
+    .nl { flex-basis: 100%; height: 0; }
+    .ids { margin-top: 6px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--text-muted); word-break: break-all; display: none; }
+    .showids .ids { display: block; }
+  </style>
+</head>
+<body data-title-zh="分词：模型眼里的字" data-title-en="Tokenizer: What the Model Sees">
+  <main class="app-shell">
+    <div class="wrap">
+      <section class="card">
+        <h2 data-en="A language model does not read characters. It reads tokens.">语言模型不按字读，按 token 读</h2>
+        <p class="hint" data-en="Type anything. Three real tokenizers cut it into tokens, one coloured block per token: GPT-4o, GPT-4, and Qwen2.5 from Alibaba. Common words stay in one block; rare words are split into pieces. A dashed block holds only part of a character's bytes, so it cannot be shown on its own.">随便输入一段话，下面三个真实的分词器会把它切成 token，一个色块就是一个 token：GPT-4o、GPT-4 和阿里的通义千问 Qwen2.5。常用的词整块保留，生僻的词拆成几小块。虚线框里只有某个字的一部分字节，单独显示不出来。</p>
+        <textarea id="text">人工智能概论</textarea>
+        <div class="presets" id="presets"></div>
+        <div class="row" style="margin-top:8px">
+          <label class="check"><input type="checkbox" id="showIds"> <span data-en="Show token IDs">显示 token 编号</span></label>
+          <span class="hint" id="status"></span>
+        </div>
+      </section>
+      <section class="card">
+        <div class="tk" id="out"></div>
+      </section>
+      <section class="card">
+        <h3 data-en="What to look for">可以观察什么</h3>
+        <ul class="hint">
+          <li data-en="The same Chinese sentence takes far fewer tokens in GPT-4o and Qwen2.5 than in GPT-4: their vocabularies hold many more Chinese words.">同一句中文，GPT-4o 和 Qwen2.5 用的 token 比 GPT-4 少得多：它们的词表里收了更多中文词。</li>
+          <li data-en="Numbers are cut into short runs, which is one reason models slip on arithmetic and on counting.">数字被切成几段，这是模型算术和数数容易出错的原因之一。</li>
+          <li data-en="“strawberry” becomes three blocks, such as st, raw and berry, not ten letters. The model never sees the three r's one by one.">“strawberry”被切成 st、raw、berry 这样三块，不是十个字母，模型看不到三个 r 一个个排着。</li>
+          <li data-en="APIs charge by tokens, for both the question and the answer. Fewer tokens for the same text means cheaper and a longer context.">大模型接口按 token 收费，问题和回答都算。同样的文字切出的 token 越少，越便宜，上下文窗口也装得越多。</li>
+        </ul>
+        <p class="hint" data-en="Vocabularies: OpenAI tiktoken o200k_base and cl100k_base, Qwen2.5 tokenizer from Hugging Face. They run in your browser; nothing is sent anywhere.">词表来自 OpenAI 的 tiktoken（o200k_base、cl100k_base）和 Hugging Face 上的 Qwen2.5 分词器，在浏览器里本地运行，输入的文字不会发到任何地方。</p>
+      </section>
+    </div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
