@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>KV 缓存：大模型怎样快速往下写</title>
+  <link rel="stylesheet" href="../common/tool.css">
+  <script src="../common/tool.js"></script>
+  <style>
+    .wrap { max-width: 1100px; margin: 0 auto; }
+    .card { margin-top: 12px; }
+    .card h2, .card h3 { font-family: var(--font-display); margin: 0 0 6px; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+    .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+    @media (max-width: 760px) { .g2 { grid-template-columns: 1fr; } }
+    .pane { border: 1px solid var(--border-subtle); border-radius: var(--radius-control); padding: 10px 12px; overflow-x: auto; }
+    .pane h3 { font-size: var(--text-base); }
+    .mx { display: grid; gap: 3px; margin-top: 8px; font-size: 13px; }
+    .mx .r { display: flex; gap: 3px; align-items: center; }
+    .mx .lab { width: 5.2em; flex: none; color: var(--text-secondary); font-size: 12px; white-space: nowrap; }
+    .mx .c { width: 26px; height: 26px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; }
+    .mx .hd { font-size: 15px; font-weight: 600; }
+    .mx .new { background: var(--accent); color: #fff; }
+    .mx .hit { background: color-mix(in oklab, var(--accent) 16%, var(--surface)); color: var(--text-secondary); }
+    .mx .cur { outline: 2px solid var(--foreground); outline-offset: 1px; }
+    .big { font-family: var(--font-display); font-size: 1.7rem; font-variant-numeric: tabular-nums; color: var(--accent); }
+    .legend2 { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; font-size: var(--text-sm); color: var(--text-secondary); }
+    .legend2 i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
+    .sent { font-size: 1.4rem; letter-spacing: .08em; margin-top: 8px; min-height: 1.6em; }
+    .sent .p { color: var(--text-secondary); }
+    .bars { display: grid; gap: 8px; margin-top: 10px; }
+    .bar { display: grid; grid-template-columns: 7em 1fr 9em; gap: 8px; align-items: center; font-size: var(--text-sm); }
+    .bar .t { height: 18px; border-radius: 3px; background: var(--accent); min-width: 2px; }
+    .bar .v { font-variant-numeric: tabular-nums; }
+    input[type=range] { width: min(420px, 100%); }
+    table.simple { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: var(--text-sm); }
+    table.simple td, table.simple th { padding: 6px 8px; border-bottom: 1px solid var(--border-subtle); text-align: left; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body data-title-zh="KV 缓存：大模型怎样快速往下写" data-title-en="KV Cache: How an LLM Keeps Writing Fast">
+  <main class="app-shell">
+    <div class="wrap">
+      <section class="card" style="margin-top:0">
+        <h2 data-en="Every new token looks back at all the tokens before it">每写一个新词元，都要回头看前面所有的词元</h2>
+        <p class="hint" data-en="A large language model writes one token at a time. For each new token, attention compares the new token's query (Q) with the key (K) of every earlier token, and then takes their values (V) according to how well they match. An earlier token only looks at itself and the tokens before it, so writing a new token never changes the K and V of the earlier ones. The model can therefore store the K and V it has already computed and reuse them at the next step. This store is called the KV cache.">大语言模型一次写一个词元。每写一个新词元，注意力都要拿新词元的查询（Q）和前面每个词元的键（K）比一比，再按匹配程度取它们的值（V）。前面的词元只看自己和更前面的词元，后面新写的字改变不了它们的 K 和 V。所以模型可以把算过的 K、V 存起来，下一步直接取用，这份存货就叫 KV 缓存。</p>
+        <div class="row">
+          <label><span data-en="Prompt and output">提示词和输出</span>
+            <select id="preset"></select>
+          </label>
+          <button type="button" id="step" class="primary" data-en="Write the next token">写下一个词元</button>
+          <button type="button" id="all" data-en="Write to the end">一直写到结尾</button>
+          <button type="button" id="reset" data-en="Start over">重来</button>
+        </div>
+        <div class="sent" id="sent"></div>
+        <p class="hint" id="status"></p>
+        <div class="g2">
+          <div class="pane">
+            <h3 data-en="Without a cache">不用缓存</h3>
+            <div><span class="big" id="n0">0</span> <span class="hint" data-en="times K and V were computed">次计算 K、V</span></div>
+            <div class="mx" id="m0"></div>
+          </div>
+          <div class="pane">
+            <h3 data-en="With a KV cache">用 KV 缓存</h3>
+            <div><span class="big" id="n1">0</span> <span class="hint" data-en="times K and V were computed">次计算 K、V</span></div>
+            <div class="mx" id="m1"></div>
+          </div>
+        </div>
+        <div class="legend2">
+          <span><i style="background:var(--accent)"></i><span data-en="K and V computed at this step">这一步新算的 K、V</span></span>
+          <span><i style="background:color-mix(in oklab, var(--accent) 16%, var(--surface))"></i><span data-en="taken from the cache">从缓存里直接取</span></span>
+        </div>
+        <p class="hint" data-en="Each row is one step, each column one token. The first row reads the whole prompt at once. Every later row writes one new token. For simplicity, each Chinese character counts as one token here, and the counts are for one layer: a real model repeats the same work in every layer.">每一行是一步，每一列是一个词元。第一行把整段提示词一次读完，后面每一行写出一个新词元。为了简单，这里把一个汉字当作一个词元，次数按一层计：真实模型的每一层都要做同样的事。</p>
+      </section>
+
+      <section class="card">
+        <h3 data-en="The longer the text, the bigger the gap">写得越长，差得越多</h3>
+        <div class="row">
+          <label><span data-en="Tokens written">写出的词元数</span> <input type="range" id="len" min="10" max="4000" step="10" value="1000"> <b id="lenv">1000</b></label>
+        </div>
+        <div class="bars" id="bars"></div>
+        <p class="hint" id="ratio"></p>
+      </section>
+
+      <section class="card">
+        <h3 data-en="The price: the cache takes memory">代价：缓存要占显存</h3>
+        <p class="hint" data-en="Each token keeps one K and one V in every layer. The table uses the real sizes of four open models, stored at 2 bytes per number.">每个词元在每一层都要存一份 K 和一份 V。下表按四个开源模型的真实结构计算，每个数占 2 个字节。</p>
+        <div class="row">
+          <label><span data-en="Context length">上下文长度</span> <input type="range" id="ctx" min="0" max="7" step="1" value="4"> <b id="ctxv"></b> <span class="hint" data-en="tokens">个词元</span></label>
+        </div>
+        <table class="simple">
+          <thead><tr><th data-en="Model">模型</th><th data-en="Layers">层数</th><th data-en="K and V per layer">每层 K、V 的长度</th><th data-en="Per token">每个词元</th><th data-en="Whole context">整段上下文</th></tr></thead>
+          <tbody id="mem"></tbody>
+        </table>
+        <p class="hint" data-en="Qwen2.5 and Llama 3 let several attention heads share one set of K and V, so each token needs far less cache. A dash means the model cannot read that many tokens.">Qwen2.5 和 Llama 3 让几个注意力头共用一套 K、V，每个词元占的缓存小得多。表里的横线表示这个模型读不了这么长。</p>
+      </section>
+
+      <section class="card">
+        <h3 data-en="Where you meet the KV cache">在哪里能感觉到 KV 缓存</h3>
+        <ul class="hint">
+          <li data-en="In a chat, the first character of the answer takes a moment, then the rest flows quickly. The wait is the model reading your whole prompt and filling the cache. After that, each new token only adds one column.">聊天时，回答的第一个字要等一会儿，后面的字很快一个接一个出来。等的那一会儿，模型在把整段提示词读一遍、填满缓存，之后每写一个词元只需要新算一列。</li>
+          <li data-en="Many LLM APIs charge less for input that repeats an earlier prompt, often labelled as a cache hit. The provider keeps the K and V of that opening part and does not compute them again.">很多大模型接口对重复的开头按“缓存命中”降价收费。服务商把这段开头的 K、V 存了下来，不用再算一遍。</li>
+          <li data-en="Long documents and long conversations fill the GPU memory with cache. This is one reason long context costs more and why a service limits the context length.">长文档、长对话会让缓存塞满显卡内存，这是长上下文更贵、服务要限制上下文长度的原因之一。</li>
+        </ul>
+        <p class="hint"><a href="../llm-viz/" data-en="Inside an LLM, in 3D">大语言模型 3D 演示</a> · <a href="../attention/" data-en="Self-attention">注意力：每个词在看谁</a> · <a href="https://www.llm-visualized.com/" data-en="GPT-2 inside out (English site, shows the KV cache)">GPT-2 全景 3D 演示（英文网站，能看到 KV 缓存）</a></p>
+      </section>
+    </div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

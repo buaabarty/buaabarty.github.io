@@ -85,7 +85,7 @@ export const scheduleEvents: Record<number, { hw: number; kind: "out" | "due" }[
 };
 type Row = { item: L; points: string; look: L };
 
-export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab" | "cnntrain" | "tokenizer" | "embedding" | "embed3d" | "attention" | "llmviz" | "latent" | "gan" | "style" | "realfake" | "chimera" | "tts" | "asr" | "llmvisualized";
+export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab" | "cnntrain" | "tokenizer" | "embedding" | "embed3d" | "attention" | "llmviz" | "kvcache" | "latent" | "gan" | "style" | "realfake" | "chimera" | "tts" | "asr" | "llmvisualized";
 /** Every lecture has at least one tool. `lecture` is the lecture it belongs to. */
 export const tools: { id: ToolId; lecture: number; href: string; title: L; text: L }[] = [
   {
@@ -289,13 +289,23 @@ export const tools: { id: ToolId; lecture: number; href: string; title: L; text:
     },
   },
   {
+    id: "kvcache",
+    lecture: 5,
+    href: "/teach/ai-intro/tools/kvcache/",
+    title: { en: "KV cache", zh: "KV 缓存：大模型怎样快速往下写" },
+    text: {
+      en: "Write a sentence token by token and compare: without a cache the model recomputes the keys and values of every earlier token at each step, with the KV cache it computes each token once. Then see how much GPU memory the cache takes in four real models.",
+      zh: "一个词元一个词元地往下写，对比两种做法：不用缓存时，每一步都要把前面所有词元的键（K）和值（V）重算一遍；用 KV 缓存时，每个词元只算一次。再看缓存在四个真实模型里要占多少显存。",
+    },
+  },
+  {
     id: "llmvisualized",
     lecture: 5,
     href: "https://www.llm-visualized.com/",
     title: { en: "GPT-2 inside out (extension)", zh: "GPT-2 全景 3D 演示（课后拓展）" },
     text: {
-      en: "After the tiny GPT above, follow a real GPT-2 with 124 million parameters through all 12 layers, including the KV cache. An English site by a third party, opened as is. Use Settings to raise the animation speed and the Skip buttons to jump ahead.",
-      zh: "看完上面那个小 GPT，再跟着一个真实的 GPT-2（1.24 亿个参数）走完全部 12 层，还能看到 KV 缓存。这是第三方的英文网站，原样打开。动画偏慢时，在 Settings 里调高动画速度，或用 Skip 按钮跳过一层。",
+      en: "After the tiny GPT above, follow a real GPT-2 with 124 million parameters through all 12 layers, including the KV cache from the tool above. An English site by a third party, opened as is. Use Settings to raise the animation speed and the Skip buttons to jump ahead.",
+      zh: "看完上面那个小 GPT，再跟着一个真实的 GPT-2（1.24 亿个参数）走完全部 12 层，还能看到上一个工具讲的 KV 缓存。这是第三方的英文网站，原样打开。动画偏慢时，在 Settings 里调高动画速度，或用 Skip 按钮跳过一层。",
     },
   },
   {
