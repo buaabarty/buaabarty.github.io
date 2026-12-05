@@ -85,7 +85,7 @@ export const scheduleEvents: Record<number, { hw: number; kind: "out" | "due" }[
 };
 type Row = { item: L; points: string; look: L };
 
-export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab" | "cnntrain" | "tokenizer" | "embedding" | "attention" | "latent" | "gan" | "style" | "realfake";
+export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab" | "cnntrain" | "tokenizer" | "embedding" | "embed3d" | "attention" | "llmviz" | "latent" | "gan" | "style" | "realfake";
 /** Every lecture has at least one tool. `lecture` is the lecture it belongs to. */
 export const tools: { id: ToolId; lecture: number; href: string; title: L; text: L }[] = [
   {
@@ -259,6 +259,16 @@ export const tools: { id: ToolId; lecture: number; href: string; title: L; text:
     },
   },
   {
+    id: "embed3d",
+    lecture: 5,
+    href: "/teach/ai-intro/tools/embed3d/",
+    title: { en: "Word vectors in 3D", zh: "词向量星空" },
+    text: {
+      en: "The same 180 word vectors as a rotating 3D sky. Click a word to draw lines to its nearest neighbours, or compare how close two words are.",
+      zh: "同样的 180 个词向量，放进一片可以旋转的三维星空。点一个词，连线到它最近的邻居；也可以比一比两个词有多近。",
+    },
+  },
+  {
     id: "attention",
     lecture: 5,
     href: "/teach/ai-intro/tools/attention/",
@@ -266,6 +276,16 @@ export const tools: { id: ToolId; lecture: number; href: string; title: L; text:
     text: {
       en: "See where each character looks in all 144 heads of Chinese BERT, and how the vector of 行 changes with its context after attention.",
       zh: "看中文 BERT 全部 144 个注意力头里，每个字把注意力分给了谁；再看“行”字的向量经过注意力后怎样随上下文变化。",
+    },
+  },
+  {
+    id: "llmviz",
+    lecture: 5,
+    href: "/teach/ai-intro/tools/llm-viz/",
+    title: { en: "Inside an LLM, in 3D", zh: "大语言模型 3D 演示" },
+    text: {
+      en: "Step through a tiny GPT that sorts six letters, with every number drawn in 3D: embedding, self-attention, MLP, and the final probabilities. A Chinese beginner edition of Brendan Bycroft's LLM Visualization.",
+      zh: "一步一步走进一个只会给 6 个字母排序的小 GPT，每一个数都画在 3D 图里：嵌入、自注意力、MLP，直到输出概率。改编自 Brendan Bycroft 的 LLM Visualization，中文入门版。",
     },
   },
   {

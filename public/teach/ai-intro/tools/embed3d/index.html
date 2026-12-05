@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>词向量星空</title>
+  <link rel="stylesheet" href="../common/tool.css">
+  <script src="../common/tool.js"></script>
+  <script src="../embedding/data.js"></script>
+  <script src="data3d.js"></script>
+  <style>
+    .wrap { max-width: 1280px; margin: 0 auto; }
+    .card { border: 1px solid var(--border-subtle); border-radius: var(--radius-panel); background: var(--surface); padding: 14px 16px; margin-top: 12px; }
+    .card h2, .card h3 { font-family: var(--font-display); margin: 0 0 6px; }
+    .hint { color: var(--text-secondary); font-size: var(--text-sm); }
+    .g2 { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); gap: 12px; align-items: start; }
+    @media (max-width: 980px) { .g2 { grid-template-columns: 1fr; } }
+    #sky { width: 100%; height: 600px; display: block; border-radius: var(--radius-control); background: #0d1324; touch-action: none; cursor: grab; }
+    #sky.drag { cursor: grabbing; }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    .legend button { font-size: var(--text-sm); display: inline-flex; align-items: center; gap: 6px; }
+    .legend button i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .legend button[aria-pressed="false"] { opacity: .45; }
+    .bar2 { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+    .bar2 input[type=text] { width: 7em; }
+    .nb { display: grid; gap: 4px; margin-top: 8px; }
+    .nb div { display: grid; grid-template-columns: 7em 1fr 3.5em; gap: 8px; align-items: center; font-size: var(--text-sm); }
+    .nb .bar { height: 10px; background: var(--accent); border-radius: 3px; }
+    .nb .v { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+    .big { font-family: var(--font-display); font-size: 2rem; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body data-title-zh="词向量星空" data-title-en="Word Vectors in 3D">
+  <main class="app-shell">
+    <div class="wrap">
+      <section class="card" style="margin-top:0">
+        <h2 data-en="180 words, each a point in space">180 个词，每个词是空间里的一个点</h2>
+        <p class="hint" data-en="Each word is turned into 1024 numbers by OpenAI's embedding model text-embedding-3-large. Think of the 1024 numbers as the word's coordinates in a 1024-dimensional space. We cannot see 1024 dimensions, so t-SNE squeezes them into 3 while trying to keep close words close. Drag to turn the sky, scroll to zoom, click a word to see its real nearest neighbours.">每个词由 OpenAI 的嵌入模型 text-embedding-3-large 变成 1024 个数，可以把这 1024 个数看成这个词在 1024 维空间里的坐标。人看不到 1024 维，这里用 t-SNE 把它压到 3 维，并尽量让原来靠近的词仍然靠近。拖动可以旋转，滚轮缩放，点一个词看它真正的近邻。</p>
+      </section>
+      <div class="g2">
+        <section class="card">
+          <div class="legend" id="legend"></div>
+          <canvas id="sky"></canvas>
+          <div class="bar2">
+            <button type="button" id="spin" class="primary" data-en="Pause rotation">暂停旋转</button>
+            <button type="button" id="reset" data-en="Reset view">回到初始视角</button>
+            <label><span data-en="Find a word">找一个词</span> <input type="text" id="find" list="wl" placeholder="猫"></label>
+            <datalist id="wl"></datalist>
+          </div>
+        </section>
+        <div>
+          <section class="card" style="margin-top:0">
+            <h3 data-en="Nearest neighbours">最近的邻居</h3>
+            <p class="hint" id="nbHead"></p>
+            <div class="nb" id="nb"></div>
+            <p class="hint" data-en="The lines in the sky join the word to these neighbours. Similarity is computed from all 1024 numbers: the cosine of the angle between two vectors, 1 means the same direction.">星空里的连线把这个词和这几个邻居连起来。相似度用完整的 1024 个数计算，是两个向量夹角的余弦，1 表示方向完全相同。</p>
+          </section>
+          <section class="card">
+            <h3 data-en="How close are two words?">两个词有多近？</h3>
+            <div class="bar2">
+              <input type="text" id="wa" list="wl" value="猫">
+              <span>↔</span>
+              <input type="text" id="wb" list="wl" value="狗">
+              <button type="button" id="cmp" data-en="Compare">比一比</button>
+            </div>
+            <div class="big" id="sim">—</div>
+            <p class="hint" id="simNote"></p>
+          </section>
+          <section class="card">
+            <h3 data-en="Things to try">试试看</h3>
+            <p class="hint" data-en="Which colour groups sit next to each other? Why might animals be near food?">哪几种颜色挨得最近？动物为什么会靠近食物？</p>
+            <p class="hint" data-en="Compare 猫 and 狗, then 猫 and 汽车. Then 国王 and 女王, 男人 and 女人.">比一比“猫”和“狗”，再比“猫”和“汽车”；再比“国王”和“女王”、“男人”和“女人”。</p>
+            <p class="hint" data-en="In the 3D model walkthrough each token became 48 numbers. A large language model does the same with thousands of numbers per token, and words used in similar places end up close together.">在“大语言模型 3D 演示”里，每个词元变成 48 个数。真正的大模型给每个词元几千个数，在相似语境里出现的词，这串数也就相近。</p>
+            <p class="hint"><a href="../embedding/" data-en="Word-vector arithmetic: king − male + female">词向量算术：国王－男＋女</a> · <a href="../llm-viz/" data-en="LLM 3D walkthrough">大语言模型 3D 演示</a></p>
+          </section>
+        </div>
+      </div>
+      <p class="hint" style="margin-top:12px" data-en="The 3D positions come from t-SNE and are only a rough picture: distances between far-apart groups mean little. Neighbours and similarity scores always use the full 1024 numbers.">三维位置由 t-SNE 算出，只是近似示意，相隔很远的两群之间的距离没有太大意义。近邻和相似度始终用完整的 1024 个数计算。</p>
+    </div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
