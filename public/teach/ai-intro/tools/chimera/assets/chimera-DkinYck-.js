@@ -1,0 +1,1 @@
+var e=`/teach/ai-intro/tools/chimera/assets/chimera-BE8-pkw2.wasm`;export{e as default};

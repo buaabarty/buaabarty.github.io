@@ -85,7 +85,7 @@ export const scheduleEvents: Record<number, { hw: number; kind: "out" | "due" }[
 };
 type Row = { item: L; points: string; look: L };
 
-export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab" | "cnntrain" | "tokenizer" | "embedding" | "embed3d" | "attention" | "llmviz" | "latent" | "gan" | "style" | "realfake";
+export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab" | "cnntrain" | "tokenizer" | "embedding" | "embed3d" | "attention" | "llmviz" | "latent" | "gan" | "style" | "realfake" | "chimera" | "tts" | "asr" | "llmvisualized";
 /** Every lecture has at least one tool. `lecture` is the lecture it belongs to. */
 export const tools: { id: ToolId; lecture: number; href: string; title: L; text: L }[] = [
   {
@@ -289,6 +289,16 @@ export const tools: { id: ToolId; lecture: number; href: string; title: L; text:
     },
   },
   {
+    id: "llmvisualized",
+    lecture: 5,
+    href: "https://www.llm-visualized.com/",
+    title: { en: "GPT-2 inside out (extension)", zh: "GPT-2 全景 3D 演示（课后拓展）" },
+    text: {
+      en: "After the tiny GPT above, follow a real GPT-2 with 124 million parameters through all 12 layers, including the KV cache. An English site by a third party, opened as is. Use Settings to raise the animation speed and the Skip buttons to jump ahead.",
+      zh: "看完上面那个小 GPT，再跟着一个真实的 GPT-2（1.24 亿个参数）走完全部 12 层，还能看到 KV 缓存。这是第三方的英文网站，原样打开。动画偏慢时，在 Settings 里调高动画速度，或用 Skip 按钮跳过一层。",
+    },
+  },
+  {
     id: "prompt",
     lecture: 5,
     href: "/teach/ai-intro/tools/prompt/",
@@ -346,6 +356,36 @@ export const tools: { id: ToolId; lecture: number; href: string; title: L; text:
     text: {
       en: "Ten rounds, each a real photo and an AI image of the same scene. Pick the AI one, then see where it gives itself away and where it does not.",
       zh: "十道题，每题是同一场景的一张真实照片和一张 AI 生成图。先猜哪张是 AI 画的，再看它的破绽，以及哪些图已经几乎找不出破绽。",
+    },
+  },
+  {
+    id: "chimera",
+    lecture: 6,
+    href: "/teach/ai-intro/tools/chimera/",
+    title: { en: "CHIMERA: a simulated vocal tract", zh: "发声器官模拟器 CHIMERA" },
+    text: {
+      en: "A voice computed from the physics of lungs, vocal folds, tongue, jaw and lips, with no recordings and no neural network. Drag the tongue and lips and hear the vowel change, or type a line, Chinese included, and let it speak or sing. Jameson Hodge's open-source CHIMERA (MIT), hosted on this site.",
+      zh: "不用录音，也不用神经网络，按肺、声带、舌头、下巴和嘴唇的物理规律算出声音。拖动舌头和嘴唇，听元音怎样变化；也可以输入一句话（支持中文），让它说或唱出来。Jameson Hodge 的开源项目 CHIMERA（MIT 许可），托管在本站，界面为英文。",
+    },
+  },
+  {
+    id: "tts",
+    lecture: 6,
+    href: "/teach/ai-intro/tools/tts/",
+    title: { en: "A neural network reads English", zh: "神经网络读英文" },
+    text: {
+      en: "Kokoro, an 82-million-parameter speech model, runs in your browser: see the text become phonemes, then tokens, then a sound wave. Compare it with CHIMERA, which computes the voice from physics.",
+      zh: "在浏览器里运行 8200 万参数的语音合成模型 Kokoro：看文字怎样变成音标、词元，最后变成声波。和按物理规律发声的 CHIMERA 比一比。",
+    },
+  },
+  {
+    id: "asr",
+    lecture: 6,
+    href: "/teach/ai-intro/tools/asr/",
+    title: { en: "Machine dictation", zh: "机器听写" },
+    text: {
+      en: "Whisper runs in your browser and writes down what you say, in Chinese or English. See the spectrogram it reads and the time of each piece of text, then try to make it mishear.",
+      zh: "在浏览器里运行 Whisper，对着麦克风说中文或英文，它把话写成文字。看看它读的声谱图和每段文字对应的时间，再想办法让它听错。",
     },
   },
   {
@@ -634,7 +674,7 @@ export const homeworks: Homework[] = [
     id: 6,
     title: { en: "Get AI to draw it right", zh: "让 AI 画对一张图" },
     lectures: [6],
-    tools: ["latent", "gan", "denoise", "style", "realfake"],
+    tools: ["latent", "gan", "denoise", "style", "realfake", "chimera", "tts", "asr"],
     out: { en: "Wed, Dec 9, after class", zh: "12 月 9 日 周三课后" },
     due: { en: "Mon, Dec 14, before class", zh: "12 月 14 日 周一上课前" },
     overview: {

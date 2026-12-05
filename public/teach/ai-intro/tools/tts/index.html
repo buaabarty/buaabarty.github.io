@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>神经网络读英文</title>
+  <link rel="stylesheet" href="../common/tool.css">
+  <script src="../common/tool.js"></script>
+  <style>
+    .wrap { max-width: 1100px; margin: 0 auto; }
+    .card { border: 1px solid var(--border-subtle); border-radius: var(--radius-panel); background: var(--surface); padding: 14px 16px; margin-top: 12px; }
+    .card h2, .card h3 { font-family: var(--font-display); margin: 0 0 6px; }
+    .hint { color: var(--text-secondary); font-size: var(--text-sm); }
+    .g2 { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(260px, 1fr); gap: 12px; align-items: start; }
+    @media (max-width: 900px) { .g2 { grid-template-columns: 1fr; } }
+    textarea { width: 100%; min-height: 110px; font-size: 1.1rem; font-family: inherit; line-height: 1.5; box-sizing: border-box; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+    .steps { display: grid; gap: 10px; margin-top: 8px; }
+    .step { display: grid; grid-template-columns: 2.2em 1fr; gap: 8px; align-items: start; }
+    .step b.n { width: 1.8em; height: 1.8em; border: 1.5px solid var(--accent); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: var(--accent); }
+    .mono { font-family: "Segoe UI", "Lucida Sans Unicode", "Noto Sans", sans-serif; font-size: 1.05rem; overflow-wrap: anywhere; }
+    canvas#wave { width: 100%; height: 120px; display: block; background: var(--surface-2, #0d1324); border-radius: var(--radius-control); }
+    .big { font-family: var(--font-display); font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+    audio { width: 100%; margin-top: 8px; }
+  </style>
+</head>
+<body data-title-zh="神经网络读英文" data-title-en="A Neural Network Reads English">
+  <main class="app-shell">
+    <div class="wrap">
+      <section class="card" style="margin-top:0">
+        <h2 data-en="Text to speech with Kokoro, running in your browser">Kokoro 语音合成：在你的浏览器里运行</h2>
+        <p class="hint" data-en="Kokoro is an open text-to-speech model with about 82 million parameters (Apache-2.0). It learned to speak from many hours of recorded speech. The first run downloads about 115 MB from the course site, after that the browser keeps a copy. Nothing you type leaves your computer. Kokoro reads English only. To hear Chinese from a simulated throat, open CHIMERA.">Kokoro 是一个开源的语音合成模型，约 8200 万个参数（Apache-2.0 许可），它从大量真人录音里学会了说话。第一次使用要从课程网站下载约 115 MB，之后浏览器会留一份副本。输入的文字不会离开你的电脑。Kokoro 只会读英文，想听中文可以打开“发声器官模拟器 CHIMERA”。</p>
+      </section>
+      <div class="g2">
+        <section class="card">
+          <textarea id="txt" spellcheck="false">A small neural network is speaking to you from inside this web page.</textarea>
+          <div class="row">
+            <label><span data-en="Voice">音色</span>
+              <select id="voice">
+                <option value="af_heart" data-en="American female (Heart)">美式女声 Heart</option>
+                <option value="af_bella" data-en="American female (Bella)">美式女声 Bella</option>
+                <option value="am_michael" data-en="American male (Michael)">美式男声 Michael</option>
+                <option value="bf_emma" data-en="British female (Emma)">英式女声 Emma</option>
+                <option value="bm_george" data-en="British male (George)">英式男声 George</option>
+              </select>
+            </label>
+            <label><span data-en="Speed">语速</span> <input type="range" id="speed" min="0.6" max="1.6" step="0.1" value="1"> <span id="speedv">1.0</span></label>
+            <button type="button" id="go" class="primary" data-en="Speak">合成</button>
+            <a id="dl" download="kokoro.wav" hidden data-en="Download WAV">下载 WAV</a>
+          </div>
+          <p class="hint" id="status" data-en="Press Speak. The first time takes a while to download the model.">点“合成”。第一次要先下载模型，请稍等。</p>
+          <canvas id="wave"></canvas>
+          <audio id="player" controls></audio>
+        </section>
+        <section class="card">
+          <h3 data-en="What happens when you press Speak">按下“合成”以后发生了什么</h3>
+          <div class="steps">
+            <div class="step"><b class="n">1</b><div><b data-en="Letters to phonemes">字母变成音标</b><p class="hint" data-en="English spelling does not say how a word sounds, so the text is first turned into phonemes (IPA):">英文拼写不能直接告诉你怎么读，所以先把文字换成音标（国际音标）：</p><div class="mono" id="ipa">—</div></div></div>
+            <div class="step"><b class="n">2</b><div><b data-en="Phonemes to tokens">音标变成词元</b><p class="hint" data-en="Each phoneme symbol becomes a number, just like tokens in a large language model.">每个音标符号换成一个编号，和大语言模型里的词元一样。</p><div class="mono" id="ntok">—</div></div></div>
+            <div class="step"><b class="n">3</b><div><b data-en="The network predicts the sound wave">神经网络算出声波</b><p class="hint" data-en="The network reads the tokens and a voice style vector, then outputs 24,000 numbers per second of audio. Each number is the height of the sound wave at one instant.">网络读入词元和一个代表音色的向量，每秒输出 24000 个数，每个数是声波在那一瞬间的高度。</p></div></div>
+          </div>
+          <div class="row" style="margin-top:14px">
+            <div><div class="big" id="gen">—</div><div class="hint" data-en="seconds to compute">计算用时（秒）</div></div>
+            <div><div class="big" id="dur">—</div><div class="hint" data-en="seconds of audio">音频长度（秒）</div></div>
+          </div>
+          <p class="hint" style="margin-top:12px" data-en="Try the same sentence in CHIMERA. CHIMERA computes the sound from a physical model of lungs, vocal folds, tongue and lips. Kokoro learned the sound from recordings. Which sounds more like a person, and which one lets you see why?">把同一句话放进 CHIMERA 试试。CHIMERA 按物理规律模拟肺、声带、舌头和嘴唇，算出声音；Kokoro 从录音里学会声音。哪一个更像真人？哪一个能让你看清声音是怎么来的？</p>
+          <p class="hint"><a href="../chimera/" data-en="CHIMERA vocal tract simulator">发声器官模拟器 CHIMERA</a> · <a href="../asr/" data-en="Whisper speech recognition">Whisper 语音识别</a></p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
