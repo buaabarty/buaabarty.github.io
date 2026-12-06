@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>图片里的隐形水印</title>
+  <link rel="stylesheet" href="../common/tool.css">
+  <script src="../common/tool.js"></script>
+  <style>
+    .wrap { max-width: 1150px; margin: 0 auto; }
+    .card { border: 1px solid var(--border-subtle); border-radius: var(--radius-control); padding: 12px 16px; background: var(--surface); margin-bottom: 12px; }
+    .card h2 { font-family: var(--font-display); font-size: var(--text-base); margin: 4px 0 8px; }
+    .seg { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+    .seg button { min-height: 34px; padding: 0 14px; border-radius: var(--radius-pill); border: 1px solid var(--border-subtle); background: var(--surface); color: var(--text-secondary); cursor: pointer; font: inherit; }
+    .seg button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .pair { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 760px) { .pair { grid-template-columns: 1fr; } }
+    .pair figure { margin: 0; }
+    .pair img { width: 100%; display: block; border-radius: var(--radius-control); background: var(--surface-muted); }
+    .pair figcaption { font-size: var(--text-sm); color: var(--text-secondary); margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+    th, td { border-bottom: 1px solid var(--border-subtle); padding: 6px 8px; text-align: left; vertical-align: middle; }
+    th { color: var(--text-secondary); font-weight: 500; }
+    td img { width: 64px; height: 44px; object-fit: cover; border-radius: 4px; display: block; }
+    .ok { color: #1a7f37; font-weight: 600; }
+    .bad { color: #b42318; font-weight: 600; }
+    .acc { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+    .tw { overflow-x: auto; }
+    .lsb { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 12px; }
+    @media (max-width: 760px) { .lsb { grid-template-columns: 1fr; } }
+    .lsb canvas { width: 100%; border-radius: var(--radius-control); background: var(--surface-muted); }
+    .lsb input[type=text] { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid var(--border-subtle); border-radius: var(--radius-control); font: inherit; background: var(--surface); color: var(--text-primary); }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+    .out { font-size: var(--text-sm); padding: 8px 10px; border-radius: var(--radius-control); background: var(--surface-muted); min-height: 1.6em; word-break: break-all; }
+  </style>
+</head>
+<body data-title-zh="图片里的隐形水印" data-title-en="Invisible Watermarks in Images">
+  <main class="app-shell">
+    <div class="wrap">
+      <p class="hint" data-en="An invisible watermark hides a short message in the pixels of an image. The eye cannot see it, but a program can read it back. Since 1 September 2025, Chinese rules require AI-generated images to carry such a hidden label as well as a visible one. Here the message &quot;YSU-AI&quot; is hidden with three methods, and each watermarked image goes through the edits a picture meets on its way around the internet.">隐形水印把一小段信息藏进图片的像素里，眼睛看不出来，程序却能读回来。2025 年 9 月 1 日起，我国要求 AI 生成的图片既要有看得见的标识，也要有这种看不见的隐式标识。下面用三种方法把“YSU-AI”藏进同一张图，再让图片经历网上传播时常见的各种处理，看水印还在不在。</p>
+
+      <div class="card">
+        <h2 data-en="1. Can you see it?">1. 看得出来吗？</h2>
+        <div class="seg" id="imgSeg"></div>
+        <div class="seg" id="mSeg"></div>
+        <div class="pair">
+          <figure><img id="imgOrig" alt=""><figcaption data-en="Original">原图</figcaption></figure>
+          <figure><img id="imgWm" alt=""><figcaption id="capWm"></figcaption></figure>
+          <figure><img id="imgDiff" alt=""><figcaption data-en="Difference between the two, magnified 40 times">两张图的差别，放大 40 倍</figcaption></figure>
+        </div>
+        <p class="hint" id="mNote"></p>
+      </div>
+
+      <div class="card">
+        <h2 data-en="2. Does it survive?">2. 经过处理还在吗？</h2>
+        <p class="hint" data-en="Each watermarked image was edited, then the matching detector tried to read the message. A tick means it read &quot;YSU-AI&quot; exactly. The percentage is the share of the 48 hidden bits read correctly. Guessing gets about 50%.">对加了水印的图片做各种处理，再用对应的检测程序读水印。打勾表示原样读出了“YSU-AI”；百分比是藏进去的 48 个比特里读对了多少，瞎猜也能对一半左右。</p>
+        <div class="tw"><table id="tbl"></table></div>
+      </div>
+
+      <div class="card">
+        <h2 data-en="3. Hide a message yourself">3. 自己藏一句话</h2>
+        <div class="lsb">
+          <div>
+            <p class="hint" data-en="The simplest method writes the message into the lowest bit of each pixel's blue value, which changes it by at most 1 out of 255.">最简单的办法：把信息写进每个像素蓝色数值的最低一位，每个像素最多只改变 1（满分 255）。</p>
+            <input type="text" id="msg" maxlength="40" value="燕山大学人工智能学院">
+            <div class="row">
+              <label class="hint"><input type="file" id="file" accept="image/*"> <span data-en="or use your own picture">也可以换成自己的图片</span></label>
+            </div>
+            <div class="row">
+              <button type="button" id="bEmbed" data-en="Hide it">藏进去</button>
+              <button type="button" id="bRead" data-en="Read it">读出来</button>
+              <button type="button" id="bJpeg" data-en="Compress once (JPEG 90)">压缩一次（JPEG 质量 90）</button>
+            </div>
+            <div class="out" id="lsbOut"></div>
+          </div>
+          <div><canvas id="cv"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-en="What this means">这说明什么</h2>
+        <ul class="hint" style="margin:0;padding-left:1.3em">
+          <li data-en="A watermark only proves something if the generator put it there. A missing watermark does not prove a picture was made by a person.">水印只能证明“这张图被某个生成器打过标”。读不出水印，不能说明图片就是人拍的或人画的。</li>
+          <li data-en="Simple watermarks break under ordinary edits. Watermarks learned by neural networks, such as TrustMark and Google's SynthID, are trained to survive compression, resizing and cropping, but heavy edits can still remove them.">简单的水印经不起普通处理。TrustMark、谷歌 SynthID 这类用神经网络训练出来的水印，专门练过扛压缩、缩放和裁剪，但改动足够大时也能被去掉。</li>
+          <li data-en="Another approach is to record where content came from in the file's metadata, as the C2PA content credentials standard does. Screenshots and many upload services strip such metadata, so hidden watermarks and metadata are used together.">另一条路是把来源写进文件的元数据，例如 C2PA 内容凭证标准。截图和很多平台上传时会把元数据删掉，所以隐形水印和元数据要配合使用。</li>
+          <li data-en="Deliberately removing or forging these labels is prohibited under the 2025 Chinese labeling rules.">按照 2025 年施行的《人工智能生成合成内容标识办法》，故意删除、篡改、伪造或隐匿这些标识是被禁止的。</li>
+        </ul>
+        <p class="hint" data-en="Methods: the lowest-bit method is written for this page. DWT-DCT-SVD is from invisible-watermark (MIT), the library used by Stable Diffusion's reference scripts. TrustMark is Adobe's open-source neural watermark (MIT). Images: Edmond de Belamy (generated by Obvious, public domain), Shanghai Tower and a delivery drone (public domain). Results were computed in advance with scripts/gen_imgwm.py.">方法来源：最低位方法为本页自写；DWT-DCT-SVD 来自开源库 invisible-watermark（MIT 许可，Stable Diffusion 的参考脚本用它打水印）；TrustMark 是 Adobe 开源的神经网络水印（MIT 许可）。图片：AI 生成的《埃德蒙·德·贝拉米》肖像和上海中心、送货无人机照片，均为公有领域。第 1、2 部分的结果事先用脚本算好。</p>
+      </div>
+    </div>
+  </main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var T = function (zh, en) { return window.TOOL ? TOOL.t(zh, en) : zh; };
+  var IMGS = [['belamy', 'AI 生成的肖像', 'AI portrait'], ['tower', '上海中心', 'Shanghai Tower'], ['drone', '送货无人机', 'Delivery drone']];
+  var METHODS = [
+    ['lsb', '最低位隐写', 'Lowest bit', '每个像素只改最低一位，改动最小，但任何有损压缩都会把它抹掉。', 'Only the lowest bit of each pixel changes, so the change is tiny, but any lossy compression wipes it out.'],
+    ['dwtdct', 'DWT-DCT-SVD', 'DWT-DCT-SVD', '先把图片分解成不同粗细的纹理（小波变换），再把信息藏进中等粗细的纹理里，比最低位耐压缩。', 'The image is split into coarse and fine detail (a wavelet transform) and the message goes into the middle band, which survives mild compression.'],
+    ['trustmark', 'TrustMark', 'TrustMark', '一个神经网络负责藏、另一个负责读，训练时专门加入压缩、缩放、裁剪等干扰，所以最耐处理，改动也最“聪明”。', 'One neural network hides the message and another reads it. They were trained with compression, resizing and cropping in the loop, so this watermark is the most robust.']
+  ];
+  var ATT = [['none', '不做处理', 'No edit'], ['png', '另存为 PNG', 'Save as PNG'], ['jpeg90', 'JPEG 压缩（质量 90）', 'JPEG, quality 90'], ['jpeg50', 'JPEG 压缩（质量 50）', 'JPEG, quality 50'],
+    ['resize50', '缩小一半', 'Shrink to half'], ['crop10', '四周各裁掉 10%', 'Crop 10% from each side'], ['bright', '调亮 30%', 'Brighten 30%'], ['rotate3', '旋转 3 度', 'Rotate 3 degrees'], ['wechat', '缩小到 70% 再压缩，类似聊天软件发图', 'Shrink to 70% and compress, like a chat app']];
+  var D = null, img = 'belamy', m = 'trustmark';
+  function seg(box, items, cur, set) {
+    box.innerHTML = '';
+    items.forEach(function (it) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = T(it[1], it[2]);
+      if (it[0] === cur) b.className = 'on';
+      b.onclick = function () { set(it[0]); };
+      box.appendChild(b);
+    });
+  }
+  function draw() {
+    seg($('imgSeg'), IMGS, img, function (k) { img = k; draw(); });
+    seg($('mSeg'), METHODS, m, function (k) { m = k; draw(); });
+    $('imgOrig').src = 'data/' + img + '_orig.jpg';
+    $('imgWm').src = 'data/' + img + '_' + m + '.jpg';
+    $('imgDiff').src = 'data/' + img + '_' + m + '_diff.jpg';
+    var md = METHODS.filter(function (x) { return x[0] === m; })[0];
+    $('mNote').textContent = T(md[3], md[4]);
+    if (!D) return;
+    var e = D.images.filter(function (x) { return x.key === img; })[0];
+    $('capWm').textContent = T('加了水印（' + md[1] + '），峰值信噪比 ' + e.methods[m].psnr + ' dB', 'Watermarked (' + md[2] + '), PSNR ' + e.methods[m].psnr + ' dB');
+    var h = '<tr><th>' + T('处理', 'Edit') + '</th><th>' + T('处理后的样子', 'Looks like') + '</th>';
+    METHODS.forEach(function (x) { h += '<th>' + T(x[1], x[2]) + '</th>'; });
+    h += '</tr>';
+    ATT.forEach(function (a) {
+      var th = a[0] === 'none' || a[0] === 'png' ? 'data/' + img + '_trustmark.jpg' : 'data/' + img + '_att_' + a[0] + '.jpg';
+      h += '<tr><td>' + T(a[1], a[2]) + '</td><td><img loading="lazy" alt="" src="' + th + '"></td>';
+      METHODS.forEach(function (x) {
+        var r = e.methods[x[0]].attacks[a[0]];
+        if (!r.found) h += '<td><span class="bad">✗</span> <span class="acc">' + T('没找到水印', 'not found') + '</span></td>';
+        else if (r.acc === 1) h += '<td><span class="ok">✓</span> <span class="acc">100%</span></td>';
+        else h += '<td><span class="bad">✗</span> <span class="acc">' + Math.round(r.acc * 100) + '%</span></td>';
+      });
+      h += '</tr>';
+    });
+    h += '<tr><td>' + T('没加水印的原图', 'Original without watermark') + '</td><td><img alt="" src="data/' + img + '_orig.jpg"></td>';
+    METHODS.forEach(function (x) {
+      var c = e.clean[x[0]];
+      h += '<td><span class="acc">' + (c ? T('读出乱码', 'reads noise') + ' ' + Math.round(c.acc * 100) + '%' : T('没找到水印', 'not found')) + '</span></td>';
+    });
+    $('tbl').innerHTML = h + '</tr>';
+  }
+  fetch('data/results.json').then(function (r) { return r.json(); }).then(function (d) { D = d; draw(); });
+  draw();
+
+  // ---- hands-on LSB ----
+  var cv = $('cv'), cx = cv.getContext('2d', { willReadFrequently: true });
+  function loadImg(src) {
+    var im = new Image();
+    im.onload = function () {
+      var s = Math.min(1, 640 / Math.max(im.width, im.height));
+      cv.width = Math.round(im.width * s); cv.height = Math.round(im.height * s);
+      cx.drawImage(im, 0, 0, cv.width, cv.height);
+      $('lsbOut').textContent = T('图片已载入，可以藏一句话进去。', 'Picture loaded. Hide a message in it.');
+    };
+    im.src = src;
+  }
+  function toBits(text) {
+    var bytes = new TextEncoder().encode(text), out = [];
+    var n = bytes.length;
+    for (var k = 15; k >= 0; k--) out.push((n >> k) & 1);
+    bytes.forEach(function (b) { for (var k = 7; k >= 0; k--) out.push((b >> k) & 1); });
+    return out;
+  }
+  $('bEmbed').onclick = function () {
+    var bits = toBits($('msg').value), d = cx.getImageData(0, 0, cv.width, cv.height), p = d.data;
+    for (var i = 0; i < bits.length && i * 4 + 2 < p.length; i++) p[i * 4 + 2] = (p[i * 4 + 2] & 254) | bits[i];
+    cx.putImageData(d, 0, 0);
+    $('lsbOut').textContent = T('已经藏进去了：改动了 ' + bits.length + ' 个像素的蓝色最低位，图片看起来完全一样。', 'Hidden: the lowest blue bit of ' + bits.length + ' pixels changed, and the picture looks the same.');
+  };
+  $('bRead').onclick = function () {
+    var p = cx.getImageData(0, 0, cv.width, cv.height).data, n = 0, i;
+    for (i = 0; i < 16; i++) n = (n << 1) | (p[i * 4 + 2] & 1);
+    if (n === 0 || n > 200) { $('lsbOut').textContent = T('读到的长度是 ' + n + ' 字节，说明这里没有完整的隐藏信息。', 'The length field reads ' + n + ' bytes, so there is no intact message.'); return; }
+    var bytes = new Uint8Array(n);
+    for (var b = 0; b < n; b++) { var v = 0; for (var k = 0; k < 8; k++) v = (v << 1) | (p[(16 + b * 8 + k) * 4 + 2] & 1); bytes[b] = v; }
+    $('lsbOut').textContent = T('读出来的是：', 'Read back: ') + new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+  };
+  $('bJpeg').onclick = function () {
+    var im = new Image();
+    im.onload = function () { cx.drawImage(im, 0, 0); $('lsbOut').textContent = T('压缩了一次，看起来几乎没变。再点“读出来”试试。', 'Compressed once. It looks almost the same. Try reading again.'); };
+    im.src = cv.toDataURL('image/jpeg', 0.9);
+  };
+  $('file').onchange = function () { var f = this.files[0]; if (f) loadImg(URL.createObjectURL(f)); };
+  loadImg('data/drone_orig.jpg');
+  if (window.TOOL && TOOL.onLang) TOOL.onLang(draw);
+})();
+</script>
+</body>
+</html>

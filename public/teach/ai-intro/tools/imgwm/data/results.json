@@ -1,0 +1,525 @@
+{
+ "message": "YSU-AI",
+ "bits": 48,
+ "images": [
+  {
+   "key": "belamy",
+   "size": [
+    760,
+    768
+   ],
+   "methods": {
+    "lsb": {
+     "psnr": 55.9,
+     "maxdiff": 1,
+     "attacks": {
+      "none": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      },
+      "png": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      },
+      "jpeg90": {
+       "found": true,
+       "acc": 0.396,
+       "text": "²\u0010àà°ü"
+      },
+      "jpeg50": {
+       "found": true,
+       "acc": 0.562,
+       "text": "íï\u0011¿÷y"
+      },
+      "resize50": {
+       "found": true,
+       "acc": 0.396,
+       "text": "¦g\u0007Z¬"
+      },
+      "crop10": {
+       "found": true,
+       "acc": 0.542,
+       "text": "\u0015\u0014\u0014\u0014"
+      },
+      "bright": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      },
+      "rotate3": {
+       "found": true,
+       "acc": 0.562,
+       "text": "\u0000\u0000\u0000\u0000\u0000\u0000"
+      },
+      "wechat": {
+       "found": true,
+       "acc": 0.438,
+       "text": ";¯¨"
+      }
+     }
+    },
+    "dwtdct": {
+     "psnr": 38.4,
+     "maxdiff": 53,
+     "attacks": {
+      "none": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      },
+      "png": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      },
+      "jpeg90": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      },
+      "jpeg50": {
+       "found": true,
+       "acc": 0.667,
+       "text": "\u0018\u0003\u0000\u001c\u0000\u0000"
+      },
+      "resize50": {
+       "found": true,
+       "acc": 0.604,
+       "text": "!\u0002\u0000!\u0002\u0000"
+      },
+      "crop10": {
+       "found": true,
+       "acc": 0.583,
+       "text": "\b\u0000\u0000\u0000\u0000\u0000"
+      },
+      "bright": {
+       "found": true,
+       "acc": 0.125,
+       "text": "¦¬¯þ¾"
+      },
+      "rotate3": {
+       "found": true,
+       "acc": 0.583,
+       "text": "\u0010\u0001\u0000\u0002\u0000\u0000"
+      },
+      "wechat": {
+       "found": true,
+       "acc": 0.562,
+       "text": "\u0000\u0000\u0000\u0000\u0000\u0000"
+      }
+     }
+    },
+    "trustmark": {
+     "psnr": 45.0,
+     "maxdiff": 15,
+     "attacks": {
+      "none": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      },
+      "png": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      },
+      "jpeg90": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      },
+      "jpeg50": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      },
+      "resize50": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      },
+      "crop10": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      },
+      "bright": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      },
+      "rotate3": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      },
+      "wechat": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      }
+     }
+    }
+   },
+   "clean": {
+    "lsb": {
+     "text": "»9¨",
+     "acc": 0.354
+    },
+    "dwtdct": {
+     "text": ",\u0002/ù\u0006",
+     "acc": 0.479
+    },
+    "trustmark": null
+   }
+  },
+  {
+   "key": "tower",
+   "size": [
+    512,
+    768
+   ],
+   "methods": {
+    "lsb": {
+     "psnr": 55.9,
+     "maxdiff": 1,
+     "attacks": {
+      "none": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      },
+      "png": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      },
+      "jpeg90": {
+       "found": true,
+       "acc": 0.521,
+       "text": "\r@\bA\u001b\u0002"
+      },
+      "jpeg50": {
+       "found": true,
+       "acc": 0.438,
+       "text": "ÿÿÿÿÿÿ"
+      },
+      "resize50": {
+       "found": true,
+       "acc": 0.521,
+       "text": "íííííí"
+      },
+      "crop10": {
+       "found": true,
+       "acc": 0.562,
+       "text": "\u0000\u0000\u0000\u0000\u0000\u0000"
+      },
+      "bright": {
+       "found": true,
+       "acc": 0.438,
+       "text": "ÿÿÿÿÿÿ"
+      },
+      "rotate3": {
+       "found": true,
+       "acc": 0.562,
+       "text": "\u0000\u0000\u0000\u0000\u0000\u0000"
+      },
+      "wechat": {
+       "found": true,
+       "acc": 0.396,
+       "text": "& ±\u0018×"
+      }
+     }
+    },
+    "dwtdct": {
+     "psnr": 39.7,
+     "maxdiff": 60,
+     "attacks": {
+      "none": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      },
+      "png": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      },
+      "jpeg90": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      },
+      "jpeg50": {
+       "found": true,
+       "acc": 0.875,
+       "text": "Y\u0013Á=AA"
+      },
+      "resize50": {
+       "found": true,
+       "acc": 0.604,
+       "text": "\u0000\u0001\u0002\u0001\u0001\u0000"
+      },
+      "crop10": {
+       "found": true,
+       "acc": 0.562,
+       "text": "\u0000\u0000\u0000\u0000\u0000\u0000"
+      },
+      "bright": {
+       "found": true,
+       "acc": 0.188,
+       "text": "¸ì¶Ò¾´"
+      },
+      "rotate3": {
+       "found": true,
+       "acc": 0.562,
+       "text": "\u0000\u0000\u0000\u0000\u0000\u0000"
+      },
+      "wechat": {
+       "found": true,
+       "acc": 0.562,
+       "text": "\u0000\u0000\u0001\u0000\u0010\u0000"
+      }
+     }
+    },
+    "trustmark": {
+     "psnr": 45.7,
+     "maxdiff": 16,
+     "attacks": {
+      "none": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      },
+      "png": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      },
+      "jpeg90": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      },
+      "jpeg50": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      },
+      "resize50": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      },
+      "crop10": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      },
+      "bright": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      },
+      "rotate3": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      },
+      "wechat": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      }
+     }
+    }
+   },
+   "clean": {
+    "lsb": {
+     "text": "s\u0004-D\u0017Ô",
+     "acc": 0.479
+    },
+    "dwtdct": {
+     "text": "þ\u001fò\u001fä\u001f",
+     "acc": 0.5
+    },
+    "trustmark": null
+   }
+  },
+  {
+   "key": "drone",
+   "size": [
+    768,
+    512
+   ],
+   "methods": {
+    "lsb": {
+     "psnr": 55.9,
+     "maxdiff": 1,
+     "attacks": {
+      "none": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      },
+      "png": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      },
+      "jpeg90": {
+       "found": true,
+       "acc": 0.625,
+       "text": "?]1¿\u0000\u0000"
+      },
+      "jpeg50": {
+       "found": true,
+       "acc": 0.438,
+       "text": "ÿÿÿÿÿÿ"
+      },
+      "resize50": {
+       "found": true,
+       "acc": 0.521,
+       "text": "í÷í÷"
+      },
+      "crop10": {
+       "found": true,
+       "acc": 0.479,
+       "text": "I$I$"
+      },
+      "bright": {
+       "found": true,
+       "acc": 0.438,
+       "text": "ÿÿÿÿÿÿ"
+      },
+      "rotate3": {
+       "found": true,
+       "acc": 0.562,
+       "text": "\u0000\u0000\u0000\u0000\u0000\u0000"
+      },
+      "wechat": {
+       "found": true,
+       "acc": 0.458,
+       "text": "¿ý÷þßÛ"
+      }
+     }
+    },
+    "dwtdct": {
+     "psnr": 38.1,
+     "maxdiff": 97,
+     "attacks": {
+      "none": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      },
+      "png": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      },
+      "jpeg90": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      },
+      "jpeg50": {
+       "found": true,
+       "acc": 0.854,
+       "text": "\u0011ÓD\r\u0001I"
+      },
+      "resize50": {
+       "found": true,
+       "acc": 0.562,
+       "text": "\u0001\u0002\u0000\u0002\u0000"
+      },
+      "crop10": {
+       "found": true,
+       "acc": 0.562,
+       "text": "\u0000\u0000\u0000\u0000\u0000\u0000"
+      },
+      "bright": {
+       "found": true,
+       "acc": 0.729,
+       "text": "\u0001\u0001U\u0005\u0000\u0000"
+      },
+      "rotate3": {
+       "found": true,
+       "acc": 0.562,
+       "text": "\u0000\u0000\u0014\u0000\u0000"
+      },
+      "wechat": {
+       "found": true,
+       "acc": 0.562,
+       "text": "\u0000\u0000\u0000\u0000\u0000\u0000"
+      }
+     }
+    },
+    "trustmark": {
+     "psnr": 42.4,
+     "maxdiff": 19,
+     "attacks": {
+      "none": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      },
+      "png": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      },
+      "jpeg90": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      },
+      "jpeg50": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      },
+      "resize50": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      },
+      "crop10": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      },
+      "bright": {
+       "found": false,
+       "acc": null,
+       "text": ""
+      },
+      "rotate3": {
+       "found": false,
+       "acc": null,
+       "text": ""
+      },
+      "wechat": {
+       "found": true,
+       "acc": 1.0,
+       "text": "YSU-AI"
+      }
+     }
+    }
+   },
+   "clean": {
+    "lsb": {
+     "text": "\u001füyü\u0010",
+     "acc": 0.458
+    },
+    "dwtdct": {
+     "text": "ÿÀ\u0000\u0001\u0003",
+     "acc": 0.604
+    },
+    "trustmark": null
+   }
+  }
+ ]
+}

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>文字里的隐形水印</title>
+  <link rel="stylesheet" href="../common/tool.css">
+  <script src="../common/tool.js"></script>
+  <style>
+    .wrap { max-width: 1100px; margin: 0 auto; }
+    .card { border: 1px solid var(--border-subtle); border-radius: var(--radius-control); padding: 12px 16px; background: var(--surface); margin-bottom: 12px; }
+    .card h2 { font-family: var(--font-display); font-size: var(--text-base); margin: 4px 0 8px; }
+    .seg { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+    .seg button { min-height: 34px; padding: 0 14px; border-radius: var(--radius-pill); border: 1px solid var(--border-subtle); background: var(--surface); color: var(--text-secondary); cursor: pointer; font: inherit; }
+    .seg button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .text { font-size: 1.06rem; line-height: 2.0; padding: 10px 12px; border-radius: var(--radius-control); background: var(--surface-muted); white-space: pre-wrap; }
+    .text span.g { background: rgba(26, 127, 55, 0.22); border-radius: 3px; }
+    .text span.r { background: rgba(180, 35, 24, 0.10); border-radius: 3px; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+    @media (max-width: 700px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+    .stats div { border: 1px solid var(--border-subtle); border-radius: var(--radius-control); padding: 8px 10px; }
+    .stats span { display: block; font-size: var(--text-sm); color: var(--text-secondary); }
+    .stats strong { font-family: var(--font-display); font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+    .bar { position: relative; height: 14px; border-radius: 7px; background: var(--surface-muted); margin: 12px 0 4px; overflow: hidden; }
+    .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: #1a7f37; border-radius: 7px; transition: width .3s; }
+    .bar b { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--text-primary); }
+    .verdict { font-weight: 600; margin-top: 6px; }
+    label.ck { font-size: var(--text-sm); display: inline-flex; gap: 6px; align-items: center; }
+    ol.hint li { margin: 4px 0; }
+  </style>
+</head>
+<body data-title-zh="文字里的隐形水印" data-title-en="Invisible Watermarks in Text">
+  <main class="app-shell">
+    <div class="wrap">
+      <p class="hint" data-en="A language model can hide a watermark in the words it chooses. The text reads normally, but anyone with the key can count how often the model picked words from a secret &quot;green list&quot; and tell whether the text came from that model.">大语言模型可以在选词时悄悄留下水印：文字读起来和平常一样，但拿着密钥的人能数出它有多少次选了一张秘密“绿名单”上的词，从而判断这段文字是不是这个模型写的。</p>
+
+      <div class="card">
+        <h2 data-en="How it works">原理：三步</h2>
+        <ol class="hint" style="margin:0;padding-left:1.3em">
+          <li data-en="Before writing each word, the model uses the previous word and a secret key to split its whole vocabulary at random: one quarter green, three quarters red.">写每个词之前，用上一个词加上一把密钥，把整个词表随机分成两份：四分之一是绿词，四分之三是红词。</li>
+          <li data-en="The model gives green words a small bonus. When several words fit equally well, it tends to pick a green one, so the meaning hardly changes.">给绿词加一点分。几个词都说得通时，模型更容易挑绿词，所以意思几乎不受影响。</li>
+          <li data-en="To check a text, split the vocabulary again with the same key and count the green words. Ordinary text has about 25% green words. Watermarked text has far more, and the z-score says how unlikely that is by chance.">检测时用同一把密钥重新分一遍，数绿词有多少。普通文字里绿词大约占 25%，带水印的文字明显更多。z 分数衡量“偶然出现这么多绿词”有多不可能，超过 4 就判定有水印。</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h2 data-en="Try it">看一看</h2>
+        <div class="seg" id="sSeg"></div>
+        <div class="seg" id="vSeg"></div>
+        <p class="hint" id="vNote"></p>
+        <label class="ck"><input type="checkbox" id="show" checked> <span data-en="Colour each word by the green list (green = on the list)">按绿名单给每个词上色（绿色是绿词）</span></label>
+        <div class="text" id="text"></div>
+        <div class="bar"><i id="barG"></i><b id="barE" style="left:25%"></b></div>
+        <p class="hint" data-en="Green bar: share of green words. Black line: 25% expected without a watermark.">绿条是绿词占比，黑线是没有水印时的预期值 25%。</p>
+        <div class="stats">
+          <div><span data-en="Words checked">参与统计的词</span><strong id="sN">-</strong></div>
+          <div><span data-en="Green words">绿词</span><strong id="sG">-</strong></div>
+          <div><span data-en="Green share">绿词占比</span><strong id="sR">-</strong></div>
+          <div><span data-en="z-score">z 分数</span><strong id="sZ">-</strong></div>
+        </div>
+        <p class="verdict" id="verdict"></p>
+      </div>
+
+      <div class="card">
+        <h2 data-en="What this means">这说明什么</h2>
+        <ul class="hint" style="margin:0;padding-left:1.3em">
+          <li data-en="Only someone with the key can check the watermark, and only text from a model that added one can be found. Google has used a related method, SynthID-Text, in Gemini since 2024 and released it as open source.">只有拿着密钥的人能检测，也只有打了水印的模型写的文字才查得出来。谷歌从 2024 年起在 Gemini 里用一种类似的方法 SynthID-Text，并已开源。</li>
+          <li data-en="Changing a few words keeps most of the watermark. Rewriting the whole passage with another model removes most of it.">改几个词，大部分水印还在；让另一个模型把整段重写一遍，水印基本就没了。</li>
+          <li data-en="The watermark is statistical and invisible. It is not why AI writing feels &quot;AI-like&quot;. That style comes from how models are trained and how they pick likely words, as the AI-text detection tool on this site shows.">水印是统计上的、看不见的。AI 文字读起来有“AI 味”，并不是水印造成的，而是来自模型的训练方式和它总挑最可能的词，可以在本站的“AI 率检测是怎么算的”里看到。</li>
+        </ul>
+        <p class="hint" data-en="Method: the green-list watermark of Kirchenbauer et al. (ICML 2023) as built into Hugging Face transformers (open source, Apache-2.0), with 25% green words and a bonus of 2.5. Text generated by the open-source Qwen2.5-1.5B-Instruct. Rewrites by gpt-4.1-mini. Computed in advance with scripts/gen_textwm.py.">方法：Kirchenbauer 等人 2023 年提出的绿名单水印，用的是 Hugging Face transformers 里自带的开源实现（Apache-2.0 许可），绿词比例 25%，加分 2.5。文字由开源模型 Qwen2.5-1.5B-Instruct 生成，改写由 gpt-4.1-mini 完成，结果事先算好。</p>
+      </div>
+    </div>
+  </main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var T = function (zh, en) { return window.TOOL ? TOOL.t(zh, en) : zh; };
+  var VERS = [
+    ['plain', '不加水印', 'No watermark', '同一个模型、同一个题目，不加水印生成。', 'Same model and prompt, generated without a watermark.'],
+    ['marked', '加了水印', 'Watermarked', '生成时给绿词加分。读起来和左边一样自然。', 'Green words got a bonus during generation. It reads just as naturally.'],
+    ['light', '改几个词', 'A few words changed', '把带水印的文字里约五分之一的词换成近义词。', 'About a fifth of the words in the watermarked text replaced with synonyms.'],
+    ['full', '整段改写', 'Fully rewritten', '让另一个模型把带水印的文字用自己的话重写一遍。', 'Another model rewrote the watermarked text in its own words.'],
+    ['human', '人写的文字', 'Human writing', '朱自清《背影》开头，1925 年写成。', 'The opening of Zhu Ziqing’s essay Beiying, written in 1925.']
+  ];
+  var D = null, s = 0, v = 'marked';
+  function seg(box, items, cur, set) {
+    box.innerHTML = '';
+    items.forEach(function (it) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = it[1];
+      if (it[0] === cur) b.className = 'on';
+      b.onclick = function () { set(it[0]); };
+      box.appendChild(b);
+    });
+  }
+  function draw() {
+    if (!D) return;
+    seg($('sSeg'), D.samples.map(function (x, i) { return [i, T('题目：', 'Prompt: ') + x.prompt.replace(/。只输出正文。$/, '')]; }), s, function (k) { s = k; draw(); });
+    seg($('vSeg'), VERS.map(function (x) { return [x[0], T(x[1], x[2])]; }), v, function (k) { v = k; draw(); });
+    var vd = VERS.filter(function (x) { return x[0] === v; })[0];
+    $('vNote').textContent = T(vd[3], vd[4]);
+    var d = v === 'human' ? D.human : D.samples[s].versions[v];
+    var show = $('show').checked, box = $('text');
+    box.innerHTML = '';
+    d.tokens.forEach(function (t) {
+      var sp = document.createElement('span');
+      sp.textContent = t[0];
+      if (show && t[1] === 1) sp.className = 'g';
+      else if (show && t[1] === 0) sp.className = 'r';
+      box.appendChild(sp);
+    });
+    var r = d.green / d.n;
+    $('sN').textContent = d.n; $('sG').textContent = d.green;
+    $('sR').textContent = (r * 100).toFixed(1) + '%'; $('sZ').textContent = d.z.toFixed(1);
+    $('barG').style.width = (r * 100).toFixed(1) + '%';
+    $('verdict').textContent = d.z > D.threshold ? T('判定：有水印。不带水印时偶然出现这么多绿词的可能性极小。', 'Verdict: watermarked. This many green words would almost never happen by chance.')
+      : T('判定：查不出水印。', 'Verdict: no watermark detected.');
+    $('verdict').style.color = d.z > D.threshold ? '#1a7f37' : 'var(--text-secondary)';
+  }
+  $('show').onchange = draw;
+  fetch('data.json').then(function (r) { return r.json(); }).then(function (d) { D = d; draw(); });
+  if (window.TOOL && TOOL.onLang) TOOL.onLang(draw);
+})();
+</script>
+</body>
+</html>

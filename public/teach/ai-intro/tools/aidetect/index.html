@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>AI 率检测是怎么算的</title>
+  <link rel="stylesheet" href="../common/tool.css">
+  <script src="../common/tool.js"></script>
+  <style>
+    .wrap { max-width: 1100px; margin: 0 auto; }
+    .card { border: 1px solid var(--border-subtle); border-radius: var(--radius-control); padding: 12px 16px; background: var(--surface); margin-bottom: 12px; }
+    .card h2 { font-family: var(--font-display); font-size: var(--text-base); margin: 4px 0 8px; }
+    .seg { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+    .seg button { min-height: 34px; padding: 0 14px; border-radius: var(--radius-pill); border: 1px solid var(--border-subtle); background: var(--surface); color: var(--text-secondary); cursor: pointer; font: inherit; }
+    .seg button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .text { font-size: 1.06rem; line-height: 2.0; padding: 10px 12px; border-radius: var(--radius-control); background: var(--surface-muted); white-space: pre-wrap; }
+    .k1 { background: rgba(26, 127, 55, 0.25); } .k2 { background: rgba(214, 160, 0, 0.32); } .k3 { background: rgba(214, 70, 30, 0.30); } .k4 { background: rgba(120, 60, 200, 0.30); }
+    .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: var(--text-sm); color: var(--text-secondary); margin: 8px 0; }
+    .legend i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
+    .stack { display: flex; height: 16px; border-radius: 8px; overflow: hidden; margin: 6px 0; }
+    .stack div { height: 100%; }
+    .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+    @media (max-width: 700px) { .stats { grid-template-columns: 1fr; } }
+    .stats div { border: 1px solid var(--border-subtle); border-radius: var(--radius-control); padding: 8px 10px; }
+    .stats span { display: block; font-size: var(--text-sm); color: var(--text-secondary); }
+    .stats strong { font-family: var(--font-display); font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+    .stats em { display: block; font-style: normal; font-size: var(--text-sm); color: var(--text-secondary); margin-top: 2px; }
+    table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+    th, td { border-bottom: 1px solid var(--border-subtle); padding: 6px 8px; text-align: left; }
+    th { color: var(--text-secondary); font-weight: 500; }
+    td.n { font-variant-numeric: tabular-nums; }
+    .tw { overflow-x: auto; }
+  </style>
+</head>
+<body data-title-zh="AI 率检测是怎么算的" data-title-en="How AI-Text Detectors Score Writing">
+  <main class="app-shell">
+    <div class="wrap">
+      <p class="hint" data-en="&quot;AI rate&quot; checkers do not know who wrote a text. They estimate how much it looks like what a language model would write. Below, two open-source methods score six passages: three written by people, two by AI, and one AI passage rewritten to lower its AI rate.">“AI 率”检测并不知道文字是谁写的，它只是估计这段文字有多像语言模型会写出来的样子。下面用两种开源检测方法给六段文字打分：三段人写的、两段 AI 写的，还有一段把 AI 文字“降 AI 率”改写过的。</p>
+
+      <div class="card">
+        <h2 data-en="Each word, coloured by how predictable it was">每个词有多好猜</h2>
+        <div class="seg" id="sSeg"></div>
+        <p class="hint" id="src"></p>
+        <div class="legend">
+          <span><i class="k1"></i><span data-en="model's top 10 guesses">模型最想写的前 10 个词之一</span></span>
+          <span><i class="k2"></i><span data-en="top 100">前 100 名</span></span>
+          <span><i class="k3"></i><span data-en="top 1000">前 1000 名</span></span>
+          <span><i class="k4"></i><span data-en="beyond 1000">1000 名以外</span></span>
+        </div>
+        <div class="text" id="text"></div>
+        <div class="stack" id="stack"></div>
+        <div class="stats">
+          <div><span data-en="GLTR: share of top-10 words">GLTR：前 10 名词的占比</span><strong id="s1">-</strong><em data-en="Higher looks more like AI">越高越像 AI</em></div>
+          <div><span data-en="HC3 classifier: probability of AI">HC3 分类器：判为 AI 的概率</span><strong id="s3">-</strong><em data-en="A trained classifier, like commercial checkers">训练出来的分类器，商业 AI 率检测多是这一类</em></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-en="All six side by side">六段文字放在一起比</h2>
+        <div class="tw"><table id="tbl"></table></div>
+        <ul class="hint" style="margin:6px 0 0;padding-left:1.3em">
+          <li data-en="Beiying scores 97% top-10 words: the model has read this famous essay so often that it can almost recite it.">《背影》的前 10 名词占 97%：这篇名作模型读过太多遍，几乎能背下来，所以最好猜。</li>
+          <li data-en="The HC3 classifier gives the constitution's preamble a 99% chance of being AI.">HC3 分类器认为宪法序言是 AI 写的概率是 99%。</li>
+          <li data-en="The 2025 regulation text, which the model has never seen, is about as predictable as GPT's essay (80% versus 83% top-10 words). Formal writing and AI writing look alike.">2025 年新发布、模型没见过的规章说明，和 GPT 写的散文差不多好猜（前 10 名占 80% 对 83%）。规范的公文和 AI 文字在这一点上很像。</li>
+          <li data-en="HC3 was trained on ChatGPT answers from 2023. It gives both newer AI essays less than a 1% chance of being AI.">HC3 用 2023 年 ChatGPT 的回答训练，对 GPT-4.1 mini 和 DeepSeek 写的两篇散文，给出的 AI 概率都不到 1%。</li>
+          <li data-en="After &quot;lowering the AI rate&quot;, the top-10 share drops from 83% to 74%.">“降 AI 率”改写以后，前 10 名词的占比从 83% 降到 74%。</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2 data-en="Why AI writing is easy to spot, and why detectors still make mistakes">为什么 AI 文字容易认出来，检测又为什么会出错</h2>
+        <ul class="hint" style="margin:0;padding-left:1.3em">
+          <li data-en="A language model writes by picking likely words. After training to give safe, complete, well-organised answers, it also favours fixed patterns: an overview first, parallel sentences, a summary at the end. Both make AI text predictable. But predictable text is not always AI: famous works the model has memorized and formal documents are predictable too.">语言模型写字时总挑可能性高的词。为了让回答稳妥、完整、有条理，训练又让它偏爱固定套路：先总述、多用排比、结尾总结升华。这两点让 AI 文字通常很好猜。但好猜的不一定是 AI，被模型背过的名篇、格式规范的公文同样好猜。</li>
+          <li data-en="Careful, formal human writing such as laws, reports and textbooks is predictable too. Rigour and the &quot;human touch&quot; pull in opposite directions, so a rigorous human text can get a high AI rate.">严谨、正式的人写文字，例如法律条文、报告、教科书，同样很好猜。严谨和“人味”此消彼长，所以越规范的人写文字，越可能被误判成高 AI 率。</li>
+          <li data-en="&quot;Lowering the AI rate&quot; adds varied sentence lengths, colloquial words and concrete details. The score drops, but the text may become less precise, and the author is no more honest for it.">“降 AI 率”就是加入长短不一的句子、口语和具体细节，让文字变得不好猜。分数是降下来了，但文字可能变得不准确，作者也并没有因此更诚实。</li>
+          <li data-en="An AI-rate score is a probability, not proof. What academic integrity asks for is stating honestly where and how AI was used, not chasing a number.">AI 率只是一个概率，不是证据。学术诚信要求的是如实说明在哪里、怎样用了 AI，而不是把一个数字压下去。</li>
+        </ul>
+        <p class="hint" data-en="Methods: GLTR (Gehrmann, Strobelt and Rush, 2019, open source), run with the open-source Qwen2.5-1.5B-Instruct. The HC3 detector is the open RoBERTa model of Guo et al. (2023), trained on human and ChatGPT answers. Scores were computed in advance with scripts/gen_aidetect.py.">方法来源：GLTR（Gehrmann、Strobelt 和 Rush，2019 年，开源），用开源模型 Qwen2.5-1.5B-Instruct 计算；HC3 检测器是 Guo 等人 2023 年开源的 RoBERTa 分类器，用人写的回答和 ChatGPT 的回答训练。分数事先算好。</p>
+      </div>
+    </div>
+  </main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var T = function (zh, en) { return window.TOOL ? TOOL.t(zh, en) : zh; };
+  var EN = { human_essay: ['Human essay', 'Opening of Zhu Ziqing’s Beiying (1925)'], human_law: ['Human formal text', 'Opening of the preamble to the Constitution of the PRC'], human_reg: ['Human new official text', 'Explanation of the AI content labeling rules, published March 2025, after the model was trained'],
+    gpt: ['AI essay', 'gpt-4.1-mini, same prompt'], deepseek: ['AI essay', 'deepseek-chat, same prompt'], lowered: ['After lowering the AI rate', 'gpt-4.1-mini asked to make the AI essay sound human'] };
+  var COLORS = ['rgba(26,127,55,.55)', 'rgba(214,160,0,.6)', 'rgba(214,70,30,.55)', 'rgba(120,60,200,.55)'];
+  var D = null, cur = 0;
+  function label(x) { return T(x.label, EN[x.key][0]) + (x.key === 'gpt' ? ' · GPT' : x.key === 'deepseek' ? ' · DeepSeek' : ''); }
+  function draw() {
+    if (!D) return;
+    var box = $('sSeg'); box.innerHTML = '';
+    D.samples.forEach(function (x, i) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = label(x);
+      if (i === cur) b.className = 'on';
+      b.onclick = function () { cur = i; draw(); };
+      box.appendChild(b);
+    });
+    var x = D.samples[cur];
+    $('src').textContent = T('来源：' + x.source, 'Source: ' + EN[x.key][1]);
+    var t = $('text'); t.innerHTML = '';
+    x.tokens.forEach(function (p) {
+      var sp = document.createElement('span'); sp.textContent = p[0];
+      var r = p[1];
+      if (r > 0) sp.className = r <= 10 ? 'k1' : r <= 100 ? 'k2' : r <= 1000 ? 'k3' : 'k4';
+      sp.title = r > 0 ? T('第 ' + r + ' 名', 'rank ' + r) : '';
+      t.appendChild(sp);
+    });
+    var st = $('stack'); st.innerHTML = '';
+    x.bins.forEach(function (b, i) { var d = document.createElement('div'); d.style.width = (b / x.n * 100) + '%'; d.style.background = COLORS[i]; st.appendChild(d); });
+    $('s1').textContent = (x.bins[0] / x.n * 100).toFixed(1) + '%';
+    $('s3').textContent = (x.hc3 * 100).toFixed(1) + '%';
+    var h = '<tr><th>' + T('文字', 'Text') + '</th><th>' + T('GLTR 前 10 名占比', 'GLTR top-10 share') + '</th><th>' + T('HC3 判为 AI 的概率', 'HC3 probability of AI') + '</th></tr>';
+    D.samples.forEach(function (y) {
+      h += '<tr><td>' + label(y) + '</td><td class="n">' + (y.bins[0] / y.n * 100).toFixed(1) + '%</td><td class="n">' + (y.hc3 * 100).toFixed(1) + '%</td></tr>';
+    });
+    $('tbl').innerHTML = h;
+  }
+  fetch('data.json').then(function (r) { return r.json(); }).then(function (d) { D = d; draw(); });
+  if (window.TOOL && TOOL.onLang) TOOL.onLang(draw);
+})();
+</script>
+</body>
+</html>

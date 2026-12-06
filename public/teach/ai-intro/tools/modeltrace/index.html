@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>模型指纹：这是哪个模型？</title>
+  <link rel="stylesheet" href="../common/tool.css">
+  <script src="../common/tool.js"></script>
+  <style>
+    .wrap { max-width: 1150px; margin: 0 auto; }
+    .card { border: 1px solid var(--border-subtle); border-radius: var(--radius-control); padding: 12px 16px; background: var(--surface); margin-bottom: 12px; }
+    .card h2 { font-family: var(--font-display); font-size: var(--text-base); margin: 4px 0 8px; }
+    .g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 860px) { .g3 { grid-template-columns: 1fr; } }
+    .g3 .card { margin: 0; }
+    iframe { width: 100%; height: 1500px; border: 1px solid var(--border-subtle); border-radius: var(--radius-control); background: #fff; }
+    .hint b { color: var(--text-primary); }
+  </style>
+</head>
+<body data-title-zh="模型指纹：这是哪个模型？" data-title-en="Model Fingerprint: Which Model Is This?">
+  <main class="app-shell">
+    <div class="wrap">
+      <p class="hint" data-en="Ask a language model for a few hundred &quot;random&quot; numbers and it will not give truly random ones. Each model has its own favourite numbers and habits, and these work like a fingerprint. ModelTrace compares the numbers a model writes with the fingerprints of 22 known models and estimates which one produced them.">让大语言模型随手写几百个“随机数”，它写出来的并不真随机：每个模型都有自己偏爱的数字和习惯，像指纹一样。ModelTrace 把一个模型写出的数字和 22 个已知模型的指纹比对，推算它最可能是哪一个。</p>
+      <div class="g3">
+        <div class="card">
+          <h2 data-en="Why use it">有什么用</h2>
+          <p class="hint" data-en="Some API resellers claim to sell an expensive model but quietly serve a cheaper or smaller one, so the answers get worse. Run the three challenges through the reseller and through the official service, and compare the results.">一些 API 中转站号称卖的是贵模型，背地里换成便宜的小模型，回答质量随之下降，俗称“降智”。把三道题分别发给中转站和官方服务，比较两边的归因结果，就能看出有没有被调包。</p>
+        </div>
+        <div class="card">
+          <h2 data-en="How to use it">怎么用</h2>
+          <p class="hint" data-en="Copy each challenge prompt below and send it to the model you want to test, in a new chat each time. Paste the complete reply back, then press the button at the bottom. Everything is computed in your browser.">复制下面每一道题的提示词，每次新开一个对话发给要测的模型，把完整回答粘贴回来，三道都填好后点最下面的按钮。计算全在你的浏览器里完成，不会上传。</p>
+        </div>
+        <div class="card">
+          <h2 data-en="Read the result with care">怎样看结果</h2>
+          <p class="hint" data-en="The fingerprint bank covers only 22 models from two families, GPT and Claude. A model outside the bank, including Chinese models, is reported as unknown rather than forced into a match. The result is a probability, not proof.">指纹库只收了 GPT 和 Claude 两个家族的 22 个模型。库外的模型，包括国产模型，会显示无法归因，不会硬套一个名字。结果是概率，只能作参考，不是证据。</p>
+        </div>
+      </div>
+      <p class="hint" style="margin-top:12px" data-en="The tool below is ModelTrace by xqy2006, open source under the MIT licence, copied here without changes.">下面是开源项目 ModelTrace（作者 xqy2006，MIT 许可），原样托管在本站。</p>
+      <iframe src="app/" title="ModelTrace"></iframe>
+    </div>
+  </main>
+</body>
+</html>

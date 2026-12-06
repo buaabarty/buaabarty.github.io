@@ -1,0 +1,2 @@
+Copied from https://github.com/xqy2006/ModelTrace (MIT), commit 09a0ae5009d943aa6cb5dd3c914b83b7e70826ac, folder static/ without changes.
+The backend-only app.js is left out.
