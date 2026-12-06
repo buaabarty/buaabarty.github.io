@@ -51,6 +51,7 @@ const sessions: { date: L; slot: L; title: L; covers: L; activity: L }[] = [
 
 const tools: { title: L; href: string; text: L }[] = [
   { title: { en: "Pose recognition practice", zh: "动作识别练习" }, href: "/teach/ai-intro/tools/pose/?c=sports", text: { en: "Skeleton tracking and a movement classifier that run entirely in your browser.", zh: "骨骼识别和动作分类，全部在浏览器里运行，画面不上传。" } },
+  { title: { en: "Neural network practice", zh: "神经网络练习" }, href: "/teach/ai-intro/tools/nn/?c=sports", text: { en: "Train a small network in the browser and watch training and test loss.", zh: "在浏览器里训练一个小网络，看训练损失和测试损失怎样变化。" } },
   { title: { en: "A muscle-driven arm", zh: "肌肉驱动的手臂" }, href: "/teach/ai-intro/tools/musclearm/?c=sports", text: { en: "Move a simulated arm with four muscles that can only pull.", zh: "用四块只能拉、不能推的肌肉驱动一条模拟手臂。" } },
   { title: { en: "MuJoCo physics simulation", zh: "MuJoCo 物理仿真" }, href: "/teach/ai-intro/tools/mujoco/?c=sports", text: { en: "Drive a muscle arm, a humanoid, a dexterous hand and a biped robot.", zh: "控制带肌肉的手臂、人体、灵巧手和双足机器人。" } },
   { title: { en: "How AI-text detectors score writing", zh: "AI 率检测是怎么算的" }, href: "/teach/ai-intro/tools/aidetect/?c=sports", text: { en: "See why famous essays and formal writing can be scored as AI.", zh: "看名篇和规范的文字为什么会被判成 AI。" } },
@@ -58,8 +59,8 @@ const tools: { title: L; href: string; text: L }[] = [
 ];
 
 const grading: { item: L; weight: string }[] = [
-  { item: { en: "Exam: individual final proposal", zh: "考试：个人结课提案" }, weight: "50%" },
-  { item: { en: "Two homework assignments", zh: "两次课后作业" }, weight: "40%" },
+  { item: { en: "Exam: individual final proposal", zh: "考试：个人结课提案" }, weight: "60%" },
+  { item: { en: "Three homework assignments", zh: "三次课后作业" }, weight: "30%" },
   { item: { en: "Participation, including the in-class evidence tasks", zh: "课堂参与（含每次课的证据小任务）" }, weight: "10%" },
 ];
 
@@ -73,24 +74,35 @@ const homeworks: { title: L; out: L; due: L; tasks: { item: L; pts: string }[]; 
       { item: { en: "Show which sentence is wrong, using a textbook, guideline, rulebook or reliable news source.", zh: "用教材、指南、规则原文或权威媒体，指出它错在哪一句。" }, pts: "1" },
       { item: { en: "Ask again in a new chat and in another chatbot. Ask it why it was wrong and judge whether the explanation holds.", zh: "新开对话再问一次，再换一个 AI 问同一题；让它解释为什么错，判断解释是否可信。" }, pts: "2" },
     ],
-    submit: { en: "Video, source screenshot, two chat links, and an analysis of at most 200 characters. Keep this question for Homework 2.", zh: "视频、来源截图、两段对话链接和不超过 200 字的分析。这道错题请留好，作业二还要用。" },
+    submit: { en: "Video, source screenshot, two chat links, and an analysis of at most 200 characters. Keep this question for Homework 3.", zh: "视频、来源截图、两段对话链接和不超过 200 字的分析。这道错题请留好，作业三还要用。" },
   },
   {
-    title: { en: "Homework 2. Fix the prompt so the AI gets it right", zh: "作业二　改提示词，让 AI 做对" },
+    title: { en: "Homework 2. Build one overfit and one underfit network", zh: "作业二　造一个过拟合、一个欠拟合" },
+    out: { en: "After Session 2 (Dec 16)", zh: "第 2 次课后（12 月 16 日）" },
+    due: { en: "Before Session 3 (Dec 22)", zh: "第 3 次课前（12 月 22 日）" },
+    tasks: [
+      { item: { en: "In the neural network practice page, design the data, noise and network yourself so that training loss is low and test loss is clearly higher.", zh: "在神经网络练习页自己设计数据、噪声和网络，造出训练损失很低、测试损失明显更高的过拟合。" }, pts: "2" },
+      { item: { en: "Build another one where neither training nor test loss comes down, and explain why.", zh: "再造一个训练损失和测试损失都降不下来的欠拟合，说明原因。" }, pts: "2" },
+      { item: { en: "Pick one and fix it by changing a single setting. Show before and after.", zh: "任选一个，只改一个设置把它治好，交前后对比截图。" }, pts: "1" },
+    ],
+    submit: { en: "Screenshots that show both loss curves and every setting, with each example run at least twice.", zh: "截图要看得清两条损失曲线和全部设置，每个例子至少跑两次。" },
+  },
+  {
+    title: { en: "Homework 3. Thirty characters, ten key points", zh: "作业三　30 个字，命中 10 个要点" },
     out: { en: "After Session 3 (Dec 22)", zh: "第 3 次课后（12 月 22 日）" },
     due: { en: "Dec 29", zh: "12 月 29 日前" },
     tasks: [
-      { item: { en: "With DeepThink off, ask for an introduction to your sport in exactly 50 Chinese characters. Count them yourself and refine the prompt for at least three rounds.", zh: "关掉深度思考，让它写正好 50 个汉字的运动专项介绍，自己数字数，至少改 3 轮提示词。" }, pts: "2" },
-      { item: { en: "Turn DeepThink on and try again. Explain, from next-word generation, why it miscounts.", zh: "打开深度思考再写一次，用“逐字生成”解释它为什么数不准。" }, pts: "1" },
+      { item: { en: "Passage: “This smart jump rope has an orange handle and a plastic-coated steel cord whose length adjusts from two to three metres. The handle vibrates once every hundred jumps. A small screen on the handle shows count and time without a phone. Without space for a rope, swap the cord for two soft balls and jump without a rope; it still counts. After three minutes of non-stop jumping it praises you by voice. It weighs 180 grams, runs 20 days on a charge, and suits primary-school fitness-test practice.” Key points: orange handle; coated steel cord; adjustable 2 to 3 m; vibration every 100 jumps; small screen; soft balls for ropeless jumping; voice praise after 3 minutes; 180 g; 20 days per charge; primary-school fitness test. With DeepThink off, in a new chat, send one prompt of at most 30 characters (punctuation not counted, no attachments, no follow-up) and count the key points hit. Improve it for at least 3 rounds. Pass: 7 or more hits with no contradicting detail (5 or 6 earn 1 point).", zh: "描述：“这根智能跳绳的绳柄是橙色的，绳子是外面包着塑料的钢丝，长度可以在两米到三米之间调节。每跳满一百次，握把会轻轻震动一下提醒你。握把上有一块小屏，不用手机也能看到次数和时间。没有场地的时候，可以把绳子换成两颗软球，做无绳跳，照样计数。连续跳满三分钟，它会用语音表扬一句。整根绳重一百八十克，充一次电能用二十天，适合小学生体测练习。”要点：①橙色绳柄 ②钢丝外包塑料 ③长度两到三米可调 ④满一百次震动 ⑤握把小屏 ⑥换软球无绳跳 ⑦连续三分钟语音表扬 ⑧一百八十克 ⑨充电用二十天 ⑩小学生体测。关掉深度思考，新开对话，只发一条不超过 30 字的提示词（标点不算，不传附件，不追加消息），数出命中几个要点；至少改 3 轮，每轮新开对话。命中至少 7 个且没有与原文矛盾的细节为达标，5 到 6 个得 1 分。" }, pts: "2" },
+      { item: { en: "Send your best prompt twice more. Which key points does it get without being told, which details did it invent, and why?", zh: "最好的提示词再生成两次：哪些要点不写它也猜中，哪些细节是它编的，为什么。" }, pts: "1" },
       { item: { en: "Take the question it got wrong in Homework 1 and refine the prompt for at least three rounds until it is right, without writing the answer into the prompt.", zh: "拿出作业一的错题，改提示词至少 3 轮让它答对，提示词里不能直接写答案。" }, pts: "2" },
     ],
-    submit: { en: "Each round's prompt and result, chat links, and your analysis. If it never gets it right, say whether this kind of error needs sources, web search, or a human check; that loses no points.", zh: "每轮的提示词与结果、对话链接和分析。改不好也照实写，说明这类错要靠给资料、联网，还是只能由人核查，不扣分。" },
+    submit: { en: "Screenshots or a recording of every round, the final reply as text, a table of hits, chat links, and your analysis. If the mistake can never be fixed, say whether it needs sources, web search, or a human check; that loses no points.", zh: "每一轮的截图或录屏、最终那段文字、命中统计、对话链接和分析。错题改不好也照实写，说明这类错要靠给资料、联网，还是只能由人核查，不扣分。" },
   },
 ];
 
 const proposal: { item: L; points: string; look: L }[] = [
-  { item: { en: "Problem and evidence", zh: "问题与证据" }, points: "15", look: { en: "A real problem from your research area, with at least one piece of evidence others can check.", zh: "来自你研究方向的真实问题，至少一条别人能核实的证据。" } },
-  { item: { en: "AI approach", zh: "AI 方案" }, points: "20", look: { en: "Which kind of AI fits and exactly how you would use it.", zh: "选哪类 AI 合适，具体怎样用。" } },
+  { item: { en: "Problem and evidence", zh: "问题与证据" }, points: "20", look: { en: "A real problem from your research area, with at least one piece of evidence others can check.", zh: "来自你研究方向的真实问题，至少一条别人能核实的证据。" } },
+  { item: { en: "AI approach", zh: "AI 方案" }, points: "25", look: { en: "Which kind of AI fits and exactly how you would use it.", zh: "选哪类 AI 合适，具体怎样用。" } },
   { item: { en: "Risks and limits", zh: "风险与不适用的情况" }, points: "15", look: { en: "Which people and situations it may fail for, and what happens when it does.", zh: "对什么人、在什么场景下会出错，错了会怎样。" } },
 ];
 
@@ -155,7 +167,7 @@ export function SportsCourse() {
 
       <section aria-labelledby="homework">
         <h2 id="homework">{t({ en: "Homework", zh: "课后作业" })}</h2>
-        <p>{t({ en: "Each assignment is scored out of 5 on three tasks and counts for 20% of the grade. You may use AI for ideas and explanations; counts, screenshots and analysis must be your own.", zh: "每次作业满分 5 分（三项任务按 2、1、2 分），各占总评 20%。可以用 AI 找思路、解释概念；字数、截图和分析须是你自己的。" })}</p>
+        <p>{t({ en: "There are three assignments after Sessions 1 to 3; after Session 4 you write the final proposal. Each assignment is scored out of 5 on three tasks and counts for 10% of the grade. You may use AI for ideas and explanations; counts, screenshots and analysis must be your own.", zh: "第 1—3 次课后各一次作业，第 4 次课后写结课提案。每次作业满分 5 分，各占总评 10%。可以用 AI 找思路、解释概念；计数、截图和分析须是你自己的。" })}</p>
         {homeworks.map((h) => (
           <div className="course-task" key={h.title.en}>
             <p className="course-task-title">{t(h.title)}<span className="course-task-note">{t(h.out)} · {t({ en: "due ", zh: "截止：" })}{t(h.due)}</span></p>

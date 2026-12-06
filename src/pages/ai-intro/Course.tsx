@@ -173,8 +173,8 @@ function Assignments() {
       <h2 id="assignments">{t({ en: "Assignments", zh: "作业" })}</h2>
       <p>
         {t({
-          en: "One assignment per lecture, 8 in total. Each is graded out of 5 and counts for 3.75 points of the final grade, 30 in all. Two assignments share a deadline: HW1–2 on Nov 30, HW3–4 on Dec 7, HW5–6 on Dec 14 (before class), HW7–8 on Dec 22. You can start in class and submit any time on Xuexitong, including before class or during the break.",
-          zh: "每讲一个作业，共 8 个。每个按 5 分制评分，折合总评 3.75 分，8 个合计 30 分。两个作业一起截止：HW1–2 在 11 月 30 日、HW3–4 在 12 月 7 日、HW5–6 在 12 月 14 日（均为上课前），HW7–8 在 12 月 22 日。可以课上开个头，课前、课间随时在学习通提交。",
+          en: "One assignment after each of Lectures 1 to 7, 7 in total; after Lecture 8 you work on the final project. Each is graded out of 5. Assignment 5 counts for 6 points of the final grade and each of the others for 4, 30 in all. Two assignments share a deadline: HW1–2 on Nov 30, HW3–4 on Dec 7, HW5–6 on Dec 14 (before class), HW7 on Dec 22. You can start in class and submit any time on Xuexitong, including before class or during the break.",
+          zh: "第 1—7 讲每讲一个作业，共 7 个，第 8 讲后集中完成期末大作业。每个按 5 分制评分，第 5 次折合总评 6 分，其余各 4 分，合计 30 分。两个作业一起截止：HW1–2 在 11 月 30 日、HW3–4 在 12 月 7 日、HW5–6 在 12 月 14 日（均为上课前），HW7 在 12 月 22 日。可以课上开个头，课前、课间随时在学习通提交。",
         })}
       </p>
       <table className="course-table">
@@ -281,7 +281,7 @@ function HomeworkPage({ hw }: { hw: Homework }) {
       <p>{t(hw.submit)}</p>
       <p>{s("Submit on Xuexitong.", "在学习通提交。")}</p>
 
-      <h3>{s("Grading (out of 5, worth 3.75 points of the final grade)", "评分（5 分制，折合总评 3.75 分）")}</h3>
+      <h3>{s(`Grading (out of 5, worth ${hw.id === 5 ? 6 : 4} points of the final grade)`, `评分（5 分制，折合总评 ${hw.id === 5 ? 6 : 4} 分）`)}</h3>
       <table className="course-table">
         <thead>
           <tr>

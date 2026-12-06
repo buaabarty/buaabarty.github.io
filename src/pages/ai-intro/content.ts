@@ -35,7 +35,7 @@ export const grading: { item: L; weight: string; parts?: { item: L; weight: stri
     weight: "40%",
     parts: [
       { item: { en: "In-class quizzes", zh: "随堂小测验" }, weight: "10" },
-      { item: { en: "Homework (8 assignments)", zh: "课后作业（8 次）" }, weight: "30" },
+      { item: { en: "Homework (7 assignments: 6 points for Assignment 5, 4 for each of the others)", zh: "课后作业（7 次：第 5 次 6 分，其余各 4 分）" }, weight: "30" },
     ],
   },
   {
@@ -81,7 +81,7 @@ export const scheduleEvents: Record<number, { hw: number; kind: "out" | "due" }[
   4: [{ hw: 3, kind: "due" }, { hw: 4, kind: "due" }, { hw: 5, kind: "out" }],
   5: [{ hw: 6, kind: "out" }],
   6: [{ hw: 5, kind: "due" }, { hw: 6, kind: "due" }, { hw: 7, kind: "out" }],
-  7: [{ hw: 8, kind: "out" }],
+  7: [],
 };
 type Row = { item: L; points: string; look: L };
 
@@ -743,27 +743,34 @@ export const homeworks: Homework[] = [
   },
   {
     id: 5,
-    title: { en: "Fix it with a better prompt", zh: "改提示词，让 AI 做对" },
+    title: { en: "Thirty characters, ten key points", zh: "30 个字，命中 10 个要点" },
     lectures: [5],
     tools: ["prompt"],
     out: { en: "Mon, Dec 7, after class", zh: "12 月 7 日 周一课后" },
     due: { en: "Mon, Dec 14, before class", zh: "12 月 14 日 周一上课前" },
     overview: {
-      en: "First ask DeepSeek for a paragraph of exactly 50 Chinese characters and see why a model that writes word by word struggles to count. Then go back to the mistake you caught in Assignment 1 and try to make the AI answer it correctly by improving your prompt.",
-      zh: "先请 DeepSeek 写一段正好 50 个汉字的话，看逐词生成的大模型为什么数不准字。再拿出第 1 次作业里抓到的错题，用改提示词的办法让 AI 答对。",
+      en: "A model fills whatever your prompt leaves out with what is most common. Using a prompt of at most 30 characters, get DeepSeek to write a description that hits as many of the 10 key points of a given passage as possible, and see what it invents on its own. Then go back to the mistake you caught in Assignment 1 and try to fix it with a better prompt.",
+      zh: "提示词没写到的地方，大模型会用最常见的说法补上。用不超过 30 个字的提示词，让 DeepSeek 写出一段尽量命中给定描述 10 个要点的文字，看它自己编了哪些。再拿出第 1 次作业里抓到的错题，用改提示词的办法让 AI 答对。",
     },
     tasks: [
       {
-        title: { en: "Task 1. Hit exactly 50 characters (2 points)", zh: "任务一　写准字数（2 分）" },
+        title: { en: "The two passages (choose one)", zh: "两段描述（任选一段）" },
         steps: [
-          { en: "Turn off DeepThink and ask DeepSeek for an introduction to your hometown of exactly 50 Chinese characters, not counting punctuation.", zh: "关掉“深度思考”，请 DeepSeek 写一段正好 50 个汉字（标点不算）的家乡介绍。" },
-          { en: "Count the characters yourself, or use Word's word count. If it is wrong, improve the prompt using the five elements, for at least 3 rounds.", zh: "自己数字数，也可以用 Word 的字数统计。不对就用五要素改提示词，至少改 3 轮。" },
-          { en: "After each round, ask “how many characters did you write?”. Record what you changed, the count it reports, and the real count.", zh: "每轮追问“你这段写了几个字”，记下改了什么、它自报的字数和实际字数。" },
+          { en: "Passage A, a pill box: “This smart pill box is designed for elderly people who live alone. It is light blue and divided into seven compartments, one for each day of the week. At each set time the light of that day's compartment comes on and a voice message recorded by the children plays. If the compartment is not opened within half an hour, the box sends a message to the children's phone. It runs on two AA batteries for about three months, needs no Wi-Fi and works with a data SIM card. A non-slip pad sits underneath, and the lid only opens with a firm press, so small children cannot open it.” Key points: (1) elderly living alone (2) light blue (3) seven compartments (4) indicator light (5) voice recorded by the children (6) half an hour (7) message to the children (8) three months on batteries (9) no Wi-Fi, SIM card (10) non-slip or child-proof.", zh: "描述 A：智能药盒。“这款智能药盒专为独居老人设计，盒身是浅蓝色的，分成七个小格，对应一周七天。每到设定的服药时间，对应格子的指示灯会亮起，同时播放一段子女提前录好的语音提醒。如果老人超过半小时还没有打开格子，药盒会自动给子女的手机发消息。药盒用两节五号电池，大约能用三个月，不需要连接无线网络，插上一张流量卡就能工作。盒底有防滑垫，盖子用力按下才能打开，防止小孩误食。”要点：①独居老人 ②浅蓝色 ③七个格 ④指示灯亮 ⑤子女录好的语音 ⑥半小时 ⑦给子女发消息 ⑧电池用三个月 ⑨不需要无线网络、用流量卡 ⑩防滑或防小孩误开。" },
+          { en: "Passage B, a navigation cane: “This navigation cane is designed for people with visual impairment. It is bright white and folds into four sections that fit in a backpack. A vibration motor in the handle buzzes gently when there is an obstacle within two metres, and buzzes faster as the obstacle gets closer. A camera at the top recognises traffic lights and says ‘you may cross’ when the light turns green. Hold the round button on the handle and say where you are going, and it gives directions step by step through bone-conduction earphones. It weighs 300 grams, runs for two days on a charge, and does not break when dropped.” Key points: (1) visually impaired users (2) white (3) four sections (4) vibration (5) two metres (6) faster when closer (7) traffic lights (8) bone-conduction earphones (9) 300 grams (10) two days per charge.", zh: "描述 B：导航手杖。“这根导航手杖专为视障人士设计，杖身是醒目的白色，可以折成四节放进背包。手柄里装着震动马达，前方两米内有障碍物时，手柄会轻轻震动，离得越近震得越快。手杖顶端有一个摄像头，能识别红绿灯，绿灯亮起时会说‘可以通行’。按住手柄上的圆形按钮说出目的地，它会通过骨传导耳机一步步报路。手杖重三百克，充一次电能用两天，摔在地上也不会坏。”要点：①视障人士 ②白色 ③折成四节 ④震动 ⑤两米 ⑥越近震得越快 ⑦识别红绿灯 ⑧骨传导耳机 ⑨三百克 ⑩充一次电用两天。" },
         ],
       },
       {
-        title: { en: "Task 2. Turn on DeepThink (1 point)", zh: "任务二　打开深度思考（1 分）" },
-        text: { en: "Do it again with DeepThink on and compare. Using next-word generation, explain why it cannot count characters reliably, and why DeepThink often gets it right.", zh: "打开“深度思考”再做一次并比较。结合“逐词生成”解释它为什么数不准字，深度思考为什么常能改对。" },
+        title: { en: "Task 1. Hit the key points (2 points)", zh: "任务一　命中要点（2 分）" },
+        steps: [
+          { en: "Turn off DeepThink. Open a new chat and send one prompt of at most 30 characters (Chinese characters, letters and digits count; punctuation does not). Do not attach files and do not add a second message.", zh: "关掉“深度思考”，新开对话，只发一条不超过 30 个字的提示词（汉字、字母、数字都算，标点不算），不传附件，不追加第二条消息。" },
+          { en: "Count how many of the 10 key points the reply contains, and mark any detail that contradicts the passage.", zh: "数出回答命中了几个要点，标出与原文矛盾的细节。" },
+          { en: "Improve the prompt for at least 3 rounds, each in a new chat. Pass: one round hits at least 8 key points with no contradicting detail. 6 or 7 points earn 1 point.", zh: "至少改 3 轮，每轮都新开对话。达标：有一轮命中至少 8 个要点，且没有与原文矛盾的细节；命中 6 到 7 个得 1 分。" },
+        ],
+      },
+      {
+        title: { en: "Task 2. What it guessed and what it made up (1 point)", zh: "任务二　它猜中了什么、编了什么（1 分）" },
+        text: { en: "Send your best prompt twice more in new chats and record the hits each time. Which key points does it get even when your prompt leaves them out, and which details did it invent that the passage never mentions? Explain both from “the model writes the most likely next word”, and say what this means for how you should spend your 30 characters.", zh: "用你最好的那条提示词再新开对话生成两次，记下每次命中几个。哪些要点不写它也能猜中，哪些细节是原文没有、它自己编的？用“大模型总挑最可能的下一个词”解释这两种情况，并说明 30 个字应该花在哪里。" },
       },
       {
         title: { en: "Task 3. Fix your own mistake case (2 points)", zh: "任务三　修好你的错题（2 分）" },
@@ -773,21 +780,18 @@ export const homeworks: Homework[] = [
           { en: "Say which change made the difference. If it never got it right, judge whether this kind of mistake needs source material, a web search, or a human check.", zh: "说明哪一招起了作用；改不好的，判断这类错要靠给资料、联网搜索，还是只能由人核查。" },
         ],
       },
-      {
-        title: { en: "Optional, not graded", zh: "选做，不计分" },
-        text: { en: "Tell real from AI-written passages, or refine the “AI grader” prompt for three rounds.", zh: "真假文段鉴别；或把“AI 评分官”提示词迭代三轮。" },
-      },
     ],
-    submit: { en: "The prompt and result of every round in Tasks 1 and 3, the real and reported counts, the conversation links, and your analysis.", zh: "任务一和任务三每轮的提示词与结果、实际字数与自报字数、对话链接和你的分析。" },
+    submit: { en: "Screenshots or a screen recording of every round (prompt and reply visible), the final reply as text, a table of hits and invented details per round, the conversation links, and your analysis.", zh: "每一轮的截图或录屏（看得清提示词和回答）、最终那段回答的文字、每轮命中要点与编造细节的统计表、对话链接和你的分析。" },
     grading: [
-      { item: { en: "Hitting the count", zh: "写准字数" }, points: "2", look: { en: "Every round is recorded, the counts are your own, and both reported and real counts are given", zh: "每轮记录完整，字数是本人数的，自报字数和实际字数都如实记录" } },
-      { item: { en: "DeepThink", zh: "深度思考" }, points: "1", look: { en: "A clear comparison, explained with next-word generation", zh: "比较清楚，能用逐词生成解释差别" } },
+      { item: { en: "Hitting the key points", zh: "命中要点" }, points: "2", look: { en: "At least 3 recorded rounds, prompts within 30 characters, one round with 8 or more hits and no contradiction (6 or 7 hits: 1 point)", zh: "至少 3 轮真实记录，提示词不超过 30 字，有一轮命中至少 8 个且没有矛盾细节（命中 6 到 7 个得 1 分）" } },
+      { item: { en: "Guessed and invented", zh: "猜中与编造" }, points: "1", look: { en: "Three runs recorded, guessed and invented details named, and both explained by next-word prediction", zh: "三次结果都有记录，指出了猜中的要点和编造的细节，并用逐词预测解释" } },
       { item: { en: "Fixing the mistake", zh: "修好错题" }, points: "2", look: { en: "No answer hidden in the prompt, records match the screenshots, and the analysis says what worked or why it could not be fixed; a case that stays wrong loses no points if it is analysed well", zh: "提示词没有直接给答案，记录与截图一致，说清哪一招起作用或为什么改不好；改不好但分析到位不扣分" } },
     ],
     ai: AI_HW,
     pitfalls: [
-      { en: "Trusting the count it reports instead of counting yourself.", zh: "字数没有自己数，直接信了它的自报。" },
-      { en: "Writing the correct answer into the prompt.", zh: "把正确答案直接写进了提示词。" },
+      { en: "Adding information in a second message, or counting punctuation-free length wrongly so the prompt is over 30 characters.", zh: "用第二条消息补充信息，或字数没数清，提示词超过了 30 字。" },
+      { en: "Counting a key point as hit when the reply says something different, for example “five compartments”.", zh: "回答说法不对也算命中，比如写成“五个格”。" },
+      { en: "Keeping only the best round and dropping the rest.", zh: "只留最好的一轮，没有记录其他几轮。" },
     ],
   },
   {
@@ -868,49 +872,6 @@ export const homeworks: Homework[] = [
     ],
     ai: AI_HW,
     pitfalls: [{ en: "Checking only the final answer, not each step.", zh: "只核对了最后的答案，没有逐步核对。" }],
-  },
-  {
-    id: 8,
-    title: { en: "My AI learning map", zh: "我的 AI 学习地图" },
-    lectures: [8],
-    tools: ["factcheck"],
-    out: { en: "Wed, Dec 16, after class", zh: "12 月 16 日 周三课后" },
-    due: { en: "Tue, Dec 22", zh: "12 月 22 日" },
-    overview: {
-      en: "Fact-check what an AI says about your future courses, then plan your own study with the checked list.",
-      zh: "核查 AI 介绍的后续专业课，再用核查过的课程表为自己做一份学习计划。",
-    },
-    tasks: [
-      {
-        title: { en: "Task 1. Check the course map (2 points)", zh: "任务一　核查课程地图（2 分）" },
-        text: { en: "Ask DeepSeek which major courses the AI program at Yanshan University teaches in years 2 to 4, and in which semester. Label each sentence as correct, needs checking, wrong, or no source, using the 2026 curriculum, and count the errors.", zh: "问 DeepSeek“燕山大学人工智能专业大二到大四要学哪些专业课、各在第几学期”，用 2026 级培养方案按正确、需核查、错误、无来源四档逐句标注，数出错了几处。" },
-      },
-      {
-        title: { en: "For reference: later major courses in the 2026 curriculum", zh: "参考：2026 级培养方案中的后续专业课" },
-        text: { en: "Data Structures and Algorithms, Discrete Mathematics, and Mathematics for AI in semester 3; Machine Learning Methods and Applications, Pattern Recognition and Data Mining, and Deep Learning in semester 4; Computer Vision and Natural Language Processing in semester 5; Generative AI and Large Model Principles, and Intelligent Robots and Embodied Intelligence in semester 6; plus Introduction to AI Security.", zh: "数据结构与算法、离散数学、人工智能的数学基础在第 3 学期；机器学习方法与应用、模式识别与数据挖掘、深度学习在第 4 学期；计算机视觉、自然语言处理在第 5 学期；生成式人工智能与大模型原理、智能机器人与具身智能在第 6 学期；另有人工智能安全导论。" },
-      },
-      {
-        title: { en: "Task 2. Give it the material and ask again (1 point)", zh: "任务二　给它材料再问（1 分）" },
-        text: { en: "Send it the course list from the curriculum and ask again. Did the errors drop? Explain why.", zh: "把培养方案的课程表发给它再问一次，看错误少了没有，说明为什么。" },
-      },
-      {
-        title: { en: "Task 3. Summary and plan (2 points)", zh: "任务三　学习总结与计划（2 分）" },
-        text: { en: "Write 300 to 500 Chinese characters covering:", zh: "写 300 到 500 字，包含：" },
-        steps: [
-          { en: "The three most important things you learned, and one idea of yours that changed.", zh: "这四周学到的最重要的三件事，以及一个你原来的想法被改变的例子。" },
-          { en: "At least 3 ways to keep up with AI, each matched to one of the courses you checked.", zh: "至少 3 条跟踪 AI 前沿的途径，各自对应一门核查过的后续课程。" },
-          { en: "For each way, the title and date of the latest item you actually read or watched.", zh: "每条途径写出你亲自看过的最近一条内容的标题和日期。" },
-        ],
-      },
-    ],
-    submit: { en: "The check table, the conversation links, and your plan.", zh: "核查表、对话链接和学习计划。" },
-    grading: [
-      { item: { en: "Course map check", zh: "核查课程地图" }, points: "2", look: { en: "Every label is backed by the curriculum", zh: "每处标注都有培养方案依据" } },
-      { item: { en: "Asking with material", zh: "给材料再问" }, points: "1", look: { en: "Explains why giving it the material reduced the errors", zh: "能说明提供材料后错误减少的原因" } },
-      { item: { en: "Summary and plan", zh: "总结与计划" }, points: "2", look: { en: "Concrete takeaways, workable ways, and correct course matches", zh: "收获具体、途径可执行、课程对应准确" } },
-    ],
-    ai: AI_HW,
-    pitfalls: [{ en: "Listing only vague ways like “follow some accounts”.", zh: "只列“关注公众号”这类泛泛的途径。" }],
   },
 ];
 
