@@ -802,8 +802,8 @@ export const homeworks: Homework[] = [
     out: { en: "Wed, Dec 9, after class", zh: "12 月 9 日 周三课后" },
     due: { en: "Mon, Dec 14, before class", zh: "12 月 14 日 周一上课前" },
     overview: {
-      en: "Text-to-image models give a different picture every time, so one lucky image proves nothing. Pick a picture these models find hard, change one thing at a time, generate three images each round, and find out which change actually helps.",
-      zh: "文生图每次画出来都不一样，碰巧画对一张说明不了问题。选一道难图，每轮只改一处，每轮画 3 张，找出到底是哪一处改动起了作用。",
+      en: "Text-to-image models give a different picture every time, so one lucky image proves nothing. Pick a picture these models find hard, change one thing at a time, generate three images each round, and find out which change actually helps. Instead of the three tasks, you may submit a short video that explains one idea from the slides.",
+      zh: "文生图每次画出来都不一样，碰巧画对一张说明不了问题。选一道难图，每轮只改一处，每轮画 3 张，找出到底是哪一处改动起了作用。也可以不做下面三项任务，改交一段讲解视频。",
     },
     tasks: [
       {
@@ -827,16 +827,26 @@ export const homeworks: Homework[] = [
         ],
       },
       {
+        title: { en: "Or instead: a video explanation (replaces Tasks 1 to 3)", zh: "或者：改交一段讲解视频（替代以上三项任务）" },
+        steps: [
+          { en: "Pick one idea from the slides of Lectures 1 to 6 and make a video of 1 to 3 minutes that explains it in a lively, easy-to-follow way.", zh: "从第 1 到 6 讲的课件里任选一个知识点，做一段 1 到 3 分钟的讲解视频，生动好懂即可。" },
+          { en: "Write the script yourself. AI may generate the visuals and the voice or polish your wording. Name the tools you used and attach the conversation links.", zh: "讲稿本人写，可以用 AI 生成画面、配音或润色，注明用了哪些工具并附对话链接。" },
+          { en: "Also hand in the script and one sentence: where is this idea most easily misunderstood?", zh: "另交讲稿，以及一句话：这个知识点最容易误解在哪里。" },
+          { en: "Videos you hand in may be used in future runs of the course.", zh: "交上来的视频，今后的课上可能会用到。" },
+        ],
+      },
+      {
         title: { en: "Optional, not graded", zh: "选做，不计分" },
         text: { en: "An error-spotting report, or “creating in shackles”.", zh: "找茬报告，或“镣铐创作”。" },
       },
     ],
-    submit: { en: "The table of rounds with all images (at least 15), error labels, the AI check, the source you found, the conversation links, and your analysis.", zh: "各轮的统计表和全部图片（至少 15 张）、错误标注、AI 验收记录、找到的来源、对话链接和你的分析。" },
+    submit: { en: "The table of rounds with all images (at least 15), error labels, the AI check, the source you found, the conversation links, and your analysis. For the video route: the video, the script, the sentence on misunderstanding, and the conversation links.", zh: "各轮的统计表和全部图片（至少 15 张）、错误标注、AI 验收记录、找到的来源、对话链接和你的分析。选视频的交视频、讲稿、易误解的那句话和对话链接。" },
     grading: [
       { item: { en: "Controlled experiment", zh: "控制变量实验" }, points: "2", look: { en: "A baseline plus at least 4 rounds, one change per round, 3 images each, and a conclusion that matches the table", zh: "有基线和至少 4 轮，每轮只改一处、各 3 张，结论与统计表一致" } },
       { item: { en: "Errors and causes", zh: "标错与归因" }, points: "1", look: { en: "Errors labelled correctly and causes argued from the experiment", zh: "错误归类正确，归因有实验依据" } },
       { item: { en: "AI check and progress", zh: "AI 验收与新进展" }, points: "2", look: { en: "Differences between the AI's verdict and yours, a concrete labelling practice, and a checkable recent source matched to an error type", zh: "指出 AI 验收与本人判断的差异，给出具体的标注做法，来源可核实并对应到错误类型" } },
     ],
+    gradingNote: { en: "A video with no obvious error in the content earns all 5 points. A video with an obvious error is returned, and earns all 5 points once corrected.", zh: "讲解视频没有明显知识错误即得 5 分满分；有明显错误的退回修改，改对后满分。" },
     ai: AI_HW,
     pitfalls: [
       { en: "Changing several words at once, so you cannot tell which one helped.", zh: "一轮改了好几处，说不清是哪一处起了作用。" },
