@@ -749,49 +749,49 @@ export const homeworks: Homework[] = [
     out: { en: "Mon, Dec 7, after class", zh: "12 月 7 日 周一课后" },
     due: { en: "Mon, Dec 14, before class", zh: "12 月 14 日 周一上课前" },
     overview: {
-      en: "A model fills whatever your prompt leaves out with what is most common. Using a prompt of at most 30 characters, get DeepSeek to write a description that hits as many of the 10 key points of a given passage as possible, and see what it invents on its own. Then go back to the mistake you caught in Assignment 1 and try to fix it with a better prompt.",
-      zh: "提示词没写到的地方，大模型会用最常见的说法补上。用不超过 30 个字的提示词，让 DeepSeek 写出一段尽量命中给定描述 10 个要点的文字，看它自己编了哪些。再拿出第 1 次作业里抓到的错题，用改提示词的办法让 AI 答对。",
+      en: "A model fills whatever your prompt leaves out with what is most common. Below is a passage of about 300 characters on overfitting. Using a prompt of at most 30 characters, get DeepSeek to reproduce it as accurately as you can, and see what it adds on its own. Then go back to the mistake you caught in Assignment 1 and try to fix it with a better prompt.",
+      zh: "提示词没写到的地方，大模型会用最常见的说法补上。下面给出一段约 300 字的过拟合讲解，用不超过 30 个字的提示词，让 DeepSeek 尽量准确地复刻出这段内容，看它自己加了哪些。再拿出第 1 次作业里抓到的错题，用改提示词的办法让 AI 答对。",
     },
     tasks: [
       {
-        title: { en: "The two passages (choose one)", zh: "两段描述（任选一段）" },
+        title: { en: "The passage and its 10 key points", zh: "原文与 10 个要点" },
         steps: [
-          { en: "Passage A, a pill box: “This smart pill box is designed for elderly people who live alone. It is light blue and divided into seven compartments, one for each day of the week. At each set time the light of that day's compartment comes on and a voice message recorded by the children plays. If the compartment is not opened within half an hour, the box sends a message to the children's phone. It runs on two AA batteries for about three months, needs no Wi-Fi and works with a data SIM card. A non-slip pad sits underneath, and the lid only opens with a firm press, so small children cannot open it.” Key points: (1) elderly living alone (2) light blue (3) seven compartments (4) indicator light (5) voice recorded by the children (6) half an hour (7) message to the children (8) three months on batteries (9) no Wi-Fi, SIM card (10) non-slip or child-proof.", zh: "描述 A：智能药盒。“这款智能药盒专为独居老人设计，盒身是浅蓝色的，分成七个小格，对应一周七天。每到设定的服药时间，对应格子的指示灯会亮起，同时播放一段子女提前录好的语音提醒。如果老人超过半小时还没有打开格子，药盒会自动给子女的手机发消息。药盒用两节五号电池，大约能用三个月，不需要连接无线网络，插上一张流量卡就能工作。盒底有防滑垫，盖子用力按下才能打开，防止小孩误食。”要点：①独居老人 ②浅蓝色 ③七个格 ④指示灯亮 ⑤子女录好的语音 ⑥半小时 ⑦给子女发消息 ⑧电池用三个月 ⑨不需要无线网络、用流量卡 ⑩防滑或防小孩误开。" },
-          { en: "Passage B, a navigation cane: “This navigation cane is designed for people with visual impairment. It is bright white and folds into four sections that fit in a backpack. A vibration motor in the handle buzzes gently when there is an obstacle within two metres, and buzzes faster as the obstacle gets closer. A camera at the top recognises traffic lights and says ‘you may cross’ when the light turns green. Hold the round button on the handle and say where you are going, and it gives directions step by step through bone-conduction earphones. It weighs 300 grams, runs for two days on a charge, and does not break when dropped.” Key points: (1) visually impaired users (2) white (3) four sections (4) vibration (5) two metres (6) faster when closer (7) traffic lights (8) bone-conduction earphones (9) 300 grams (10) two days per charge.", zh: "描述 B：导航手杖。“这根导航手杖专为视障人士设计，杖身是醒目的白色，可以折成四节放进背包。手柄里装着震动马达，前方两米内有障碍物时，手柄会轻轻震动，离得越近震得越快。手杖顶端有一个摄像头，能识别红绿灯，绿灯亮起时会说‘可以通行’。按住手柄上的圆形按钮说出目的地，它会通过骨传导耳机一步步报路。手杖重三百克，充一次电能用两天，摔在地上也不会坏。”要点：①视障人士 ②白色 ③折成四节 ④震动 ⑤两米 ⑥越近震得越快 ⑦识别红绿灯 ⑧骨传导耳机 ⑨三百克 ⑩充一次电用两天。" },
+          { en: "Passage: “Overfitting means a model learns its training data too rigidly, memorising even the noise and chance patterns in it. It then does very well on the training data but clearly worse on new data it has never seen, that is, it generalises poorly. It is like a student who has memorised the answers in a workbook: every workbook question is right, but a new set of questions defeats them. For example, when animals are classified with the nearest-neighbour method and only the single nearest neighbour is used, training accuracy is 100% but test accuracy is only 75%. When the 5 nearest neighbours are used instead, test accuracy rises back to 100%. So whether a model is good depends on how it does on new data, not on its training score. Overfitting is most likely when the training data are few and the model is complex. Common remedies are collecting more data, lowering model complexity, and choosing parameters by cross-validation. The opposite, a model too simple to learn even the training data, is called underfitting.”", zh: "原文：“过拟合是指模型把训练数据学得太死，连其中的噪声和偶然规律也一起记住了，结果在训练数据上表现很好，遇到没见过的新数据却明显变差，也就是泛化能力差。这就像一个学生只背熟了练习册的答案，练习册上的题全对，换一套新题就不会做。比如用最近邻方法给动物分类，只看最近的1个邻居时，训练准确率是100%，测试准确率却只有75%；改为参考最近的5个邻居后，测试准确率回升到100%。所以判断模型好不好，要看它在新数据上的表现，不能只看训练分数。训练数据少、模型又复杂时，最容易出现过拟合。常用的应对办法有收集更多数据、降低模型复杂度，以及用交叉验证挑选参数。与之相反，模型太简单、连训练数据都学不好，叫作欠拟合。”" },
+          { en: "Key points (★ marks the 4 pieces of key information): (1) ★ good on training data, worse on new data (2) memorises noise and chance patterns (3) generalises poorly (4) the student who memorised workbook answers (5) ★ classification with the nearest-neighbour method (6) ★ one neighbour: 100% training, 75% test (7) ★ test accuracy rises again with 5 neighbours (8) judge by new data, not the training score (9) cross-validation (10) underfitting.", zh: "要点（★ 为 4 个关键信息）：① ★ 训练数据上好、新数据上差 ② 记住了噪声和偶然规律 ③ 泛化能力差 ④ 背练习册答案的比喻 ⑤ ★ 用最近邻方法分类 ⑥ ★ 只看 1 个邻居时训练 100%、测试 75% ⑦ ★ 参考 5 个邻居后测试准确率回升 ⑧ 要看新数据上的表现，不能只看训练分数 ⑨ 交叉验证 ⑩ 欠拟合。" },
         ],
       },
       {
-        title: { en: "Task 1. Hit the key points (2 points)", zh: "任务一　命中要点（2 分）" },
+        title: { en: "Task 1. Reproduce the passage (2 points)", zh: "任务一　复刻这段文字（2 分）" },
         steps: [
           { en: "Turn off DeepThink. Open a new chat and send one prompt of at most 30 characters (Chinese characters, letters and digits count; punctuation does not). Do not attach files and do not add a second message.", zh: "关掉“深度思考”，新开对话，只发一条不超过 30 个字的提示词（汉字、字母、数字都算，标点不算），不传附件，不追加第二条消息。" },
-          { en: "Count how many of the 10 key points the reply contains, and mark any detail that contradicts the passage.", zh: "数出回答命中了几个要点，标出与原文矛盾的细节。" },
-          { en: "Improve the prompt for at least 3 rounds, each in a new chat. Pass: one round hits at least 8 key points with no contradicting detail. 6 or 7 points earn 1 point.", zh: "至少改 3 轮，每轮都新开对话。达标：有一轮命中至少 8 个要点，且没有与原文矛盾的细节；命中 6 到 7 个得 1 分。" },
+          { en: "Count how many of the 10 key points the reply contains. Accuracy = key points hit ÷ 10. Mark anything that contradicts the passage.", zh: "数出回答命中了几个要点，准确率＝命中要点数 ÷ 10；标出与原文矛盾的内容。" },
+          { en: "There is no required number of rounds. The fewer and shorter your attempts, the better, but finishing is enough. Full marks: accuracy of at least 80% with all 4 pieces of key information present and correct. 6 or 7 hits, or incomplete key information, earn 1 point.", zh: "不规定轮数，交互越简洁越好，完成即可。满分：准确率达到 80%，且 4 个关键信息完整无误；命中 6 到 7 个，或关键信息不全，得 1 分。" },
         ],
       },
       {
-        title: { en: "Task 2. What it guessed and what it made up (1 point)", zh: "任务二　它猜中了什么、编了什么（1 分）" },
-        text: { en: "Send your best prompt twice more in new chats and record the hits each time. Which key points does it get even when your prompt leaves them out, and which details did it invent that the passage never mentions? Explain both from “the model writes the most likely next word”, and say what this means for how you should spend your 30 characters.", zh: "用你最好的那条提示词再新开对话生成两次，记下每次命中几个。哪些要点不写它也能猜中，哪些细节是原文没有、它自己编的？用“大模型总挑最可能的下一个词”解释这两种情况，并说明 30 个字应该花在哪里。" },
+        title: { en: "Task 2. What it guessed and what it added (1 point)", zh: "任务二　它猜中了什么、加了什么（1 分）" },
+        text: { en: "Send your best prompt twice more in new chats and record the hits each time. Which key points does it get even when your prompt leaves them out, and what did it add that the passage never says? Explain both from “the model writes the most likely next word”, and say what this means for how you should spend your 30 characters.", zh: "用你最好的那条提示词再新开对话生成两次，记下每次命中几个。哪些要点不写它也能猜中，哪些内容是原文没有、它自己加的？用“大模型总挑最可能的下一个词”解释这两种情况，并说明 30 个字应该花在哪里。" },
       },
       {
         title: { en: "Task 3. Fix your own mistake case (2 points)", zh: "任务三　修好你的错题（2 分）" },
         steps: [
           { en: "Take the question DeepSeek got wrong in Assignment 1. If it already answered correctly when you asked again, find a new question it gets wrong, or use a classmate's and say so.", zh: "拿出第 1 次作业里 DeepSeek 答错的那道题。如果重问时它已经答对，就换一道新的错题，或借用同学的错题并注明。" },
-          { en: "Turn off DeepThink and improve the prompt for at least 3 rounds, using the five elements, examples, step-by-step reasoning, or asking for sources, until it answers correctly or you are sure it cannot. Do not put the correct answer or the key fact in the prompt. You may attach original material, but say so in your report.", zh: "关掉“深度思考”，用五要素、给示例、要求分步推理、要求给出处等办法改提示词，至少 3 轮，直到它答对或确认改不好。提示词里不能直接写出正确答案或关键事实；可以附上原始资料，但要在报告里注明。" },
+          { en: "Turn off DeepThink and improve the prompt, using the five elements, examples, step-by-step reasoning, or asking for sources, until it answers correctly or you are sure it cannot. No number of rounds is required. Do not put the correct answer or the key fact in the prompt. You may attach original material, but say so in your report.", zh: "关掉“深度思考”，用五要素、给示例、要求分步推理、要求给出处等办法改提示词，直到它答对或确认改不好，不要求轮数。提示词里不能直接写出正确答案或关键事实；可以附上原始资料，但要在报告里注明。" },
           { en: "Say which change made the difference. If it never got it right, judge whether this kind of mistake needs source material, a web search, or a human check.", zh: "说明哪一招起了作用；改不好的，判断这类错要靠给资料、联网搜索，还是只能由人核查。" },
         ],
       },
     ],
-    submit: { en: "Screenshots or a screen recording of every round (prompt and reply visible), the final reply as text, a table of hits and invented details per round, the conversation links, and your analysis.", zh: "每一轮的截图或录屏（看得清提示词和回答）、最终那段回答的文字、每轮命中要点与编造细节的统计表、对话链接和你的分析。" },
+    submit: { en: "Screenshots or a screen recording of every attempt (prompt and reply visible), the final reply as text, a table of hits and added content, the conversation links, and your analysis.", zh: "每次尝试的截图或录屏（看得清提示词和回答）、最终那段回答的文字、命中要点与多出内容的统计表、对话链接和你的分析。" },
     grading: [
-      { item: { en: "Hitting the key points", zh: "命中要点" }, points: "2", look: { en: "At least 3 recorded rounds, prompts within 30 characters, one round with 8 or more hits and no contradiction (6 or 7 hits: 1 point)", zh: "至少 3 轮真实记录，提示词不超过 30 字，有一轮命中至少 8 个且没有矛盾细节（命中 6 到 7 个得 1 分）" } },
-      { item: { en: "Guessed and invented", zh: "猜中与编造" }, points: "1", look: { en: "Three runs recorded, guessed and invented details named, and both explained by next-word prediction", zh: "三次结果都有记录，指出了猜中的要点和编造的细节，并用逐词预测解释" } },
+      { item: { en: "Reproducing the passage", zh: "复刻原文" }, points: "2", look: { en: "Real records, prompts within 30 characters, accuracy of at least 80% with all 4 pieces of key information correct (6 or 7 hits, or incomplete key information: 1 point)", zh: "记录真实，提示词不超过 30 字，准确率达到 80% 且 4 个关键信息完整无误（命中 6 到 7 个或关键信息不全得 1 分）" } },
+      { item: { en: "Guessed and added", zh: "猜中与多出" }, points: "1", look: { en: "Three runs recorded, guessed points and added content named, and both explained by next-word prediction", zh: "三次结果都有记录，指出了猜中的要点和多出的内容，并用逐词预测解释" } },
       { item: { en: "Fixing the mistake", zh: "修好错题" }, points: "2", look: { en: "No answer hidden in the prompt, records match the screenshots, and the analysis says what worked or why it could not be fixed; a case that stays wrong loses no points if it is analysed well", zh: "提示词没有直接给答案，记录与截图一致，说清哪一招起作用或为什么改不好；改不好但分析到位不扣分" } },
     ],
     ai: AI_HW,
     pitfalls: [
-      { en: "Adding information in a second message, or counting punctuation-free length wrongly so the prompt is over 30 characters.", zh: "用第二条消息补充信息，或字数没数清，提示词超过了 30 字。" },
-      { en: "Counting a key point as hit when the reply says something different, for example “five compartments”.", zh: "回答说法不对也算命中，比如写成“五个格”。" },
-      { en: "Keeping only the best round and dropping the rest.", zh: "只留最好的一轮，没有记录其他几轮。" },
+      { en: "Adding information in a second message, or counting length wrongly so the prompt is over 30 characters.", zh: "用第二条消息补充信息，或字数没数清，提示词超过了 30 字。" },
+      { en: "Counting a key point as hit when the reply says something different, for example a test accuracy of 80% instead of 75%.", zh: "回答说法不对也算命中，比如把测试准确率写成 80%。" },
+      { en: "Spending the 30 characters on things the model guesses anyway, such as the definition, and leaving out the example and the numbers.", zh: "把 30 个字花在模型本来就会写的定义上，反而漏了例子和数字。" },
     ],
   },
   {
