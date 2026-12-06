@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>从仿真到现实</title>
+  <link rel="stylesheet" href="../common/tool.css">
+  <script src="../common/tool.js"></script>
+  <style>
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .tabs button { min-height: 36px; padding: 0 16px; border-radius: var(--radius-pill); border: 1px solid var(--border-subtle); background: var(--surface); color: var(--text-secondary); cursor: pointer; }
+    .tabs button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .grid2 { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 12px; }
+    @media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+    .panel { border: 1px solid var(--border-subtle); border-radius: var(--radius-control); padding: 12px 14px; background: var(--surface); }
+    .panel h3 { font-family: var(--font-display); margin: 4px 0 6px; font-size: var(--text-base); }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
+    .row label { font-size: var(--text-sm); color: var(--text-secondary); }
+    .sl { display: grid; grid-template-columns: 6.5em 1fr 4.2em; gap: 6px; align-items: center; font-size: var(--text-sm); margin: 6px 0; }
+    .sl b { font-variant-numeric: tabular-nums; text-align: right; font-weight: 500; }
+    canvas { width: 100%; display: block; border-radius: var(--radius-control); background: var(--surface-muted); touch-action: none; }
+    .score { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .score div { border: 1px solid var(--border-subtle); border-radius: var(--radius-control); padding: 8px 10px; }
+    .score span { display: block; font-size: var(--text-sm); color: var(--text-secondary); }
+    .score strong { font-family: var(--font-display); font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+    .steps { list-style: none; padding: 0; margin: 6px 0; counter-reset: s; }
+    .steps li { padding: 6px 8px; border-radius: 6px; margin: 3px 0; font-size: var(--text-sm); color: var(--text-secondary); }
+    .steps li.on { background: color-mix(in oklab, var(--accent) 16%, var(--surface)); color: var(--foreground); font-weight: 600; }
+    .steps li code { font-family: var(--font-mono, monospace); font-weight: 400; margin-left: 6px; }
+    .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: var(--text-sm); color: var(--text-secondary); margin-top: 8px; }
+    .legend i { display: inline-block; width: 16px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
+    select, button { font: inherit; }
+  </style>
+</head>
+<body data-title-zh="从仿真到现实" data-title-en="From Simulation to Reality">
+  <main class="app-shell">
+    <div class="wrap">
+      <div class="tabs" role="tablist">
+        <button type="button" class="on" data-tab="car" data-en="Plan a route and design a controller">路径规划与策略设计</button>
+        <button type="button" data-tab="phys" data-en="A minimal physics engine">最小物理引擎</button>
+      </div>
+
+      <!-- 第一页：小车 -->
+      <section id="tab-car">
+        <p class="hint" data-en="A robot car must drive from S to G without hitting the shelves. Plan a route, choose how the car follows it, tune it in simulation, then test it in the “real world”, where the motors are weaker than the simulator thinks, the wheels slip, the sensors are noisy and every reading arrives late. You do not know the real values: that is the point.">小车要从 S 开到 G，不能撞到货架。先规划路线，再选小车怎样跟着路线走；在仿真里调好，再放到“真实世界”里测试。真实世界里电机比仿真里弱、轮子会打滑、传感器有噪声、读数还会晚到，具体差多少你并不知道，这正是难点所在。</p>
+        <div class="grid2">
+          <div>
+            <div class="panel">
+              <h3 data-en="1. Plan a route">① 规划路线</h3>
+              <div class="row">
+                <label><span data-en="Map">地图</span> <select id="map"></select></label>
+              </div>
+              <div class="row">
+                <label><span data-en="Planner">规划方法</span>
+                  <select id="planner">
+                    <option value="short" data-en="A* shortest">A* 最短路线</option>
+                    <option value="safe" data-en="A* keep a margin">A* 离货架远一点</option>
+                    <option value="manual" data-en="Draw it yourself">自己点出路线</option>
+                  </select></label>
+              </div>
+              <p class="hint" id="planHint"></p>
+            </div>
+            <div class="panel" style="margin-top:10px">
+              <h3 data-en="2. Design the controller">② 设计策略</h3>
+              <div class="row">
+                <label><span data-en="Strategy">策略</span>
+                  <select id="ctrl">
+                    <option value="closed" data-en="Closed loop: look and correct">闭环：边走边看，偏了就纠正</option>
+                    <option value="open" data-en="Open loop: replay the planned moves">开环：照着算好的动作走，不看</option>
+                  </select></label>
+              </div>
+              <div class="sl"><span data-en="Top speed">最高速度</span><input type="range" id="vmax" min="0.5" max="5" step="0.1" value="3.5"><b id="vmaxV"></b></div>
+              <div class="sl"><span data-en="Correction">纠偏力度</span><input type="range" id="gain" min="0.5" max="12" step="0.5" value="8"><b id="gainV"></b></div>
+              <div class="sl"><span data-en="Look ahead">往前看</span><input type="range" id="look" min="0.3" max="3" step="0.1" value="0.8"><b id="lookV"></b></div>
+            </div>
+            <div class="panel" style="margin-top:10px">
+              <h3 data-en="3. Randomise the simulator">③ 仿真随机化</h3>
+              <p class="hint" data-en="When “randomised simulation” is tested, each run draws new values in these ranges. A controller that works across all of them is more likely to work in the real world.">测试“随机化仿真”时，每次都在下面的范围里随机取值。在这些变化下都能跑通的策略，到真实世界里更可能也行。</p>
+              <div class="sl"><span data-en="Motor error">电机误差</span><input type="range" id="rFric" min="0" max="40" step="5" value="0"><b id="rFricV"></b></div>
+              <div class="sl"><span data-en="Delay up to">延迟上限</span><input type="range" id="rLat" min="0" max="400" step="20" value="0"><b id="rLatV"></b></div>
+              <div class="sl"><span data-en="Noise and slip">噪声与打滑</span><input type="range" id="rNoise" min="0" max="3" step="0.5" value="0"><b id="rNoiseV"></b></div>
+            </div>
+          </div>
+          <div>
+            <div class="panel">
+              <div class="row">
+                <button type="button" class="primary" id="runSim" data-en="Run once: ideal simulation">理想仿真跑一次</button>
+                <button type="button" id="runRand" data-en="Run once: randomised simulation">随机化仿真跑一次</button>
+                <button type="button" id="runReal" data-en="Run once: real world">真实世界跑一次</button>
+                <button type="button" id="batch" data-en="Test 20 times in each">三种环境各测 20 次</button>
+              </div>
+              <canvas id="cv" width="1000" height="700"></canvas>
+              <div class="legend">
+                <span><i style="background:var(--c-path)"></i><span data-en="planned route">规划的路线</span></span>
+                <span><i style="background:var(--accent)"></i><span data-en="ideal simulation">理想仿真</span></span>
+                <span><i style="background:var(--tone-green, #3a8f5c)"></i><span data-en="randomised simulation">随机化仿真</span></span>
+                <span><i style="background:var(--danger)"></i><span data-en="real world">真实世界</span></span>
+              </div>
+              <div class="score">
+                <div><span data-en="Ideal simulation">理想仿真</span><strong id="sSim">-</strong></div>
+                <div><span data-en="Randomised simulation">随机化仿真</span><strong id="sRand">-</strong></div>
+                <div><span data-en="Real world">真实世界</span><strong id="sReal">-</strong></div>
+              </div>
+              <p class="hint" id="status"></p>
+            </div>
+            <div class="panel" style="margin-top:10px">
+              <h3 data-en="Try this">试试看</h3>
+              <ol class="hint" style="margin:0;padding-left:1.3em">
+                <li data-en="Keep the default closed-loop settings and press “Test 20 times in each”. The car is fast and accurate in the ideal simulation. What happens in the real world, where every reading arrives about a quarter of a second late?">保持默认的闭环设置，点“三种环境各测 20 次”。理想仿真里又快又准，到了读数要晚约四分之一秒的真实世界会怎样？</li>
+                <li data-en="Switch to the open-loop strategy. It reaches G in the ideal simulation. Run it in the real world. Why does it drift?">换成“开环”策略，理想仿真里能到终点。放到真实世界里再跑一次，它为什么偏了？</li>
+                <li data-en="Turn on randomisation (motor error 30 %, delay 300 ms, noise 2). Lower the speed and the correction until most randomised runs pass, then test the real world.">打开随机化（电机误差 30%、延迟 300 毫秒、噪声 2），把速度和纠偏力度往下调，直到随机化仿真大多能通过，再测真实世界。</li>
+                <li data-en="On the narrow-door map, compare the two A* planners in the real world. Which one hits the wall less often, and what does it cost?">在“窄门”地图上，比较两种 A* 路线在真实世界里的表现：哪种更不容易撞墙，代价是什么？</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 第二页：物理引擎 -->
+      <section id="tab-phys" hidden>
+        <p class="hint" data-en="Every simulator repeats the same loop many times a second. Here a ball hangs on a spring and another ball falls onto a thin shelf. Make the time step larger and watch what goes wrong.">每个仿真器都在一秒内把同一个循环重复很多次。这里有一个挂在弹簧上的小球，还有一个往薄板上掉的小球。把时间步长调大，看看会出什么问题。</p>
+        <div class="grid2">
+          <div class="panel">
+            <h3 data-en="The loop of one time step">一个时间步里做的事</h3>
+            <ul class="steps" id="steps"></ul>
+            <div class="sl"><span data-en="Time step">时间步长</span><input type="range" id="dt" min="1" max="120" step="1" value="10"><b id="dtV"></b></div>
+            <div class="row">
+              <label><span data-en="Update rule">更新方法</span>
+                <select id="integ">
+                  <option value="explicit" data-en="Position first (explicit Euler)">先更新位置，再更新速度（显式欧拉）</option>
+                  <option value="semi" data-en="Velocity first (semi-implicit Euler)">先更新速度，再更新位置（半隐式欧拉）</option>
+                </select></label>
+            </div>
+            <div class="row">
+              <button type="button" class="primary" id="play" data-en="Play">播放</button>
+              <button type="button" id="stepOne" data-en="One step, slowly">慢放一步</button>
+              <button type="button" id="resetP" data-en="Reset">重来</button>
+            </div>
+            <p class="hint" data-en="Things to try: (1) With position-first updates, drag the step to 60 ms and watch the spring's energy. (2) Press Reset and try several steps between 30 and 120 ms: does the falling ball pass through the thin shelf? (3) Switch to velocity-first updates and repeat.">试试：① 用“先更新位置”，把步长拉到 60 毫秒，看弹簧的能量；② 点“重来”，在 30 到 120 毫秒之间多试几个步长，看掉落的小球会不会穿过薄板；③ 换成“先更新速度”，再试一遍。</p>
+          </div>
+          <div class="panel">
+            <canvas id="pc" width="1000" height="560"></canvas>
+            <div class="score">
+              <div><span data-en="Spring energy (start = 100)">弹簧能量（开始＝100）</span><strong id="eNow">100</strong></div>
+              <div><span data-en="Simulated time">仿真时间</span><strong id="tNow">0.0 s</strong></div>
+              <div><span data-en="Shelf hit?">小球落在薄板上？</span><strong id="hit">-</strong></div>
+            </div>
+            <p class="hint" id="pStatus"></p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>固定流程还是智能体</title>
+  <link rel="stylesheet" href="../common/tool.css">
+  <script src="../common/tool.js"></script>
+  <style>
+    .items { list-style: none; margin: 0; padding: 0; }
+    .items li { padding: 14px 4px; border-top: 1px solid var(--border-subtle); }
+    .items li:first-child { border-top: 0; padding-top: 4px; }
+    .items .name { margin: 0 0 8px; font-weight: 500; }
+    .items .seg { flex-wrap: wrap; }
+    .why { margin: 8px 0 0; font-size: var(--text-sm); }
+    li.ok .why { color: var(--success); }
+    li.bad .why { color: var(--danger); }
+    .pat { margin: 0; padding-left: 1.2em; font-size: var(--text-sm); color: var(--text-secondary); }
+    .pat li { margin: 4px 0; }
+  </style>
+</head>
+<body data-title-zh="固定流程还是智能体" data-title-en="Workflow or Agent?">
+  <main class="app-shell">
+    <section class="workspace">
+      <aside class="control-panel" aria-label="控制面板">
+        <div class="field-group">
+          <span class="field-label" data-en="How to play">怎么玩</span>
+          <p class="hint" data-en="A workflow follows steps that people wrote in advance. An agent lets the LLM decide the next step by itself. For each task, choose the simpler design that still does the job, then check your answers.">固定工作流按人事先写好的步骤走，智能体让大语言模型自己决定下一步。给每个任务选一种够用、又尽量简单的做法，再对答案。</p>
+        </div>
+        <div class="field-group">
+          <span class="field-label" data-en="Five common workflows">五种常见的固定工作流</span>
+          <ul class="pat">
+            <li data-en="Chain: the output of one step feeds the next.">链式：上一步的输出交给下一步。</li>
+            <li data-en="Routing: classify first, then send to the matching flow.">路由：先分类，再交给对应流程。</li>
+            <li data-en="Parallel: several runs at once, then merge.">并行：几路同时做，再汇总。</li>
+            <li data-en="Orchestrator: one LLM splits the job among workers.">编排：一个大语言模型分派给几个执行者。</li>
+            <li data-en="Evaluator: one writes, another checks, repeat.">评估优化：一个写、一个挑错，来回改。</li>
+          </ul>
+        </div>
+        <div class="button-grid" style="margin-top:16px">
+          <button type="button" class="primary" id="checkBtn" disabled data-en="Check answers">对答案</button>
+          <button type="button" id="resetBtn" data-en="Start over">重来</button>
+        </div>
+      </aside>
+
+      <section class="maze-area">
+        <div class="card"><ol class="items" id="items"></ol></div>
+      </section>
+
+      <aside class="info-panel" aria-label="结果">
+        <div class="metric-list">
+          <div><span data-en="Answered">已作答</span><strong id="done">0 / 12</strong></div>
+          <div><span data-en="Correct">答对</span><strong id="right">-</strong></div>
+        </div>
+        <div class="tips">
+          <h2 data-en="The rule of thumb">判断办法</h2>
+          <p data-en="If you can write the steps down before you start, and they rarely change, use a workflow. It is cheaper, faster, and easier to debug. Use an agent when you cannot know in advance how many steps it takes or which tool comes next.">开始之前就能把步骤写下来、而且很少变化，就用固定工作流，它更便宜、更快，出错也好查。事先说不清要几步、下一步用什么工具时，才用智能体。</p>
+          <h2 data-en="Discuss">讨论</h2>
+          <p data-en="Pick one task you answered “agent”. What permissions would you give it, and which step should ask a person first?">挑一个你选了“智能体”的任务：你会给它哪些权限？哪一步应该先请人确认？</p>
+          <p class="hint" data-en="Based on Anthropic, “Building effective agents” (2024).">分类依据：Anthropic《Building effective agents》（2024）。</p>
+        </div>
+      </aside>
+    </section>
+  </main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var KINDS = [['flow', '固定工作流', 'Workflow'], ['agent', '智能体', 'Agent']];
+  var ITEMS = [
+    ['每天早上把三份报纸的头条汇总成一段话，发到班级群', 'Every morning, summarise the headlines of three newspapers in one paragraph and post it to the class chat', 'flow', '步骤每天一样：并行读三份头条，再汇总。用不着让大语言模型自己决定下一步。', 'The steps never change: read three front pages in parallel, then merge. Nothing needs to be decided on the fly.'],
+    ['把一篇中文摘要翻译成英文，再请另一个模型挑出不通顺的句子并改好', 'Translate a Chinese abstract into English, then let a second model flag awkward sentences and fix them', 'flow', '一写一评、来回修改，是“评估优化”式的固定流程。', 'One writes, one checks, repeat. This is the evaluator-optimizer workflow.'],
+    ['修好一个程序的报错，事先不知道要改哪几个文件', 'Fix a bug in a program without knowing in advance which files need changing', 'agent', '要读代码、试改、跑测试，失败了再换思路，步骤数事先说不清。', 'It must read code, try a fix, run tests and change course when they fail. The number of steps is unknown.'],
+    ['客服先判断用户问的是退款、物流还是商品咨询，再交给对应的回复模板', 'Customer service first decides whether a message is about refunds, delivery or products, then uses the matching reply template', 'flow', '先分类、再分流，是“路由”。每一类的处理办法都是事先写好的。', 'Classify first, then route. Each branch follows steps written in advance.'],
+    ['帮我调研“固态电池”近一年的进展，自己决定搜什么、读哪些网页，最后写成带出处的报告', 'Research the past year of progress in solid-state batteries: decide what to search and which pages to read, then write a report with sources', 'agent', '每读完一篇才知道下一步该搜什么，这是“深度研究”类的智能体。', 'What to search next depends on what it just read. This is a deep-research agent.'],
+    ['把 500 份报名表里的姓名、学号、专业提取出来，填进同一张表格', 'Extract the name, student ID and major from 500 sign-up forms into one spreadsheet', 'flow', '每份表的处理步骤相同，可以并行处理，再合并结果。', 'Every form is handled the same way. Process them in parallel and merge.'],
+    ['在一个陌生网站上替我找到退货入口并填好退货单，网站界面事先没见过', 'On an unfamiliar website, find the return page and fill in the return form for me', 'agent', '要看着屏幕一步步找按钮，界面不熟悉，步骤没法事先写死。填好后提交前要请人确认。', 'It must look at the screen and find buttons step by step on an unknown site. Ask a person before submitting.'],
+    ['先写文章提纲，确认后按提纲写正文，最后统一检查错别字', 'Write an outline, then the body following the outline, then check typos', 'flow', '三步顺序固定，是“链式”工作流。', 'Three steps in a fixed order: a chain.'],
+    ['机器人在家里找到用户的钥匙，不知道钥匙在哪个房间', 'A home robot finds the user\'s keys without knowing which room they are in', 'agent', '要边看边找，找不到就换个房间，路线由看到的情况决定。', 'It searches while it looks, moving to another room if needed. The route depends on what it sees.'],
+    ['把同一段代码同时交给三个模型，分别从安全、性能、可读性三个角度审查，再汇总意见', 'Give the same code to three models to review for security, speed and readability at once, then merge the comments', 'flow', '三路同时审、最后汇总，是“并行”工作流。', 'Three reviews at once, then merge: a parallel workflow.'],
+    ['给一个开源项目添加一个新功能，要自己拆分任务、改多个模块、跑通全部测试', 'Add a new feature to an open-source project: split the work, change several modules and make all tests pass', 'agent', '任务大、要拆分、要反复试，适合智能体，也可以用多智能体分工。', 'A large job that needs splitting and repeated trials: an agent, or several agents working together.'],
+    ['学校成绩录入完成后，自动生成每位同学的成绩单并发邮件', 'After grades are entered, generate each student\'s transcript and email it', 'flow', '步骤从来不变，连大语言模型都不一定需要，普通程序就能做。', 'The steps never change. An ordinary program may be enough, without an LLM at all.']
+  ];
+  var picks = {}, checked = false;
+  function kindName(v) { var r = KINDS.filter(function (x) { return x[0] === v; })[0]; return TOOL.t(r[1], r[2]); }
+  function render() {
+    var ol = $('items'); ol.innerHTML = '';
+    ITEMS.forEach(function (it, i) {
+      var li = document.createElement('li');
+      if (checked) li.className = picks[i] === it[2] ? 'ok' : 'bad';
+      var p = document.createElement('p'); p.className = 'name'; p.textContent = (i + 1) + '. ' + TOOL.t(it[0], it[1]); li.appendChild(p);
+      var seg = document.createElement('div'); seg.className = 'seg'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', TOOL.t(it[0], it[1]));
+      KINDS.forEach(function (r) {
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = TOOL.t(r[1], r[2]);
+        if (picks[i] === r[0]) { b.className = 'on'; b.setAttribute('aria-pressed', 'true'); } else b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', function () { picks[i] = r[0]; checked = false; render(); });
+        seg.appendChild(b);
+      });
+      li.appendChild(seg);
+      if (checked) {
+        var w = document.createElement('p'); w.className = 'why';
+        w.textContent = (picks[i] === it[2] ? '✓ ' : TOOL.t('✗ 答案：' + kindName(it[2]) + '。', '✗ Answer: ' + kindName(it[2]) + '. ')) + TOOL.t(it[3], it[4]);
+        li.appendChild(w);
+      }
+      ol.appendChild(li);
+    });
+    var n = Object.keys(picks).length;
+    $('done').textContent = n + ' / ' + ITEMS.length;
+    $('checkBtn').disabled = n < ITEMS.length;
+    $('right').textContent = checked ? ITEMS.filter(function (it, i) { return picks[i] === it[2]; }).length + ' / ' + ITEMS.length : '-';
+  }
+  $('checkBtn').addEventListener('click', function () { checked = true; render(); });
+  $('resetBtn').addEventListener('click', function () { picks = {}; checked = false; render(); });
+  TOOL.onLang(render);
+  render();
+})();
+</script>
+</body>
+</html>

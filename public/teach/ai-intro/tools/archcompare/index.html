@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>同一任务，三种架构</title>
+  <link rel="stylesheet" href="../common/tool.css">
+  <script src="../common/tool.js"></script>
+  <style>
+    .wrap { max-width: 1100px; margin: 0 auto; }
+    .card { margin-top: 12px; }
+    .card h2 { font-family: var(--font-display); margin: 0 0 6px; font-size: 1.15rem; }
+    .task { font-size: 1.05rem; line-height: 1.7; margin: 4px 0 8px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+    .tabs button, .runs button { min-height: 34px; padding: 0 14px; border-radius: var(--radius-pill); border: 1px solid var(--border-subtle); background: var(--surface); color: var(--text-secondary); cursor: pointer; font: inherit; }
+    .tabs button.on, .runs button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .runs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 6px 0; font-size: var(--text-sm); }
+    .runs button { min-height: 30px; padding: 0 10px; }
+    .runs button.bad:not(.on) { border-color: var(--danger); color: var(--danger); }
+    .runs button.good:not(.on) { border-color: var(--success); color: var(--success); }
+    .ev { border-left: 3px solid var(--border-subtle); padding: 6px 10px; margin: 6px 0; white-space: pre-wrap; line-height: 1.6; font-size: var(--text-sm); }
+    .ev .k { display: inline-block; min-width: 4.5em; font-weight: 600; margin-right: 6px; }
+    .ev.thought { border-color: var(--accent); }
+    .ev.action { border-color: var(--c-path, #e0a030); background: color-mix(in oklab, var(--c-path, #e0a030) 8%, var(--surface)); font-family: var(--font-mono, monospace); }
+    .ev.observation { border-color: var(--border-strong); color: var(--text-secondary); }
+    .ev.plan, .ev.step, .ev.attempt { border-color: var(--foreground); background: var(--surface-muted); }
+    .ev.reflect { border-color: var(--tone-green, #3a8f5c); background: color-mix(in oklab, var(--tone-green, #3a8f5c) 10%, var(--surface)); }
+    .ev.check.ok { border-color: var(--success); color: var(--success); }
+    .ev.check.no { border-color: var(--danger); color: var(--danger); }
+    .ev.answer, .ev.result { border-color: var(--foreground); }
+    .ev .meta { float: right; color: var(--text-secondary); font-size: 12px; font-family: var(--font-body); }
+    table.simple { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+    table.simple td, table.simple th { padding: 7px 8px; border-bottom: 1px solid var(--border-subtle); text-align: left; font-variant-numeric: tabular-nums; }
+    details { margin-top: 8px; }
+    summary { cursor: pointer; color: var(--accent); }
+  </style>
+</head>
+<body data-title-zh="同一任务，三种架构" data-title-en="One Task, Three Agent Designs">
+  <main class="app-shell">
+    <div class="wrap">
+      <section class="card" style="margin-top:0">
+        <h2 data-en="The task">任务</h2>
+        <p class="task" id="task"></p>
+        <p class="hint" data-en="The agent can only look things up with a search tool over seven short notes, and do arithmetic with a calculator tool. The notes were written for this exercise; the prices are not real. Each design was run five times with the same LLM, and every step below is what it actually did.">智能体只能用 search 工具在 7 条小资料里检索，用 calc 工具算数。资料是为这个练习编的，价格不代表真实情况。三种架构用同一个大语言模型各跑了 5 次，下面每一步都是它真实做出的。</p>
+        <details><summary data-en="Show the seven notes">看 7 条资料</summary><ul class="hint" id="docs"></ul></details>
+        <details><summary data-en="Show the correct answer">看标准答案</summary>
+          <p class="hint" data-en="Tickets with the student discount: Geziwo 12.5 × 2 = 25, Laolongtou 25 × 2 = 50. Bus to Geziwo 2 × 2 = 4. Taxi between the two sites to save time: 45 for the car, not per person. Bus back 2 × 2 = 4. Seafood 100 × 2 = 200. Total 328 yuan.">学生半价门票：鸽子窝 12.5 × 2 = 25 元，老龙头 25 × 2 = 50 元；去程公交 2 × 2 = 4 元；两个景点之间为了省时间打车，45 元按车算、不分人数；回程公交 2 × 2 = 4 元；海鲜 100 × 2 = 200 元。总计 328 元。</p>
+        </details>
+      </section>
+
+      <section class="card">
+        <h2 data-en="Five runs of each design">每种架构跑 5 次</h2>
+        <table class="simple"><thead><tr>
+          <th data-en="Design">架构</th><th data-en="Correct">算对</th><th data-en="LLM calls (avg)">调用大语言模型（平均）</th><th data-en="Tokens read (avg)">读入词元（平均）</th><th data-en="Tokens written (avg)">写出词元（平均）</th>
+        </tr></thead><tbody id="sum"></tbody></table>
+        <p class="hint" id="model"></p>
+      </section>
+
+      <section class="card">
+        <h2 data-en="Step through one run">逐步看一次运行</h2>
+        <div class="tabs" id="tabs"></div>
+        <p class="hint" id="desc"></p>
+        <div class="runs" id="runs"></div>
+        <div class="runs">
+          <button type="button" id="next" class="on" data-en="Next step">下一步</button>
+          <button type="button" id="all" data-en="Show all">全部显示</button>
+          <button type="button" id="restart" data-en="Start over">从头看</button>
+          <span id="pos"></span>
+        </div>
+        <div id="events"></div>
+      </section>
+
+      <section class="card">
+        <h2 data-en="Things to notice">看的时候想一想</h2>
+        <ul class="hint">
+          <li data-en="Find the step where a wrong run went wrong. Was it a lookup, a calculation, or a misreading of the notes, such as counting the taxi per person?">找一次算错的运行，错在哪一步？是没查到资料、算错了，还是读错了资料，比如把打车费按人数算？</li>
+          <li data-en="Plan-and-execute makes many more LLM calls. Where do they go?">先规划后执行调用大语言模型的次数多得多，这些调用花在哪里了？</li>
+          <li data-en="Reflexion is checked against the correct answer here, like running tests in a coding task. In a real task without such a check, would reflection still help?">反思架构这里用标准答案检查，相当于编程任务里跑测试。要是没有这样可靠的检查，反思还管用吗？</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var ARCH = {
+    react: ['ReAct', 'ReAct', '想一步、做一步、看结果，再想下一步。', 'Think a step, act, look at the result, then decide the next step.'],
+    plan: ['先规划后执行', 'Plan and execute', '规划员先列出步骤，执行员逐步完成，最后汇总。', 'A planner lists the steps, an executor carries them out one by one, then the results are combined.'],
+    reflexion: ['反思', 'Reflexion', '先用 ReAct 做一遍；检查没通过，就写下教训再做，最多 3 次。', 'Run ReAct; if the check fails, write down a lesson and try again, up to three times.']
+  };
+  var KIND = {
+    thought: ['想法', 'Thought'], action: ['动作', 'Action'], observation: ['观察', 'Observation'], answer: ['答案', 'Answer'],
+    plan: ['计划', 'Plan'], step: ['执行', 'Step'], result: ['这步结果', 'Step result'], attempt: ['尝试', 'Attempt'],
+    check: ['检查', 'Check'], reflect: ['教训', 'Lesson']
+  };
+  var D = null, arch = 'react', run = 0, shown = 1;
+  function avg(a, f) { return a.reduce(function (s, x) { return s + f(x); }, 0) / a.length; }
+  function render() {
+    if (!D) return;
+    $('task').textContent = D.task;
+    $('docs').innerHTML = D.docs.map(function (d) { return '<li><b>' + d.title + '</b>：' + d.text + '</li>'; }).join('');
+    $('sum').innerHTML = Object.keys(ARCH).map(function (k) {
+      var r = D.archs[k];
+      return '<tr><td>' + TOOL.t(ARCH[k][0], ARCH[k][1]) + '</td><td>' + r.filter(function (x) { return x.ok; }).length + ' / ' + r.length + '</td><td>' +
+        avg(r, function (x) { return x.calls; }).toFixed(1) + '</td><td>' + Math.round(avg(r, function (x) { return x.tin; })).toLocaleString() + '</td><td>' + Math.round(avg(r, function (x) { return x.tout; })).toLocaleString() + '</td></tr>';
+    }).join('');
+    $('model').textContent = TOOL.t('大语言模型：' + D.model + '，生成于 ' + D.generated + '。每次运行的结果都不一样，5 次只是一个小样本。', 'LLM: ' + D.model + ', generated on ' + D.generated + '. Every run differs; five runs are a small sample.');
+    var tabs = $('tabs'); tabs.innerHTML = '';
+    Object.keys(ARCH).forEach(function (k) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = TOOL.t(ARCH[k][0], ARCH[k][1]); if (k === arch) b.className = 'on';
+      b.onclick = function () { arch = k; run = 0; shown = 1; render(); }; tabs.appendChild(b);
+    });
+    $('desc').textContent = TOOL.t(ARCH[arch][2], ARCH[arch][3]);
+    var rs = $('runs'); rs.innerHTML = '<span>' + TOOL.t('第几次运行：', 'Run: ') + '</span>';
+    D.archs[arch].forEach(function (r, i) {
+      var b = document.createElement('button'); b.type = 'button';
+      b.textContent = (i + 1) + (r.ok ? ' ✓' : ' ✗'); b.className = (i === run ? 'on ' : '') + (r.ok ? 'good' : 'bad');
+      b.onclick = function () { run = i; shown = 1; render(); }; rs.appendChild(b);
+    });
+    var R = D.archs[arch][run], evs = R.events, box = $('events'); box.innerHTML = '';
+    evs.slice(0, shown).forEach(function (e) {
+      var d = document.createElement('div'); d.className = 'ev ' + e.kind + (e.kind === 'check' ? (e.ok ? ' ok' : ' no') : '');
+      var meta = document.createElement('span'); meta.className = 'meta';
+      meta.textContent = TOOL.t('第 ' + e.call + ' 次调用后 · 累计读入 ' + e.tin, 'after call ' + e.call + ' · ' + e.tin + ' tokens read');
+      var k = document.createElement('span'); k.className = 'k'; k.textContent = TOOL.t(KIND[e.kind][0], KIND[e.kind][1]);
+      d.appendChild(meta); d.appendChild(k); d.appendChild(document.createTextNode(e.text));
+      box.appendChild(d);
+    });
+    $('pos').textContent = shown + ' / ' + evs.length + (shown >= evs.length ? TOOL.t('　结果：' + (R.ok ? '算对了' : '算错了') + '，调用 ' + R.calls + ' 次', '   Result: ' + (R.ok ? 'correct' : 'wrong') + ', ' + R.calls + ' calls') : '');
+    $('next').disabled = shown >= evs.length;
+  }
+  $('next').onclick = function () { shown++; render(); };
+  $('all').onclick = function () { shown = D.archs[arch][run].events.length; render(); };
+  $('restart').onclick = function () { shown = 1; render(); };
+  fetch('traces.json').then(function (r) { return r.json(); }).then(function (d) { D = d; render(); });
+  TOOL.onLang(render);
+})();
+</script>
+</body>
+</html>

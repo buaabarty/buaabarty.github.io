@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>长任务计算器</title>
+  <link rel="stylesheet" href="../common/tool.css">
+  <script src="../common/tool.js"></script>
+  <style>
+    .wrap { max-width: 1100px; margin: 0 auto; }
+    .card { margin-top: 12px; }
+    .card h2 { font-family: var(--font-display); margin: 0 0 6px; font-size: 1.15rem; }
+    .g2 { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; align-items: start; }
+    @media (max-width: 820px) { .g2 { grid-template-columns: 1fr; } }
+    .sl { display: grid; grid-template-columns: 7.5em 1fr 5em; gap: 6px; align-items: center; font-size: var(--text-sm); margin: 8px 0; }
+    .sl b { text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; }
+    canvas { width: 100%; display: block; }
+    .score { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+    .score div { border: 1px solid var(--border-subtle); border-radius: var(--radius-control); padding: 8px 10px; }
+    .score span { display: block; font-size: var(--text-sm); color: var(--text-secondary); }
+    .score strong { font-family: var(--font-display); font-size: 1.45rem; font-variant-numeric: tabular-nums; }
+    label.ck { font-size: var(--text-sm); display: flex; gap: 6px; align-items: center; margin: 8px 0; }
+  </style>
+</head>
+<body data-title-zh="长任务计算器" data-title-en="Long-Task Calculator">
+  <main class="app-shell">
+    <div class="wrap">
+      <section class="card" style="margin-top:0">
+        <h2 data-en="1. More steps, fewer clean runs">① 步骤越多，越难一次做对</h2>
+        <p class="hint" data-en="An agent must get every step right for the whole task to succeed. Checking the work every few steps and redoing only the failed piece changes the picture completely.">整个任务要每一步都做对才算成功。如果每隔几步检查一次、只返工出错的那一段，结果会完全不同。</p>
+        <div class="g2">
+          <div>
+            <div class="sl"><span data-en="Steps in the task">任务步数</span><input type="range" id="n" min="5" max="200" step="5" value="100"><b id="nV"></b></div>
+            <div class="sl"><span data-en="Right per step">每步做对</span><input type="range" id="p" min="80" max="99.9" step="0.1" value="95"><b id="pV"></b></div>
+            <label class="ck"><input type="checkbox" id="chk" checked> <span data-en="Check the work in segments">分段验收，只返工出错的那一段</span></label>
+            <div class="sl"><span data-en="Steps per segment">每段几步</span><input type="range" id="k" min="1" max="50" step="1" value="10"><b id="kV"></b></div>
+            <div class="sl"><span data-en="Tries per segment">每段最多试</span><input type="range" id="r" min="1" max="5" step="1" value="3"><b id="rV"></b></div>
+            <p class="hint" data-en="Assumes each step succeeds independently and a check always catches a failed segment.">假设每一步是否做对互不影响，验收总能发现出错的那一段。</p>
+          </div>
+          <div>
+            <canvas id="c1" width="900" height="380"></canvas>
+            <div class="score">
+              <div><span data-en="No checks">不验收，一次做对</span><strong id="o1"></strong></div>
+              <div><span data-en="With segment checks">分段验收</span><strong id="o2"></strong></div>
+              <div><span data-en="Steps actually run (expected)">实际要执行的步数</span><strong id="o3"></strong></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 data-en="2. Every round re-reads the whole history">② 每一轮都要把记录重读一遍</h2>
+        <p class="hint" data-en="An LLM keeps no memory between calls, so an agent resends the instructions and every earlier step at each round. With a prompt cache, the unchanged part costs about a tenth. The defaults follow a real 45-round coding session shown in the slides.">大语言模型两次调用之间不记事，智能体每一轮都要把说明和此前的每一步重新发一遍。有了提示缓存，没变的那部分只收一折左右。默认值参照课件里那次 45 轮的真实编程会话。</p>
+        <div class="g2">
+          <div>
+            <div class="sl"><span data-en="Rounds">轮数</span><input type="range" id="rounds" min="5" max="200" step="5" value="45"><b id="roundsV"></b></div>
+            <div class="sl"><span data-en="Instructions">开头的说明</span><input type="range" id="sys" min="2" max="60" step="1" value="20"><b id="sysV"></b></div>
+            <div class="sl"><span data-en="Added per round">每轮新增记录</span><input type="range" id="add" min="0.2" max="10" step="0.2" value="2.6"><b id="addV"></b></div>
+            <div class="sl"><span data-en="Written per round">每轮写出</span><input type="range" id="outp" min="0.1" max="3" step="0.1" value="0.6"><b id="outpV"></b></div>
+            <label class="ck"><input type="checkbox" id="cache" checked> <span data-en="Use the prompt cache">使用提示缓存</span></label>
+            <p class="hint" data-en="Prices: 3 USD per million new input tokens, 0.3 for cached input, 15 for output (a public price list from 2026). Token counts are in thousands.">价格按每百万词元：新读入 3 美元、缓存读取 0.3 美元、写出 15 美元（2026 年一家公开价目）。词元数以千为单位。</p>
+          </div>
+          <div>
+            <canvas id="c2" width="900" height="380"></canvas>
+            <div class="score">
+              <div><span data-en="Tokens read in total">一共读入</span><strong id="q1"></strong></div>
+              <div><span data-en="Share from cache">来自缓存</span><strong id="q2"></strong></div>
+              <div><span data-en="Estimated cost">估算费用</span><strong id="q3"></strong></div>
+            </div>
+            <p class="hint" id="q4"></p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var C = function (n, d) { return (window.TOOL && TOOL.css(n)) || d; };
+  function pct(x) { x *= 100; return x >= 10 ? x.toFixed(0) + '%' : x >= 1 ? x.toFixed(1) + '%' : x >= 0.01 ? x.toFixed(2) + '%' : '<0.01%'; }
+  function seg(p, k, r) { return 1 - Math.pow(1 - Math.pow(p, k), r); }
+  function withChecks(n, p, k, r) { var m = Math.ceil(n / k), last = n - (m - 1) * k; return Math.pow(seg(p, k, r), m - 1) * seg(p, last, r); }
+  function expSteps(n, p, k, r) {
+    var m = Math.ceil(n / k), tot = 0;
+    for (var i = 0; i < m; i++) {
+      var len = i < m - 1 ? k : n - (m - 1) * k, q = Math.pow(p, len), e = 0;
+      for (var t = 0; t < r; t++) e += Math.pow(1 - q, t) * len;   // 第 t+1 次尝试发生的概率乘以步数
+      tot += e;
+    }
+    return tot;
+  }
+  function axes(cx, W, H, pad, ymax, ylab, xlab) {
+    cx.strokeStyle = C('--border-strong', '#999'); cx.lineWidth = 1;
+    cx.beginPath(); cx.moveTo(pad, 10); cx.lineTo(pad, H - pad); cx.lineTo(W - 10, H - pad); cx.stroke();
+    cx.fillStyle = C('--text-secondary', '#555'); cx.font = '20px sans-serif';
+    cx.textAlign = 'left'; cx.fillText(ylab, pad + 10, 28);
+    cx.textAlign = 'right'; cx.fillText(xlab, W - 12, H - pad - 10);
+  }
+  function draw1() {
+    var n = +$('n').value, p = +$('p').value / 100, k = +$('k').value, r = +$('r').value, on = $('chk').checked;
+    $('nV').textContent = n; $('pV').textContent = (+$('p').value).toFixed(1) + '%'; $('kV').textContent = k; $('rV').textContent = r + TOOL.t(' 次', '');
+    $('k').disabled = $('r').disabled = !on;
+    var cv = $('c1'), cx = cv.getContext('2d'), W = cv.width, H = cv.height, pad = 60;
+    cx.clearRect(0, 0, W, H);
+    axes(cx, W, H, pad, 1, TOOL.t('成功率', 'success'), TOOL.t('步数', 'steps'));
+    var X = function (s) { return pad + (W - pad - 20) * s / 200; }, Y = function (v) { return H - pad - (H - pad - 20) * v; };
+    cx.fillStyle = C('--text-secondary', '#555'); cx.textAlign = 'right';
+    [0, 0.5, 1].forEach(function (v) { cx.fillText((v * 100) + '%', pad - 8, Y(v) + 6); });
+    cx.textAlign = 'center'; [50, 100, 150, 200].forEach(function (s) { cx.fillText(s, X(s), H - pad + 26); });
+    function curve(fn, col, w) { cx.strokeStyle = col; cx.lineWidth = w; cx.beginPath(); for (var s = 1; s <= 200; s++) { var v = fn(s); if (s === 1) cx.moveTo(X(s), Y(v)); else cx.lineTo(X(s), Y(v)); } cx.stroke(); }
+    curve(function (s) { return Math.pow(p, s); }, C('--danger', '#c0392b'), 3);
+    if (on) curve(function (s) { return withChecks(s, p, k, r); }, C('--accent', '#2f6fdf'), 3);
+    cx.setLineDash([6, 6]); cx.strokeStyle = C('--text-secondary', '#777'); cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(X(n), 12); cx.lineTo(X(n), H - pad); cx.stroke(); cx.setLineDash([]);
+    cx.font = '20px sans-serif'; cx.textAlign = 'left';
+    cx.fillStyle = C('--danger', '#c0392b'); cx.fillText(TOOL.t('不验收', 'no checks'), X(150), Y(Math.pow(p, 150)) - 12);
+    if (on) { cx.fillStyle = C('--accent', '#2f6fdf'); cx.fillText(TOOL.t('分段验收', 'segment checks'), X(120), Math.max(30, Y(withChecks(120, p, k, r)) - 12)); }
+    $('o1').textContent = pct(Math.pow(p, n));
+    $('o2').textContent = on ? pct(withChecks(n, p, k, r)) : '-';
+    $('o3').textContent = on ? Math.round(expSteps(n, p, k, r)) + ' / ' + n : n + ' / ' + n;
+  }
+  function draw2() {
+    var R = +$('rounds').value, sys = +$('sys').value, add = +$('add').value, out = +$('outp').value, cache = $('cache').checked;
+    $('roundsV').textContent = R; $('sysV').textContent = sys + 'k'; $('addV').textContent = add.toFixed(1) + 'k'; $('outpV').textContent = out.toFixed(1) + 'k';
+    var rows = [], tin = 0, tcache = 0, tout = 0;
+    for (var i = 0; i < R; i++) {
+      var input = sys + add * i, fresh = cache ? (i === 0 ? sys : add) : input;
+      rows.push([input - fresh, fresh]); tin += input; tcache += input - fresh; tout += out;
+    }
+    var cost = ((tin - tcache) * 3 + tcache * 0.3 + tout * 15) / 1000, costNo = (tin * 3 + tout * 15) / 1000;
+    var cv = $('c2'), cx = cv.getContext('2d'), W = cv.width, H = cv.height, pad = 60, ymax = rows[R - 1][0] + rows[R - 1][1];
+    cx.clearRect(0, 0, W, H);
+    axes(cx, W, H, pad, ymax, TOOL.t('每轮读入（千）', 'read per round (k)'), TOOL.t('第几轮', 'round'));
+    var bw = (W - pad - 30) / R, Y = function (v) { return (H - pad - 30) * v / ymax; };
+    rows.forEach(function (rw, i) {
+      var x = pad + 6 + i * bw, h0 = Y(rw[0]), h1 = Y(rw[1]);
+      cx.fillStyle = C('--accent-subtle', '#b4cfea'); cx.fillRect(x, H - pad - h0, Math.max(1, bw - 2), h0);
+      cx.fillStyle = C('--accent', '#003f88'); cx.fillRect(x, H - pad - h0 - h1, Math.max(1, bw - 2), h1);
+    });
+    cx.fillStyle = C('--text-secondary', '#555'); cx.textAlign = 'right'; cx.fillText(Math.round(ymax) + 'k', pad - 8, H - pad - Y(ymax) + 6);
+    $('q1').textContent = (tin / 1000).toFixed(2) + TOOL.t(' 百万', 'M');
+    $('q2').textContent = pct(tcache / tin);
+    $('q3').textContent = '$' + cost.toFixed(2);
+    $('q4').textContent = cache
+      ? TOOL.t('深色是每轮新读入的部分，浅色是从缓存读取的部分。不用缓存时约 $' + costNo.toFixed(2) + '，是现在的 ' + (costNo / cost).toFixed(1) + ' 倍。轮数翻一倍，读入总量大约变成四倍。', 'Dark is new input, light is read from the cache. Without the cache it would cost about $' + costNo.toFixed(2) + ', ' + (costNo / cost).toFixed(1) + ' times more. Double the rounds and the total input roughly quadruples.')
+      : TOOL.t('不用缓存，每一轮的全部输入都按新读入收费。轮数翻一倍，读入总量大约变成四倍。', 'Without the cache, all input is charged as new. Double the rounds and the total input roughly quadruples.');
+  }
+  ['n', 'p', 'k', 'r', 'chk'].forEach(function (id) { $(id).addEventListener('input', draw1); });
+  ['rounds', 'sys', 'add', 'outp', 'cache'].forEach(function (id) { $(id).addEventListener('input', draw2); });
+  TOOL.onLang(function () { draw1(); draw2(); });
+  draw1(); draw2();
+})();
+</script>
+</body>
+</html>

@@ -85,7 +85,7 @@ export const scheduleEvents: Record<number, { hw: number; kind: "out" | "due" }[
 };
 type Row = { item: L; points: string; look: L };
 
-export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab" | "cnntrain" | "tokenizer" | "embedding" | "embed3d" | "attention" | "llmviz" | "kvcache" | "latent" | "gan" | "style" | "realfake" | "chimera" | "tts" | "asr" | "llmvisualized";
+export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab" | "cnntrain" | "tokenizer" | "embedding" | "embed3d" | "attention" | "llmviz" | "kvcache" | "latent" | "gan" | "style" | "realfake" | "chimera" | "tts" | "asr" | "llmvisualized" | "archcompare" | "flowagent" | "longtask" | "sim2real" | "simguide";
 /** Every lecture has at least one tool. `lecture` is the lecture it belongs to. */
 export const tools: { id: ToolId; lecture: number; href: string; title: L; text: L }[] = [
   {
@@ -406,6 +406,56 @@ export const tools: { id: ToolId; lecture: number; href: string; title: L; text:
     text: {
       en: "Step through an agent completing a real task, see which component acts at each step, and find the failure and the risk point.",
       zh: "一步步看智能体完成一件真实任务，每一步是哪个部分在起作用，并找出出错点和风险点。",
+    },
+  },
+  {
+    id: "archcompare",
+    lecture: 7,
+    href: "/teach/ai-intro/tools/archcompare/",
+    title: { en: "One task, three agent designs", zh: "同一任务，三种架构" },
+    text: {
+      en: "The same trip-budget task run five times each by ReAct, plan-and-execute and Reflexion with a real LLM. Compare how often each gets it right and how many calls it makes, then step through a run to find where it went wrong.",
+      zh: "同一道出游预算题，用真实的大语言模型按 ReAct、先规划后执行、反思三种架构各跑 5 次。比较谁算对得多、谁调用的次数多，再逐步回看一次运行，找出错在哪一步。",
+    },
+  },
+  {
+    id: "flowagent",
+    lecture: 7,
+    href: "/teach/ai-intro/tools/flowagent/",
+    title: { en: "Workflow or agent?", zh: "固定流程还是智能体" },
+    text: {
+      en: "Twelve tasks: decide whether each needs an agent or a fixed workflow is enough, then check the reasons.",
+      zh: "12 个任务，判断哪些要用智能体、哪些用固定工作流就够了，再看每一题的理由。",
+    },
+  },
+  {
+    id: "longtask",
+    lecture: 7,
+    href: "/teach/ai-intro/tools/longtask/",
+    title: { en: "Long-task calculator", zh: "长任务计算器" },
+    text: {
+      en: "Drag the number of steps and the accuracy per step to see why long tasks fail, and how checking in segments helps. Then see how re-reading the history every round adds up, with and without a prompt cache.",
+      zh: "拖动步数和每步正确率，看长任务为什么难一次做对、分段验收能挽回多少；再看每轮重读记录让费用怎样增长，有没有提示缓存差多少。",
+    },
+  },
+  {
+    id: "sim2real",
+    lecture: 7,
+    href: "/teach/ai-intro/tools/sim2real/",
+    title: { en: "From simulation to reality", zh: "从仿真到现实" },
+    text: {
+      en: "Plan a route for a robot car and design how it follows the route, tune it in simulation, then test it in a “real world” with weak motors, slipping wheels and late sensor readings. A minimal physics engine shows what goes wrong when the time step is too large.",
+      zh: "给小车规划路线、设计跟踪策略，在仿真里调好，再放到电机偏弱、轮子打滑、读数晚到的“真实世界”里测试；再用一个最小物理引擎，看时间步长太大会出什么错。",
+    },
+  },
+  {
+    id: "simguide",
+    lecture: 7,
+    href: "/teach/ai-intro/tools/simguide/",
+    title: { en: "A guide to robot simulators", zh: "仿真平台导览" },
+    text: {
+      en: "Mainstream simulators grouped by task: locomotion, manipulation, home robots, driving and drones, ROS integration, and underwater, lunar and soil environments, with links.",
+      zh: "按任务分类的主流仿真平台：运动控制、灵巧操作、室内家务、自动驾驶与无人机、整机联调，以及水下、月面和沙土，附官网链接。",
     },
   },
   {

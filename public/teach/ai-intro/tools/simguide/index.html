@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>仿真平台导览</title>
+  <link rel="stylesheet" href="../common/tool.css">
+  <script src="../common/tool.js"></script>
+  <style>
+    .wrap { max-width: 1100px; margin: 0 auto; }
+    .card { margin-top: 12px; }
+    .card h2 { font-family: var(--font-display); margin: 0 0 4px; font-size: 1.15rem; }
+    .need { margin: 0 0 10px; color: var(--text-secondary); font-size: var(--text-sm); }
+    .plats { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+    .plat { border: 1px solid var(--border-subtle); border-radius: var(--radius-control); padding: 10px 12px; }
+    .plat b { font-size: var(--text-base); }
+    .plat b a { color: inherit; text-decoration: none; border-bottom: 1px dashed var(--accent); }
+    .plat p { margin: 4px 0 0; font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.55; }
+    .filter { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .filter button { min-height: 32px; padding: 0 12px; border-radius: var(--radius-pill); border: 1px solid var(--border-subtle); background: var(--surface); color: var(--text-secondary); cursor: pointer; font: inherit; font-size: var(--text-sm); }
+    .filter button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+    table.simple { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+    table.simple td, table.simple th { padding: 7px 8px; border-bottom: 1px solid var(--border-subtle); text-align: left; vertical-align: top; }
+  </style>
+</head>
+<body data-title-zh="仿真平台导览" data-title-en="A Guide to Robot Simulators">
+  <main class="app-shell">
+    <div class="wrap">
+      <section class="card" style="margin-top:0">
+        <h2 data-en="Why are there so many simulators?">为什么有这么多仿真平台</h2>
+        <p class="hint" data-en="Different tasks ask for things that pull against each other. Learning to walk needs accurate contact forces and thousands of copies running at once. Learning to navigate a home needs realistic pictures and many floor plans. Learning chores needs objects that can be cut, cooked and switched on. Underwater robots need water optics, sonar and buoyancy. So each field has settled on its own tools.">不同任务对仿真的要求互相拉扯：练走路要接触力算得准，还要能同时跑成千上万份；练在家里找路，要画面逼真、户型多；练做家务，要物体能切、能煮、能开关；水下机器人还要算水中的光线、声呐和浮力。所以每个方向都形成了自己常用的平台。</p>
+        <div class="filter" id="filter"></div>
+      </section>
+      <div id="groups"></div>
+      <section class="card">
+        <h2 data-en="Try one in your browser">在浏览器里就能试</h2>
+        <ul class="hint">
+          <li><a href="../sim2real/" data-en="From Simulation to Reality (this course)">从仿真到现实（本课程）</a><span data-en=": plan a route, tune a controller, and see the sim-to-real gap; a minimal physics engine shows what a large time step does.">：规划路线、调策略，亲手体会仿真和真实的差距；还有一个最小物理引擎，看步长太大会出什么错。</span></li>
+          <li><a href="https://zalo.github.io/mujoco_wasm/" target="_blank" rel="noopener" data-en="MuJoCo in the browser (English)">MuJoCo 网页版（英文）</a><span data-en=": the MuJoCo physics engine compiled to run in a web page. Pick a scene from the menu and drag the bodies with the mouse.">：把 MuJoCo 物理引擎编译到网页里运行，从菜单里选一个场景，用鼠标拖动里面的物体。</span></li>
+          <li><a href="https://playground.mujoco.org/" target="_blank" rel="noopener" data-en="MuJoCo Playground (English)">MuJoCo Playground（英文）</a><span data-en=": videos of robots trained in simulation with GPUs and then run on real hardware.">：用显卡在仿真里训练、再放到真机上运行的机器人演示视频。</span></li>
+        </ul>
+        <p class="hint" data-en="Most platforms on this page need a computer with a graphics card and some Python. The courses on programming, data structures and robotics in the coming years will get you there.">这页上的大多数平台需要一台带显卡的电脑，还要会一点 Python。后面几年的程序设计、数据结构与算法、智能机器人与具身智能等课程会帮你打好基础。</p>
+      </section>
+    </div>
+  </main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var GROUPS = [
+    { id: 'loco', zh: '运动控制与大规模强化学习', en: 'Locomotion and large-scale reinforcement learning',
+      nzh: '看重：接触力算得准，一块显卡上同时跑成千上万个环境。人形和四足机器人练走路、练全身动作主要在这里。', nen: 'Needs: accurate contact forces and thousands of environments on one GPU. Humanoids and quadrupeds learn to walk here.',
+      items: [
+        ['Isaac Sim / Isaac Lab', 'https://isaac-sim.github.io/IsaacLab/', 'NVIDIA 的全套平台，由早期的 Isaac Gym 和 Orbit 合并而来。显卡上并行训练，还能用光线追踪仿真相机和激光雷达。', 'NVIDIA\'s full stack, merged from Isaac Gym and Orbit. Parallel training on GPUs plus ray-traced camera and lidar simulation.'],
+        ['MuJoCo / MJX / MuJoCo Playground', 'https://mujoco.org/', 'DeepMind 维护的开源物理引擎，接触力学准，控制和强化学习领域的经典。MJX、MuJoCo Warp 和 Playground 补上了显卡并行。', 'An open-source engine maintained by DeepMind, known for accurate contact. MJX, MuJoCo Warp and Playground add GPU parallelism.'],
+        ['Newton', 'https://github.com/newton-physics/newton', 'NVIDIA、Google DeepMind 和迪士尼研究院 2025 年联合开源的物理引擎，基于 NVIDIA Warp，能和 MuJoCo Playground、Isaac Lab 配合。', 'An open-source engine released in 2025 by NVIDIA, Google DeepMind and Disney Research, built on NVIDIA Warp.'],
+        ['Genesis', 'https://genesis-embodied-ai.github.io/', 'Python 接口的新一代平台，把刚体、流体、软体、布料等多种物理算法放在一起，速度很快。', 'A newer Python-first platform that combines rigid bodies, fluids, soft bodies and cloth, and runs fast on GPUs.'],
+        ['PyBullet', 'https://pybullet.org/', '老牌开源引擎，安装最简单，入门友好，很多早期论文用它做实验。', 'A classic open-source engine. The easiest to install and a good place to start.']
+      ] },
+    { id: 'manip', zh: '灵巧操作与机器人大模型', en: 'Manipulation and robot foundation models',
+      nzh: '看重：抓取时的接触准确，有大量能开合的物体（抽屉、微波炉、门把手）和多样的桌面布置。VLA 模型的训练和评测常用这些。', nen: 'Needs: accurate grasping contact and many articulated objects such as drawers, microwaves and handles. VLA models are trained and tested here.',
+      items: [
+        ['SAPIEN / ManiSkill3', 'https://github.com/haosulab/ManiSkill', '加州大学圣迭戈分校苏昊团队开发，配有可动部件三维数据集，物理和渲染都在显卡上并行。', 'From Hao Su\'s group at UC San Diego, with a dataset of articulated parts and GPU-parallel physics and rendering.'],
+        ['robosuite / LIBERO / RoboCasa', 'https://robosuite.ai/', '基于 MuJoCo 的机械臂操作平台。LIBERO 是机器人大模型常用的评测基准，RoboCasa 提供大量厨房和家居场景。', 'MuJoCo-based arm manipulation. LIBERO is a common benchmark for robot foundation models; RoboCasa adds many kitchens and homes.'],
+        ['RLBench', 'https://github.com/stepjam/RLBench', '一百多种带语言指令的桌面操作任务，比如倒水、插插头、开抽屉。', 'Over a hundred tabletop tasks with language instructions, such as pouring water or opening a drawer.']
+      ] },
+    { id: 'home', zh: '室内导航与家务', en: 'Indoor navigation and household tasks',
+      nzh: '看重：真实的室内三维空间、很快的渲染速度，或者物体能切、能煮、能开关这类丰富的状态变化。', nen: 'Needs: realistic indoor 3D spaces, very fast rendering, or rich object states such as sliced, cooked or switched on.',
+      items: [
+        ['Habitat', 'https://aihabitat.org/', 'Meta 开发，室内视觉导航的主力平台。3.0 版加入了虚拟人，能练人和机器人一起做家务。', 'From Meta, the main platform for indoor visual navigation. Version 3.0 adds simulated humans for human-robot collaboration.'],
+        ['AI2-THOR', 'https://ai2thor.allenai.org/', 'Allen AI 开发，物体可以开关、切片、加热、打碎，适合练高层的任务规划。', 'From Allen AI. Objects can be opened, sliced, heated or broken, which suits high-level task planning.'],
+        ['BEHAVIOR-1K', 'https://behavior.stanford.edu/', '斯坦福李飞飞团队开发，根据人们的真实需求定义了 1000 项家务活动，任务长、难度高。', 'From Fei-Fei Li\'s group at Stanford: 1,000 household activities based on what people actually want help with.'],
+        ['ThreeDWorld', 'https://www.threedworld.org/', 'MIT 开发，除了画面，还能根据材质合成碰撞的声音。', 'From MIT. Besides images, it synthesises the sound of collisions from the materials involved.']
+      ] },
+    { id: 'drive', zh: '自动驾驶与无人机', en: 'Self-driving cars and drones',
+      nzh: '看重：大范围的室外场景、交通参与者、天气和光照变化，以及车载、机载传感器。', nen: 'Needs: large outdoor scenes, other road users, changing weather and light, and vehicle sensors.',
+      items: [
+        ['CARLA', 'https://carla.org/', '开源的城市驾驶仿真器，基于虚幻引擎，有完整的城镇、可调的天气和交通流。', 'An open-source urban driving simulator on Unreal Engine, with towns, adjustable weather and traffic.'],
+        ['AirSim / Colosseum', 'https://github.com/microsoft/AirSim', '微软开源的无人机和汽车仿真器，原仓库已归档，社区分支 Colosseum 继续维护。', 'Microsoft\'s open-source drone and car simulator. The original repository is archived; the community fork Colosseum continues it.'],
+        ['MetaDrive', 'https://metadriverse.github.io/metadrive/', '画面简单、速度很快，适合大量练习驾驶决策。', 'Simple graphics and very fast, good for training driving decisions at scale.']
+      ] },
+    { id: 'ros', zh: '机器人整机联调', en: 'Whole-robot integration with ROS',
+      nzh: '看重：和真实机器人用同一套软件接口，上真机之前把建图、导航、运动规划整套跑一遍。', nen: 'Needs: the same software interfaces as the real robot, so mapping, navigation and motion planning can be tested before the real thing.',
+      items: [
+        ['Gazebo', 'https://gazebosim.org/', 'ROS 机器人软件生态里最常用的仿真器，传感器和控制器插件齐全。', 'The most common simulator in the ROS ecosystem, with plugins for many sensors and controllers.'],
+        ['Webots', 'https://cyberbotics.com/', '开源的机器人仿真器，自带很多现成的机器人模型，教学中用得多。', 'An open-source robot simulator with many ready-made robot models, widely used in teaching.']
+      ] },
+    { id: 'special', zh: '水下、太空与沙土', en: 'Underwater, space and soil',
+      nzh: '看重：环境本身的物理规律。水下光线衰减、远处靠声呐，还要算浮力和水流；月面重力小；挖掘时沙土会变形。', nen: 'Needs: the physics of the environment itself. Light fades under water and sonar does the seeing; gravity is weak on the Moon; soil deforms when dug.',
+      items: [
+        ['HoloOcean', 'https://frostlab.byu.edu/research/HoloOcean-Underwater-Simulator', '美国杨百翰大学与卡内基梅隆大学开发的开源水下仿真器。2.0 版迁移到虚幻引擎 5，支持多种声呐、水声通信和多艇协同。', 'An open-source underwater simulator from BYU and CMU. Version 2.0 moves to Unreal Engine 5 and supports several sonars, acoustic communication and multiple vehicles.'],
+        ['Stonefish', 'https://github.com/patrykcieslak/stonefish', '开源的 C++ 海洋机器人仿真库，水动力和水下光学算得细，常用来验证水下机械臂的控制。', 'An open-source C++ library for marine robots with detailed hydrodynamics and underwater optics, often used for underwater arms.'],
+        ['DAVE', 'https://github.com/Field-Robotics-Lab/dave', '基于 Gazebo 和 ROS 的水下仿真环境，面向水下作业机器人。', 'An underwater environment on Gazebo and ROS for work-class underwater robots.'],
+        ['OmniLRS', 'https://github.com/OmniLRS/OmniLRS', '基于 NVIDIA Omniverse 的月面机器人仿真器，模拟月面地形、光照和低重力。', 'A lunar robotics simulator on NVIDIA Omniverse with lunar terrain, lighting and low gravity.'],
+        ['Project Chrono', 'https://projectchrono.org/', '开源的多体动力学引擎，能模拟车轮陷进松软沙土、挖掘机铲土这类颗粒物体。', 'An open-source multibody engine that can simulate wheels sinking into soft soil or an excavator digging.']
+      ] }
+  ];
+  var cur = 'all';
+  function render() {
+    var f = $('filter'); f.innerHTML = '';
+    [['all', '全部', 'All']].concat(GROUPS.map(function (g) { return [g.id, g.zh, g.en]; })).forEach(function (o) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = TOOL.t(o[1], o[2]);
+      if (o[0] === cur) b.className = 'on';
+      b.onclick = function () { cur = o[0]; render(); };
+      f.appendChild(b);
+    });
+    var box = $('groups'); box.innerHTML = '';
+    GROUPS.forEach(function (g) {
+      if (cur !== 'all' && cur !== g.id) return;
+      var sec = document.createElement('section'); sec.className = 'card';
+      var h = document.createElement('h2'); h.textContent = TOOL.t(g.zh, g.en); sec.appendChild(h);
+      var n = document.createElement('p'); n.className = 'need'; n.textContent = TOOL.t(g.nzh, g.nen); sec.appendChild(n);
+      var grid = document.createElement('div'); grid.className = 'plats';
+      g.items.forEach(function (it) {
+        var d = document.createElement('div'); d.className = 'plat';
+        var b = document.createElement('b'), a = document.createElement('a');
+        a.href = it[1]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = it[0]; b.appendChild(a); d.appendChild(b);
+        var p = document.createElement('p'); p.textContent = TOOL.t(it[2], it[3]); d.appendChild(p);
+        grid.appendChild(d);
+      });
+      sec.appendChild(grid); box.appendChild(sec);
+    });
+  }
+  TOOL.onLang(render);
+  render();
+})();
+</script>
+</body>
+</html>
