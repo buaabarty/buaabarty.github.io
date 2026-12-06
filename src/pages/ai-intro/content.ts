@@ -85,7 +85,7 @@ export const scheduleEvents: Record<number, { hw: number; kind: "out" | "due" }[
 };
 type Row = { item: L; points: string; look: L };
 
-export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab" | "cnntrain" | "tokenizer" | "embedding" | "embed3d" | "attention" | "llmviz" | "kvcache" | "latent" | "gan" | "style" | "realfake" | "chimera" | "tts" | "asr" | "llmvisualized" | "archcompare" | "flowagent" | "longtask" | "sim2real" | "simguide" | "musclearm";
+export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab" | "cnntrain" | "tokenizer" | "embedding" | "embed3d" | "attention" | "llmviz" | "kvcache" | "latent" | "gan" | "style" | "realfake" | "chimera" | "tts" | "asr" | "llmvisualized" | "archcompare" | "flowagent" | "longtask" | "sim2real" | "simguide" | "musclearm" | "mujoco";
 /** Every lecture has at least one tool. `lecture` is the lecture it belongs to. */
 export const tools: { id: ToolId; lecture: number; href: string; title: L; text: L }[] = [
   {
@@ -456,6 +456,16 @@ export const tools: { id: ToolId; lecture: number; href: string; title: L; text:
     text: {
       en: "A simulated arm moved by four muscles that can only pull. Bring the hand to a target with the sliders, then let a controller share the work among the muscles, pick up a dumbbell, and see how tensing both sides of a joint makes the arm harder to push.",
       zh: "一条由四块肌肉拉动的模拟手臂，肌肉只能拉不能推。先用滑块把手送到目标点，再交给控制器分配各块肌肉的力；拿起哑铃，或者让关节两侧的肌肉同时绷紧，看手臂被推时稳不稳。",
+    },
+  },
+  {
+    id: "mujoco",
+    lecture: 7,
+    href: "/teach/ai-intro/tools/mujoco/",
+    title: { en: "MuJoCo physics simulation", zh: "MuJoCo 物理仿真" },
+    text: {
+      en: "The MuJoCo physics engine, widely used in robot learning, running in your browser. Drive the six muscles of an arm or the motors of a humanoid, a dexterous hand and a biped robot, add random effort, and drag the bodies with the mouse.",
+      zh: "机器人学习常用的 MuJoCo 物理引擎，直接在浏览器里运行。控制手臂的 6 块肌肉，或者人体、灵巧手、双足机器人的电机，试试随机发力，也能用鼠标拖动它们。",
     },
   },
   {

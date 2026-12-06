@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>MuJoCo 物理仿真</title>
+  <link rel="stylesheet" href="../common/tool.css">
+  <script src="../common/tool.js"></script>
+  <style>
+    .wrap { max-width: 1250px; margin: 0 auto; }
+    .g2 { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 12px; }
+    @media (max-width: 900px) { .g2 { grid-template-columns: 1fr; } .g2 > .view { order: -1; } }
+    .panel { border: 1px solid var(--border-subtle); border-radius: var(--radius-control); padding: 12px 14px; background: var(--surface); }
+    .panel h3 { font-family: var(--font-display); margin: 4px 0 8px; font-size: var(--text-base); }
+    .scenes { display: grid; gap: 6px; }
+    .scenes button { text-align: left; padding: 8px 10px; border-radius: var(--radius-control); border: 1px solid var(--border-subtle); background: var(--surface); color: var(--text-primary); cursor: pointer; font: inherit; }
+    .scenes button b { display: block; font-weight: 600; }
+    .scenes button span { display: block; font-size: var(--text-sm); color: var(--text-secondary); margin-top: 2px; }
+    .scenes button.on { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+    .sl { display: grid; grid-template-columns: 8.5em 1fr 3.2em; gap: 6px; align-items: center; font-size: var(--text-sm); margin: 5px 0; }
+    .sl b { text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; }
+    .sl span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #acts { max-height: 330px; overflow-y: auto; padding-right: 4px; }
+    .stage { position: relative; width: 100%; aspect-ratio: 16 / 10; border-radius: var(--radius-control); overflow: hidden; background: #26405a; }
+    .stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .stage .busy { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; background: rgba(20, 35, 50, 0.55); font-size: var(--text-base); }
+  </style>
+</head>
+<body data-title-zh="MuJoCo 物理仿真" data-title-en="MuJoCo Physics Simulation">
+  <main class="app-shell">
+    <div class="wrap">
+      <p class="hint" data-en="MuJoCo is an open-source physics engine maintained by Google DeepMind and widely used in robot learning. The version below runs entirely in your browser: pick a model, drag its parts with the mouse, and drive its motors or muscles yourself.">MuJoCo 是 Google DeepMind 维护的开源物理引擎，机器人学习领域用得很多。下面这个版本完全在浏览器里运行：选一个模型，用鼠标拖动它的身体，或者自己控制它的电机和肌肉。</p>
+      <div class="g2">
+        <div>
+          <div class="panel">
+            <h3 data-en="Model">模型</h3>
+            <div class="scenes" id="scenes"></div>
+          </div>
+          <div class="panel" style="margin-top:10px">
+            <h3 data-en="Simulation">仿真</h3>
+            <div class="row">
+              <button type="button" id="pause" data-en="Pause">暂停</button>
+              <button type="button" id="reset" data-en="Reset">重置</button>
+            </div>
+            <div class="sl"><span data-en="Random effort">随机发力</span><input type="range" id="noise" min="0" max="100" value="0"><b id="noiseV">0</b></div>
+            <p class="hint" data-en="Random effort sends random commands to every motor or muscle. This is how reinforcement learning starts: try at random, then keep what works.">随机发力会给每个电机或肌肉发随机指令。强化学习一开始就是这样乱试，再留下有用的动作。</p>
+          </div>
+          <div class="panel" style="margin-top:10px">
+            <h3 id="actsTitle" data-en="Motors">电机</h3>
+            <div id="acts"></div>
+          </div>
+        </div>
+        <div class="view">
+          <div class="panel">
+            <div class="stage">
+              <iframe id="frame" title="MuJoCo" src="app/?scene=arm26.xml"></iframe>
+              <div class="busy" id="busy" data-en="Loading the physics engine (about 10 MB)…">正在加载物理引擎（约 10 MB）…</div>
+            </div>
+            <p class="hint" data-en="Drag a body part with the left mouse button to push it. Drag empty space to turn the view, use the right button to move it, and scroll to zoom.">按住左键拖动模型的某个部位，就是用力推它。拖动空白处旋转视角，右键拖动平移，滚轮缩放。</p>
+            <p class="hint" id="sceneNote"></p>
+          </div>
+          <div class="panel" style="margin-top:10px">
+            <h3 data-en="Try this">试试看</h3>
+            <ol class="hint" style="margin:0;padding-left:1.3em">
+              <li data-en="Arm with muscles: raise the elbow flexor alone, then add the elbow extensor. Muscles can only pull, so a joint needs a pair. Compare with the course's own muscle-driven arm.">带肌肉的手臂：先只拉肘屈肌，再加上肘伸肌。肌肉只能拉、不能推，所以每个关节都要一对。可以和课程网站上的“肌肉驱动的手臂”对照着看。</li>
+              <li data-en="Humanoid: press Reset and watch. With no controller, the body cannot even stand. Standing, walking and getting up all have to be learned, often with reinforcement learning in exactly this kind of simulator.">人体：点“重置”看一看。没有控制器，模拟人连站都站不住。站立、走路、摔倒后爬起来都要学，常用的办法就是在这样的仿真器里做强化学习。</li>
+              <li data-en="Dexterous hand: move the finger motors one at a time and try to roll the ball in the palm. This is why dexterous manipulation is hard.">灵巧手：一个一个调手指的电机，试着让手心里的球滚起来，体会灵巧操作为什么难。</li>
+              <li data-en="22 humanoids: drop them all at once and watch the frame rate. Contact between many bodies is the expensive part of physics simulation.">22 个人体：让它们一起倒下，看画面是不是变卡了。很多物体互相碰撞，正是物理仿真最费计算的部分。</li>
+            </ol>
+            <p class="hint" data-en="Built from zalo/mujoco_wasm (MIT) and MuJoCo's official WebAssembly build (Apache-2.0); models from DeepMind, Agility Robotics and Shadow Robot. Licences are in app/NOTICE.txt.">基于 zalo/mujoco_wasm（MIT 许可）和 MuJoCo 官方 WebAssembly 版本（Apache-2.0 许可）搭建，模型来自 DeepMind、Agility Robotics 和 Shadow Robot，许可证见 app/NOTICE.txt。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var T = function (zh, en) { return window.TOOL ? TOOL.t(zh, en) : zh; };
+  var SCENES = [
+    { id: 'arm26.xml', zh: '带肌肉的手臂', en: 'Arm with muscles', dzh: '2 个关节、6 块肌肉，肌肉只能拉', den: '2 joints, 6 muscles that can only pull', kind: 'muscle',
+      nzh: '肩和肘各有一对屈肌和伸肌，另有一对同时跨过两个关节的肌肉。滑块是每块肌肉的用力程度，从 0 到 1。', nen: 'Shoulder and elbow each have a flexor and an extensor, plus a pair that crosses both joints. Each slider sets how hard one muscle pulls, from 0 to 1.' },
+    { id: 'humanoid.xml', zh: '人体', en: 'Humanoid', dzh: '21 个关节电机，没有控制器', den: '21 joint motors, no controller', kind: 'motor',
+      nzh: '这是强化学习里常用的人体模型，由刚体和关节电机组成，没有肌肉。', nen: 'A standard humanoid in reinforcement learning, made of rigid bodies and joint motors, without muscles.' },
+    { id: 'shadow_hand/scene_right.xml', zh: '灵巧手', en: 'Dexterous hand', dzh: 'Shadow 机械手，20 个电机', den: 'Shadow hand, 20 motors', kind: 'motor',
+      nzh: 'Shadow 灵巧手模型，手心里放着一个球。OpenAI 2019 年训练机械手转魔方用的就是同一款手。', nen: 'The Shadow dexterous hand with a ball in its palm, the same hand OpenAI trained to solve a Rubik’s cube in 2019.' },
+    { id: 'agility_cassie/scene.xml', zh: '双足机器人', en: 'Biped robot', dzh: 'Agility Robotics 的 Cassie', den: 'Cassie by Agility Robotics', kind: 'motor',
+      nzh: 'Cassie 是一款真实的双足机器人，腿里有弹簧。研究者常先在仿真里训练它走路，再放到真机上。', nen: 'Cassie is a real biped robot with springs in its legs. Researchers often train it to walk in simulation first, then run it on the real robot.' },
+    { id: '22_humanoids.xml', zh: '22 个人体', en: '22 humanoids', dzh: '一次算 352 个物体的碰撞', den: 'Contacts among 352 bodies', kind: 'none',
+      nzh: '22 个人体同时倒下，引擎每一步都要算出所有身体之间的碰撞。', nen: 'Twenty-two humanoids fall at once, and the engine must resolve every contact at each step.' }
+  ];
+  var ARM = { SF: ['肩部屈肌', 'Shoulder flexor'], SE: ['肩部伸肌', 'Shoulder extensor'], EF: ['肘部屈肌', 'Elbow flexor'], EE: ['肘部伸肌', 'Elbow extensor'], BF: ['双关节屈肌', 'Two-joint flexor'], BE: ['双关节伸肌', 'Two-joint extensor'] };
+  var PART = { abdomen: '腹部', hip: '髋', knee: '膝', ankle: '踝', shoulder1: '肩 1', shoulder2: '肩 2', elbow: '肘', foot: '脚', roll: '侧摆', yaw: '转动', pitch: '前后摆', WR: '手腕', TH: '拇指', FF: '食指', MF: '中指', RF: '无名指', LF: '小指' };
+  function zhName(n) {
+    if (ARM[n]) return T(ARM[n][0], ARM[n][1]);
+    if (T(1, 0) === 1) {
+      var m = /^rh_A_([A-Z]{2})J(\d)$/.exec(n);
+      if (m) return (PART[m[1]] || m[1]) + ' 关节' + m[2];
+      var side = /right/.test(n) ? '右' : /left/.test(n) ? '左' : '';
+      var parts = n.replace(/right|left/g, '').split(/[_-]+/).filter(Boolean).map(function (p) {
+        return PART[p] || (/^[xyz]$/.test(p) ? p + ' 轴' : p);
+      });
+      return side + parts.join(' ');
+    }
+    return n;
+  }
+  var cur = 'arm26.xml', win = null, ready = false;
+  function demo() { return win && win.demo; }
+  function busy(on) { $('busy').style.display = on ? 'flex' : 'none'; }
+  function drawScenes() {
+    $('scenes').innerHTML = '';
+    SCENES.forEach(function (s) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      if (s.id === cur) b.className = 'on';
+      b.innerHTML = '<b></b><span></span>';
+      b.firstChild.textContent = T(s.zh, s.en);
+      b.lastChild.textContent = T(s.dzh, s.den);
+      b.onclick = function () { pick(s.id); };
+      $('scenes').appendChild(b);
+    });
+    var s = SCENES.filter(function (x) { return x.id === cur; })[0];
+    $('sceneNote').textContent = T(s.nzh, s.nen);
+    $('actsTitle').textContent = s.kind === 'muscle' ? T('肌肉', 'Muscles') : T('电机', 'Motors');
+  }
+  function drawActs() {
+    var d = demo(), box = $('acts');
+    box.innerHTML = '';
+    if (!d) return;
+    var s = SCENES.filter(function (x) { return x.id === cur; })[0];
+    if (s.kind === 'none') { box.innerHTML = '<p class="hint"></p>'; box.firstChild.textContent = T('这个场景没有可以控制的电机。', 'This scene has no motors to drive.'); return; }
+    var m = d.model, dec = new TextDecoder(), rng = m.actuator_ctrlrange;
+    for (var i = 0; i < m.nu; i++) {
+      var lo = rng[2 * i], hi = rng[2 * i + 1];
+      if (lo === 0 && hi === 0) continue;
+      var name = dec.decode(m.names.subarray(m.name_actuatoradr[i])).split('\0')[0];
+      var row = document.createElement('div');
+      row.className = 'sl';
+      row.innerHTML = '<span></span><input type="range" min="0" max="1000"><b>0.00</b>';
+      row.firstChild.textContent = zhName(name);
+      row.firstChild.title = name;
+      var inp = row.children[1], out = row.children[2];
+      inp.value = Math.round((0 - lo) / (hi - lo) * 1000);
+      if (lo >= 0) inp.value = 0;
+      out.textContent = (+(lo + (hi - lo) * inp.value / 1000)).toFixed(2);
+      (function (i, lo, hi, inp, out) {
+        inp.oninput = function () {
+          var v = lo + (hi - lo) * inp.value / 1000;
+          if (Math.abs(v) < (hi - lo) * 0.02) v = 0;
+          $('noise').value = 0; setNoise();
+          demo().data.ctrl[i] = v;
+          out.textContent = v.toFixed(2);
+        };
+      })(i, lo, hi, inp, out);
+      box.appendChild(row);
+    }
+  }
+  function setNoise() {
+    var v = $('noise').value / 100;
+    $('noiseV').textContent = v.toFixed(2);
+    var d = demo();
+    if (!d) return;
+    d.params.ctrlnoiserate = 0.3;
+    d.params.ctrlnoisestd = v;
+    if (v === 0) { for (var i = 0; i < d.data.ctrl.length; i++) d.data.ctrl[i] = 0; drawActs(); }
+  }
+  function setPauseLabel() { var d = demo(); $('pause').textContent = d && d.params.paused ? T('继续', 'Resume') : T('暂停', 'Pause'); }
+  function pick(id) {
+    if (!ready || id === cur) return;
+    cur = id;
+    drawScenes();
+    busy(true);
+    $('noise').value = 0;
+    win.loadScene(id).then(function () { setNoise(); drawActs(); busy(false); });
+  }
+  function onReady() {
+    if (ready) return;
+    win = $('frame').contentWindow;
+    if (!win.demo || !win.loadScene) return;
+    ready = true;
+    busy(false);
+    drawActs();
+    setPauseLabel();
+  }
+  window.addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.type === 'mujoco-ready') onReady(); });
+  var poll = setInterval(function () { try { onReady(); } catch (err) { /* frame not ready */ } if (ready) clearInterval(poll); }, 500);
+  $('pause').onclick = function () { var d = demo(); if (!d) return; d.params.paused = !d.params.paused; setPauseLabel(); };
+  $('reset').onclick = function () {
+    var d = demo(); if (!d) return;
+    d.mujoco.mj_resetData(d.model, d.data);
+    d.mujoco.mj_forward(d.model, d.data);
+    $('noise').value = 0; setNoise(); drawActs();
+  };
+  $('noise').oninput = setNoise;
+  drawScenes();
+  if (window.TOOL && TOOL.onLang) TOOL.onLang(function () { drawScenes(); drawActs(); setPauseLabel(); });
+})();
+</script>
+</body>
+</html>

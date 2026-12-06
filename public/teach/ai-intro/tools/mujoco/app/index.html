@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>MuJoCo</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #26405a; touch-action: none; user-select: none; }
+    .lil-gui.root { display: none !important; }
+    #wait { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; font: 16px system-ui, sans-serif; }
+  </style>
+</head>
+<body>
+  <div id="wait">正在加载物理引擎（约 10 MB）…</div>
+  <script type="module">
+    import('./main.js?v=cd2ddf9609').then(() => document.getElementById('wait').remove())
+      .catch(e => { document.getElementById('wait').textContent = '加载失败：' + e.message; });
+  </script>
+</body>
+</html>
