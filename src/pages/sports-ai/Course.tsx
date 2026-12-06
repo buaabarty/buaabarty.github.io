@@ -50,11 +50,11 @@ const sessions: { date: L; slot: L; title: L; covers: L; activity: L }[] = [
 ];
 
 const tools: { title: L; href: string; text: L }[] = [
-  { title: { en: "Pose recognition practice", zh: "动作识别练习" }, href: "/teach/ai-intro/tools/pose/", text: { en: "Skeleton tracking and a movement classifier that run entirely in your browser.", zh: "骨骼识别和动作分类，全部在浏览器里运行，画面不上传。" } },
-  { title: { en: "A muscle-driven arm", zh: "肌肉驱动的手臂" }, href: "/teach/ai-intro/tools/musclearm/", text: { en: "Move a simulated arm with four muscles that can only pull.", zh: "用四块只能拉、不能推的肌肉驱动一条模拟手臂。" } },
-  { title: { en: "MuJoCo physics simulation", zh: "MuJoCo 物理仿真" }, href: "/teach/ai-intro/tools/mujoco/", text: { en: "Drive a muscle arm, a humanoid, a dexterous hand and a biped robot.", zh: "控制带肌肉的手臂、人体、灵巧手和双足机器人。" } },
-  { title: { en: "How AI-text detectors score writing", zh: "AI 率检测是怎么算的" }, href: "/teach/ai-intro/tools/aidetect/", text: { en: "See why famous essays and formal writing can be scored as AI.", zh: "看名篇和规范的文字为什么会被判成 AI。" } },
-  { title: { en: "Invisible watermarks in images", zh: "图片里的隐形水印" }, href: "/teach/ai-intro/tools/imgwm/", text: { en: "Hide a message in a picture and see which edits remove it.", zh: "往图片里藏一句话，看哪些处理会把它抹掉。" } },
+  { title: { en: "Pose recognition practice", zh: "动作识别练习" }, href: "/teach/ai-intro/tools/pose/?c=sports", text: { en: "Skeleton tracking and a movement classifier that run entirely in your browser.", zh: "骨骼识别和动作分类，全部在浏览器里运行，画面不上传。" } },
+  { title: { en: "A muscle-driven arm", zh: "肌肉驱动的手臂" }, href: "/teach/ai-intro/tools/musclearm/?c=sports", text: { en: "Move a simulated arm with four muscles that can only pull.", zh: "用四块只能拉、不能推的肌肉驱动一条模拟手臂。" } },
+  { title: { en: "MuJoCo physics simulation", zh: "MuJoCo 物理仿真" }, href: "/teach/ai-intro/tools/mujoco/?c=sports", text: { en: "Drive a muscle arm, a humanoid, a dexterous hand and a biped robot.", zh: "控制带肌肉的手臂、人体、灵巧手和双足机器人。" } },
+  { title: { en: "How AI-text detectors score writing", zh: "AI 率检测是怎么算的" }, href: "/teach/ai-intro/tools/aidetect/?c=sports", text: { en: "See why famous essays and formal writing can be scored as AI.", zh: "看名篇和规范的文字为什么会被判成 AI。" } },
+  { title: { en: "Invisible watermarks in images", zh: "图片里的隐形水印" }, href: "/teach/ai-intro/tools/imgwm/?c=sports", text: { en: "Hide a message in a picture and see which edits remove it.", zh: "往图片里藏一句话，看哪些处理会把它抹掉。" } },
 ];
 
 const grading: { item: L; weight: string }[] = [
@@ -63,12 +63,11 @@ const grading: { item: L; weight: string }[] = [
   { item: { en: "Participation, including the in-class evidence tasks", zh: "课堂参与（含每次课的证据小任务）" }, weight: "10%" },
 ];
 
-const homeworks: { title: L; out: L; due: L; same: L; tasks: { item: L; pts: string }[]; submit: L }[] = [
+const homeworks: { title: L; out: L; due: L; tasks: { item: L; pts: string }[]; submit: L }[] = [
   {
     title: { en: "Homework 1. Record an AI getting it wrong", zh: "作业一　录下 AI 出错的过程" },
     out: { en: "After Session 1 (Dec 15)", zh: "第 1 次课后（12 月 15 日）" },
     due: { en: "Before Session 3 (Dec 22)", zh: "第 3 次课前（12 月 22 日）" },
-    same: { en: "Same as Assignment 1 of Introduction to AI, with questions from your own field.", zh: "与《人工智能概论》第 1 次作业相同，问题换成你自己专业里的。" },
     tasks: [
       { item: { en: "With DeepThink on, ask DeepSeek questions from your field until it gets one wrong. Record the screen for 1 to 3 minutes.", zh: "在 DeepSeek 打开“深度思考”后问你专业里的问题，直到它答错一题，录屏 1 到 3 分钟。" }, pts: "2" },
       { item: { en: "Show which sentence is wrong, using a textbook, guideline, rulebook or reliable news source.", zh: "用教材、指南、规则原文或权威媒体，指出它错在哪一句。" }, pts: "1" },
@@ -80,7 +79,6 @@ const homeworks: { title: L; out: L; due: L; same: L; tasks: { item: L; pts: str
     title: { en: "Homework 2. Fix the prompt so the AI gets it right", zh: "作业二　改提示词，让 AI 做对" },
     out: { en: "After Session 3 (Dec 22)", zh: "第 3 次课后（12 月 22 日）" },
     due: { en: "Dec 29", zh: "12 月 29 日前" },
-    same: { en: "Same as Assignment 5 of Introduction to AI.", zh: "与《人工智能概论》第 5 次作业相同。" },
     tasks: [
       { item: { en: "With DeepThink off, ask for an introduction to your sport in exactly 50 Chinese characters. Count them yourself and refine the prompt for at least three rounds.", zh: "关掉深度思考，让它写正好 50 个汉字的运动专项介绍，自己数字数，至少改 3 轮提示词。" }, pts: "2" },
       { item: { en: "Turn DeepThink on and try again. Explain, from next-word generation, why it miscounts.", zh: "打开深度思考再写一次，用“逐字生成”解释它为什么数不准。" }, pts: "1" },
@@ -125,7 +123,7 @@ export function SportsCourse() {
         <h2 id="about">{t({ en: "About this course", zh: "课程简介" })}</h2>
         <p>{t(course.summary)}</p>
         <p>{t(course.when)}</p>
-        <p>{t({ en: "The four sessions follow the same sequence as the undergraduate course ", zh: "四次课的主线与本科课程" })}<a href="/teach/ai-intro/">{t({ en: "Introduction to Artificial Intelligence", zh: "《人工智能概论》" })}</a>{t({ en: ", and every hands-on task uses the same four questions: what you conclude, how you checked, your evidence, and when the conclusion stops holding.", zh: "一致，每次的动手任务都用同样的四个问题来写：你的判断、你怎么检验的、你的证据、结论在什么情况下不成立。" })}</p>
+        <p>{t({ en: "Every hands-on task uses the same four questions: what you conclude, how you checked, your evidence, and when the conclusion stops holding.", zh: "每次的动手任务都用同样的四个问题来写：你的判断、你怎么检验的、你的证据、结论在什么情况下不成立。" })}</p>
       </section>
 
       <section aria-labelledby="schedule">
@@ -161,7 +159,6 @@ export function SportsCourse() {
         {homeworks.map((h) => (
           <div className="course-task" key={h.title.en}>
             <p className="course-task-title">{t(h.title)}<span className="course-task-note">{t(h.out)} · {t({ en: "due ", zh: "截止：" })}{t(h.due)}</span></p>
-            <p className="course-note">{t(h.same)}</p>
             <ol>
               {h.tasks.map((x) => <li key={x.item.en}>{t(x.item)}{t({ en: ` (${x.pts} points)`, zh: `（${x.pts} 分）` })}</li>)}
             </ol>

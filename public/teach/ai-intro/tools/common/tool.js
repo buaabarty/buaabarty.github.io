@@ -64,18 +64,26 @@
   var SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg>';
   var MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
 
+  // 从《体育与人工智能》课程页进来的（链接带 ?c=sports），页眉显示那门课，“全部练习”回到那门课的工具栏目；本标签页内保持。
+  var sports = false;
+  try {
+    if (new URLSearchParams(location.search).get('c') === 'sports') sessionStorage.setItem('course', 'sports');
+    sports = sessionStorage.getItem('course') === 'sports';
+  } catch (e) {}
+
   function renderBar() {
     var bar = document.querySelector('header.topbar[data-auto]');
     if (!bar) return;
     var b = document.body;
+    var back = sports ? '/teach/sports-ai/#tools' : (b.dataset.back || '../../#/tools');
     bar.innerHTML =
-      '<div><p class="eyebrow">' + t('燕山大学 · 人工智能概论', 'Yanshan University · Introduction to AI') + '</p>' +
+      '<div><p class="eyebrow">' + (sports ? t('燕山大学 · 体育与人工智能', 'Yanshan University · Sports and AI') : t('燕山大学 · 人工智能概论', 'Yanshan University · Introduction to AI')) + '</p>' +
       '<h1>' + t(b.dataset.titleZh || '', b.dataset.titleEn || '') + '</h1></div>' +
       '<div class="topbar-tools">' +
       '<div class="seg" role="group" aria-label="Language"><button type="button" data-l="zh" class="' + (lang === 'zh' ? 'on' : '') + '">中文</button>' +
       '<button type="button" data-l="en" class="' + (lang === 'en' ? 'on' : '') + '">EN</button></div>' +
       '<button type="button" class="icon-btn" id="themeBtn" aria-label="' + t(theme === 'dark' ? '切换到浅色' : '切换到深色', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode') + '">' + (theme === 'dark' ? SUN : MOON) + '</button>' +
-      '<a class="pill-link" href="' + (b.dataset.back || '../../#/tools') + '">' + t('全部练习', 'All tools') + '</a></div>';
+      '<a class="pill-link" href="' + back + '">' + t('全部练习', 'All tools') + '</a></div>';
     bar.querySelectorAll('[data-l]').forEach(function (btn) { btn.addEventListener('click', function () { setLang(btn.getAttribute('data-l')); }); });
     bar.querySelector('#themeBtn').addEventListener('click', function () { setTheme(theme === 'dark' ? 'light' : 'dark'); });
   }
