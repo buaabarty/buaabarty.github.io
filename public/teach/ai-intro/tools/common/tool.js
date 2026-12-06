@@ -110,6 +110,11 @@
     s.id = 'mapmyvisitors'; s.async = true;
     s.src = 'https://mapmyvisitors.com/map.js?d=w5sJvatzL3GJIwhotI1_Lx1_HbH6CVeNwqvVV0x4nsM&cl=ffffff&w=a';
     box.appendChild(s); document.body.appendChild(box);
+    // Cloudflare Web Analytics：大陆也能连上，补上 MapMyVisitors 记不到的访问。
+    var cf = document.createElement('script');
+    cf.type = 'module'; cf.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    cf.setAttribute('data-cf-beacon', '{"token": "0d14e31093854d898559a6c5d6d9427f"}');
+    document.body.appendChild(cf);
   }
   // 主页在另一个标签页切换语言或主题时同步
   window.addEventListener('storage', function (e) {
