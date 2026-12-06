@@ -4,7 +4,7 @@
 //
 // <state.json> is the running record kept on the `visitor-data` branch: a fixed baseline copied
 // from MapMyVisitors when the site switched over, plus Cloudflare page views per UTC day and country.
-// <public.json> is the small file the homepage reads. Needs CF_API_TOKEN and CF_ACCOUNT_ID.
+// <public.json> is the small file the homepage reads: a shading step per country and the countries seen in the last hour, no counts. Needs CF_API_TOKEN and CF_ACCOUNT_ID.
 // A failed query leaves the state as it was, so a Cloudflare outage never breaks a deploy.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
@@ -26,18 +26,20 @@ const state = existsSync(statePath) ? JSON.parse(readFileSync(statePath, "utf8")
 state.baseline = BASELINE;
 state.days ??= {};
 
-async function query() {
+// Minutes that count as "online now" on the map. The site is rebuilt hourly, so this is the last hour.
+const RECENT_MINUTES = 60;
+let recent = [];
+
+async function groups(filter, dimensions) {
   const { CF_API_TOKEN: token, CF_ACCOUNT_ID: account } = process.env;
   if (!token || !account) throw new Error("CF_API_TOKEN or CF_ACCOUNT_ID is not set");
-  const now = new Date();
-  const start = new Date(Math.max(Date.parse(BASELINE.since), Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - REFRESH_DAYS + 1)));
   const body = {
     query: `query ($account: String!, $filter: AccountRumPageloadEventsAdaptiveGroupsFilter_InputObject!) {
       viewer { accounts(filter: { accountTag: $account }) {
-        rumPageloadEventsAdaptiveGroups(limit: 5000, filter: $filter) { count dimensions { date countryName } }
+        rumPageloadEventsAdaptiveGroups(limit: 5000, filter: $filter) { count dimensions { ${dimensions} } }
       } }
     }`,
-    variables: { account, filter: { datetime_geq: start.toISOString(), datetime_leq: now.toISOString(), requestHost: HOST, bot: 0 } },
+    variables: { account, filter: { ...filter, requestHost: HOST, bot: 0 } },
   };
   const res = await fetch("https://api.cloudflare.com/client/v4/graphql", {
     method: "POST",
@@ -46,7 +48,14 @@ async function query() {
   });
   const json = await res.json();
   if (!res.ok || json.errors?.length) throw new Error(`Cloudflare query failed (${res.status}): ${JSON.stringify(json.errors ?? json).slice(0, 400)}`);
-  const rows = json.data.viewer.accounts[0]?.rumPageloadEventsAdaptiveGroups ?? [];
+  return json.data.viewer.accounts[0]?.rumPageloadEventsAdaptiveGroups ?? [];
+}
+const isPlace = (code) => /^[A-Z]{2}$/.test(code) && code !== "XX" && code !== "T1";
+
+async function query() {
+  const now = new Date();
+  const start = new Date(Math.max(Date.parse(BASELINE.since), Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - REFRESH_DAYS + 1)));
+  const rows = await groups({ datetime_geq: start.toISOString(), datetime_leq: now.toISOString() }, "date countryName");
   // Replace every day in the queried window, including days that now have no rows.
   for (let t = Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate()); t <= now.getTime(); t += 86400000) {
     state.days[new Date(t).toISOString().slice(0, 10)] = {};
@@ -58,6 +67,10 @@ async function query() {
   }
   state.updated = now.toISOString();
   console.log(`Cloudflare: ${rows.length} rows since ${start.toISOString()}`);
+
+  const last = await groups({ datetime_geq: new Date(now.getTime() - RECENT_MINUTES * 60000).toISOString(), datetime_leq: now.toISOString() }, "countryName");
+  recent = [...new Set(last.map((r) => r.dimensions.countryName).filter(isPlace))].sort();
+  console.log(`recent: ${recent.length} countries`);
 }
 
 try {
@@ -75,8 +88,15 @@ for (const day of Object.values(state.days)) {
     if (code !== "??" && code !== "XX" && code !== "T1") counts[code] = (counts[code] ?? 0) + n;
   }
 }
-const countries = Object.entries(counts).map(([code, count]) => ({ code, count })).sort((a, b) => b.count - a.count || a.code.localeCompare(b.code));
+// The homepage only gets a shading step per country, not the counts themselves.
+// A log scale, so one busy country does not flatten the rest.
+const LEVELS = 6;
+const max = Math.max(1, ...Object.values(counts));
+const levels = {};
+for (const [code, n] of Object.entries(counts).sort(([a], [b]) => a.localeCompare(b))) {
+  if (n > 0) levels[code] = Math.min(LEVELS - 1, Math.floor((Math.log(n + 1) / Math.log(max + 1)) * LEVELS));
+}
 
 writeFileSync(statePath, JSON.stringify(state, null, 1) + "\n");
-writeFileSync(publicPath, JSON.stringify({ updated: state.updated ?? BASELINE.since, from: BASELINE.from, total, countries }) + "\n");
-console.log(`total ${total}, ${countries.length} countries, top: ${countries.slice(0, 5).map((c) => `${c.code} ${c.count}`).join(", ")}`);
+writeFileSync(publicPath, JSON.stringify({ updated: state.updated ?? BASELINE.since, from: BASELINE.from, steps: LEVELS, levels, recent, recentMinutes: RECENT_MINUTES }) + "\n");
+console.log(`total ${total}, ${Object.keys(levels).length} countries`);

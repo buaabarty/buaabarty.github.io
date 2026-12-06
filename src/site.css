@@ -306,16 +306,17 @@ h2 { scroll-margin-top: 88px; }
 .pub { scroll-margin-top: 80px; }
 .pub:target { background: var(--accent-subtle); border-radius: 12px; margin: 0 -12px; padding-left: 12px; padding-right: 12px; }
 
-/* Visitor map: countries shaded on one blue ramp by page views, an orange circle sized by the same count.
+/* Visitor map: countries shaded on one blue ramp by page views, an orange dot where
+   someone visited in the last hour. No counts are shown.
    The ramp runs light to dark on the light theme and dark to light on the dark theme, so "more" always
    stands furthest from the page background. */
 :root {
-  --viz-0: #b7d3f6; --viz-1: #86b6ef; --viz-2: #5598e7; --viz-3: #2a78d6; --viz-4: #1c5cab; --viz-5: #104281;
   --viz-mark: #eb6834;
+  --viz-0: #b7d3f6; --viz-1: #86b6ef; --viz-2: #5598e7; --viz-3: #2a78d6; --viz-4: #1c5cab; --viz-5: #104281;
 }
 :root[data-theme="dark"] {
-  --viz-0: #104281; --viz-1: #1c5cab; --viz-2: #2a78d6; --viz-3: #5598e7; --viz-4: #86b6ef; --viz-5: #b7d3f6;
   --viz-mark: #d95926;
+  --viz-0: #104281; --viz-1: #1c5cab; --viz-2: #2a78d6; --viz-3: #5598e7; --viz-4: #86b6ef; --viz-5: #b7d3f6;
 }
 .visitors-summary { margin-bottom: 12px; }
 .visitors-map { display: block; width: 100%; height: auto; margin: 0 0 8px; }
@@ -326,23 +327,15 @@ h2 { scroll-margin-top: 88px; }
 .lv-3 { fill: var(--viz-3); background: var(--viz-3); }
 .lv-4 { fill: var(--viz-4); background: var(--viz-4); }
 .lv-5 { fill: var(--viz-5); background: var(--viz-5); }
-.visitors-marks circle { fill: var(--viz-mark); stroke: var(--background); stroke-width: 1.5; }
 .visitors-legend { display: flex; align-items: center; gap: 2px; margin: 0 0 16px; font-size: var(--text-xs, 12px); color: var(--text-secondary); }
 .visitors-legend i { width: 18px; height: 8px; }
 .visitors-legend span:first-child { margin-right: 6px; }
-.visitors-legend span:last-child { margin-left: 6px; }
-.visitors-top {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 0 24px;
-  margin: 0 0 12px;
-  padding: 0;
-  list-style: none;
-  font-size: var(--text-sm);
-}
-.visitors-top li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; color: var(--text-secondary); }
-.visitors-count { color: var(--foreground); font-variant-numeric: tabular-nums; }
-.visitors-note { margin: 0; font-size: var(--text-sm); color: var(--text-muted); }
+.visitors-legend i + span { margin-left: 6px; }
+.visitors-online circle { fill: var(--viz-mark); stroke: var(--background); stroke-width: 1.5; }
+.visitors-key { display: inline-flex; align-items: center; gap: 6px; margin-left: 20px; }
+.visitors-key b { width: 9px; height: 9px; border-radius: 50%; background: var(--viz-mark); }
+.visitors-legend { flex-wrap: wrap; row-gap: 4px; }
+.visitors-legend .visitors-note { margin-left: auto; color: var(--text-muted); }
 
 /* Students */
 
