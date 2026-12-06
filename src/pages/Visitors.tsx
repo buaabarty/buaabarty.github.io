@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import world from "@/content/world-dots.json";
 import { useLang, useT } from "@/i18n";
 
 // Written by scripts/fetch-visitors.mjs on every deploy: page views per country since `from`.
 type Data = { updated: string; from: string; total: number; countries: { code: string; count: number }[] };
 
-const points = world.points as unknown as Record<string, [number, number]>;
+// Built by scripts/gen-world-map.mjs: the land outline as one SVG path and a point for each country.
+type World = { width: number; height: number; land: string; points: Record<string, [number, number]> };
 const TOP = 9;
 
 const special: Record<string, { en: string; zh: string }> = {
@@ -14,20 +14,21 @@ const special: Record<string, { en: string; zh: string }> = {
   TW: { en: "Taiwan, China", zh: "中国台湾" },
 };
 
-/** World map of visitors: land as a grid of dots, one circle per country sized by page views. */
+/** World map of visitors: the land outline with one circle per country, sized by page views. */
 export function Visitors() {
   const t = useT();
   const { lang } = useLang();
   const [data, setData] = useState<Data | null>(null);
+  const [world, setWorld] = useState<World | null>(null);
 
   useEffect(() => {
-    fetch("/data/visitors.json")
-      .then((r) => (r.ok ? r.json() : null))
-      .then(setData)
-      .catch(() => {});
+    const get = (url: string) => fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    get("/data/visitors.json").then(setData);
+    get("/data/world-map.json").then(setWorld);
   }, []);
 
-  if (!data) return null;
+  if (!data || !world) return null;
+  const points = world.points;
 
   const names = new Intl.DisplayNames(lang === "zh" ? "zh-CN" : "en", { type: "region" });
   const name = (code: string) => {
@@ -51,9 +52,7 @@ export function Visitors() {
         })}
       </p>
       <svg className="visitors-map" viewBox={`0 0 ${world.width} ${world.height}`} role="img" aria-label={t({ en: "World map of visitors by country", zh: "各国家和地区访客分布图" })}>
-        <g className="visitors-land">
-          {(world.dots as number[][]).map(([x, y]) => <circle key={`${x},${y}`} cx={x} cy={y} r={1.3} />)}
-        </g>
+        <path className="visitors-land" d={world.land} />
         <g className="visitors-marks">
           {marks.map((c) => (
             <circle key={c.code} cx={points[c.code][0]} cy={points[c.code][1]} r={c.r}>

@@ -306,10 +306,10 @@ h2 { scroll-margin-top: 88px; }
 .pub { scroll-margin-top: 80px; }
 .pub:target { background: var(--accent-subtle); border-radius: 12px; margin: 0 -12px; padding-left: 12px; padding-right: 12px; }
 
-/* Visitor map: dotted land, one circle per country. Neutral colors only, blue stays for links. */
+/* Visitor map: land outline, one circle per country. Neutral colors only, blue stays for links. */
 .visitors-summary { margin-bottom: 12px; }
 .visitors-map { display: block; width: 100%; height: auto; margin: 0 0 16px; }
-.visitors-land circle { fill: var(--border-strong, var(--border)); }
+.visitors-land { fill: var(--border); stroke: var(--border-strong, var(--border)); stroke-width: .5; stroke-linejoin: round; }
 .visitors-marks circle { fill: var(--foreground); fill-opacity: .62; stroke: var(--background); stroke-width: 1; }
 .visitors-top {
   display: grid;
