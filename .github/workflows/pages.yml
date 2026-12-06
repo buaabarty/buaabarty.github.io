@@ -3,10 +3,14 @@ name: Deploy site
 on:
   push:
     branches: [main]
+  # Hourly, to refresh the visitor counts on the homepage.
+  schedule:
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:
-  contents: read
+  # Write access is for the visitor-data branch, which keeps the running visitor counts.
+  contents: write
   pages: write
   id-token: write
 
@@ -24,6 +28,29 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Refresh visitor counts
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+        run: |
+          set -e
+          state="$RUNNER_TEMP/visitors-state.json"
+          data="$RUNNER_TEMP/visitor-data"
+          if git fetch --depth 1 origin visitor-data; then
+            git worktree add -B visitor-data "$data" FETCH_HEAD
+            cp "$data/visitors.json" "$state"
+          else
+            git worktree add --detach "$data"
+            git -C "$data" checkout --orphan visitor-data
+            git -C "$data" rm -rfq .
+          fi
+          node scripts/fetch-visitors.mjs "$state" public/data/visitors.json
+          cp "$state" "$data/visitors.json"
+          git -C "$data" add visitors.json
+          if ! git -C "$data" diff --cached --quiet; then
+            git -C "$data" -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Update visitor counts"
+            git -C "$data" push origin visitor-data
+          fi
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:

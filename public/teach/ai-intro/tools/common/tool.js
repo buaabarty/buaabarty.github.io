@@ -100,17 +100,9 @@
     apply(); renderBar(); countVisit();
   });
 
-  // 访客统计：和主页用同一个 MapMyVisitors 计数，地图放在屏幕外，不影响页面。
+  // 访客统计：Cloudflare Web Analytics，大陆和海外都能连上。本地直接打开文件时不统计。
   function countVisit() {
-    if (location.protocol === 'file:' || document.getElementById('mapmyvisitors')) return;
-    var box = document.createElement('div');
-    box.setAttribute('aria-hidden', 'true');
-    box.style.cssText = 'position:absolute;left:-10000px;top:0;width:1px;height:1px;overflow:hidden';
-    var s = document.createElement('script');
-    s.id = 'mapmyvisitors'; s.async = true;
-    s.src = 'https://mapmyvisitors.com/map.js?d=w5sJvatzL3GJIwhotI1_Lx1_HbH6CVeNwqvVV0x4nsM&cl=ffffff&w=a';
-    box.appendChild(s); document.body.appendChild(box);
-    // Cloudflare Web Analytics：大陆也能连上，补上 MapMyVisitors 记不到的访问。
+    if (location.protocol === 'file:' || document.querySelector('script[data-cf-beacon]')) return;
     var cf = document.createElement('script');
     cf.type = 'module'; cf.src = 'https://static.cloudflareinsights.com/beacon.min.js';
     cf.setAttribute('data-cf-beacon', '{"token": "0d14e31093854d898559a6c5d6d9427f"}');

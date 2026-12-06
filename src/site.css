@@ -306,7 +306,23 @@ h2 { scroll-margin-top: 88px; }
 .pub { scroll-margin-top: 80px; }
 .pub:target { background: var(--accent-subtle); border-radius: 12px; margin: 0 -12px; padding-left: 12px; padding-right: 12px; }
 
-.visitors { width: 100%; max-width: 100%; min-height: 120px; overflow: hidden; }
+/* Visitor map: dotted land, one circle per country. Neutral colors only, blue stays for links. */
+.visitors-summary { margin-bottom: 12px; }
+.visitors-map { display: block; width: 100%; height: auto; margin: 0 0 16px; }
+.visitors-land circle { fill: var(--border-strong, var(--border)); }
+.visitors-marks circle { fill: var(--foreground); fill-opacity: .62; stroke: var(--background); stroke-width: 1; }
+.visitors-top {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0 24px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+.visitors-top li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; color: var(--text-secondary); }
+.visitors-count { color: var(--foreground); font-variant-numeric: tabular-nums; }
+.visitors-note { margin: 0; font-size: var(--text-sm); color: var(--text-muted); }
 
 /* Students */
 
