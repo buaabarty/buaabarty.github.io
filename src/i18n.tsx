@@ -10,7 +10,7 @@ function initialLang(): Lang {
     if (s === "en" || s === "zh") return s;
   } catch {}
   // The course pages follow the browser language, like the practice tools. The rest of the site defaults to English.
-  if (document.getElementById("root")?.dataset.page === "aiIntro" && navigator.language.toLowerCase().startsWith("zh")) return "zh";
+  if (["aiIntro", "sportsAi"].includes(document.getElementById("root")?.dataset.page ?? "") && navigator.language.toLowerCase().startsWith("zh")) return "zh";
   return "en";
 }
 

@@ -13,6 +13,12 @@ const courses: Entry[] = [
     roleHref: "/teach/ai-intro/",
     where: { en: "Yanshan University, instructor, undergraduate course", zh: "燕山大学，主讲教师，本科课程" },
   },
+  {
+    when: { en: "Fall 2026", zh: "2026 年秋季" },
+    role: { en: "Sports and Artificial Intelligence", zh: "体育与人工智能" },
+    roleHref: "/teach/sports-ai/",
+    where: { en: "Yanshan University, School of Physical Education, instructor, graduate course", zh: "燕山大学体育学院，主讲教师，研究生课程" },
+  },
 ];
 
 const appointments: Entry[] = [

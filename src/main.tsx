@@ -9,10 +9,11 @@ import { Publications } from "./pages/Publications";
 import { Teaching } from "./pages/Teaching";
 import { Team } from "./pages/Team";
 import { Course } from "./pages/ai-intro/Course";
+import { SportsCourse } from "./pages/sports-ai/Course";
 
 const root = document.getElementById("root")!;
 const page = (root.dataset.page ?? "home") as PageId;
-const Page = { home: Home, publications: Publications, teaching: Teaching, team: Team, aiIntro: Course }[page];
+const Page = { home: Home, publications: Publications, teaching: Teaching, team: Team, aiIntro: Course, sportsAi: SportsCourse }[page];
 
 createRoot(root).render(
   <StrictMode>
