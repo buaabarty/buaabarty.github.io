@@ -4,8 +4,10 @@ import { useLang, useT } from "@/i18n";
 // Written by scripts/fetch-visitors.mjs on every deploy: page views per country since `from`.
 type Data = { updated: string; from: string; total: number; countries: { code: string; count: number }[] };
 
-// Built by scripts/gen-world-map.mjs: the land outline as one SVG path and a point for each country.
-type World = { width: number; height: number; land: string; points: Record<string, [number, number]> };
+// Built by scripts/gen-world-map.mjs: one SVG path per country or region, plus a point for its circle.
+type World = { width: number; height: number; shapes: Record<string, string>; other: string; points: Record<string, [number, number]> };
+// Steps of the shading. A log scale, so one busy country does not flatten the rest.
+const LEVELS = 6;
 const TOP = 9;
 
 const special: Record<string, { en: string; zh: string }> = {
@@ -14,7 +16,7 @@ const special: Record<string, { en: string; zh: string }> = {
   TW: { en: "Taiwan, China", zh: "中国台湾" },
 };
 
-/** World map of visitors: the land outline with one circle per country, sized by page views. */
+/** World map of visitors: countries shaded by page views, with a circle sized by the same count. */
 export function Visitors() {
   const t = useT();
   const { lang } = useLang();
@@ -37,8 +39,11 @@ export function Visitors() {
   };
   const num = (n: number) => n.toLocaleString(lang === "zh" ? "zh-CN" : "en-US");
   const max = Math.max(1, ...data.countries.map((c) => c.count));
-  // Area follows the count. Draw big circles first so small ones stay on top.
-  const marks = data.countries.filter((c) => points[c.code]).map((c) => ({ ...c, r: 2.5 + 15 * Math.sqrt(c.count / max) }));
+  const count = Object.fromEntries(data.countries.map((c) => [c.code, c.count]));
+  const level = (n: number) => Math.min(LEVELS - 1, Math.floor((Math.log(n + 1) / Math.log(max + 1)) * LEVELS));
+  const label = (code: string) => `${name(code)}: ${num(count[code] ?? 0)}`;
+  // Area follows the count. Big circles are drawn first so small ones stay on top.
+  const marks = data.countries.filter((c) => points[c.code]).map((c) => ({ ...c, r: 2 + 11 * Math.sqrt(c.count / max) }));
   const since = new Date(data.from + "T00:00:00Z").toLocaleDateString(lang === "zh" ? "zh-CN" : "en-US", { year: "numeric", month: "short", timeZone: "UTC" });
   const updated = new Date(data.updated).toLocaleDateString(lang === "zh" ? "zh-CN" : "en-US", { year: "numeric", month: "short", day: "numeric" });
 
@@ -52,15 +57,25 @@ export function Visitors() {
         })}
       </p>
       <svg className="visitors-map" viewBox={`0 0 ${world.width} ${world.height}`} role="img" aria-label={t({ en: "World map of visitors by country", zh: "各国家和地区访客分布图" })}>
-        <path className="visitors-land" d={world.land} />
+        <path className="visitors-land" d={world.other} />
+        {Object.entries(world.shapes).map(([code, d]) => (
+          <path key={code} d={d} className={count[code] ? `visitors-land lv-${level(count[code])}` : "visitors-land"}>
+            <title>{label(code)}</title>
+          </path>
+        ))}
         <g className="visitors-marks">
           {marks.map((c) => (
             <circle key={c.code} cx={points[c.code][0]} cy={points[c.code][1]} r={c.r}>
-              <title>{`${name(c.code)}: ${num(c.count)}`}</title>
+              <title>{label(c.code)}</title>
             </circle>
           ))}
         </g>
       </svg>
+      <p className="visitors-legend" aria-hidden="true">
+        <span>{t({ en: "Fewer", zh: "少" })}</span>
+        {Array.from({ length: LEVELS }, (_, i) => <i key={i} className={`lv-${i}`} />)}
+        <span>{t({ en: "More", zh: "多" })}</span>
+      </p>
       <ol className="visitors-top">
         {data.countries.slice(0, TOP).map((c) => (
           <li key={c.code}>
