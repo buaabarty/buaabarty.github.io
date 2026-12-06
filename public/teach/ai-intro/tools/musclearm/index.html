@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>肌肉驱动的手臂</title>
+  <link rel="stylesheet" href="../common/tool.css">
+  <script src="../common/tool.js"></script>
+  <style>
+    .wrap { max-width: 1150px; margin: 0 auto; }
+    .g2 { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 12px; }
+    @media (max-width: 860px) { .g2 { grid-template-columns: 1fr; } }
+    .panel { border: 1px solid var(--border-subtle); border-radius: var(--radius-control); padding: 12px 14px; background: var(--surface); }
+    .panel h3 { font-family: var(--font-display); margin: 4px 0 6px; font-size: var(--text-base); }
+    .sl { display: grid; grid-template-columns: 7.2em 1fr 3.6em; gap: 6px; align-items: center; font-size: var(--text-sm); margin: 7px 0; }
+    .sl b { text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+    canvas { width: 100%; display: block; border-radius: var(--radius-control); background: var(--surface-muted); cursor: crosshair; }
+    .score { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+    .score div { border: 1px solid var(--border-subtle); border-radius: var(--radius-control); padding: 8px 10px; }
+    .score span { display: block; font-size: var(--text-sm); color: var(--text-secondary); }
+    .score strong { font-family: var(--font-display); font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+    label.ck { font-size: var(--text-sm); display: flex; gap: 6px; align-items: center; margin: 6px 0; }
+    .seg2 { display: flex; gap: 6px; }
+    .seg2 button { flex: 1; min-height: 34px; border-radius: var(--radius-pill); border: 1px solid var(--border-subtle); background: var(--surface); color: var(--text-secondary); cursor: pointer; font: inherit; }
+    .seg2 button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  </style>
+</head>
+<body data-title-zh="肌肉驱动的手臂" data-title-en="A Muscle-Driven Arm">
+  <main class="app-shell">
+    <div class="wrap">
+      <p class="hint" data-en="A simulated arm with two joints, moved by four muscles. A muscle can only pull, never push, so each joint needs a pair. Move the hand to the target with the four sliders, or let the controller do it and watch how it shares the work among the muscles.">一条有两个关节的模拟手臂，由四块肌肉拉动。肌肉只能拉、不能推，所以每个关节都要一对。用四个滑块把手送到目标点，或者交给控制器，看它怎样把力分给各块肌肉。</p>
+      <div class="g2">
+        <div>
+          <div class="panel">
+            <div class="seg2" role="group">
+              <button type="button" id="mManual" class="on" data-en="I control the muscles">我来控制肌肉</button>
+              <button type="button" id="mAuto" data-en="Controller">交给控制器</button>
+            </div>
+            <h3 style="margin-top:12px" data-en="Muscle activation">肌肉用力程度</h3>
+            <div class="sl"><span data-en="Front shoulder">三角肌前束</span><input type="range" id="a0" min="0" max="100" value="0"><b id="a0V"></b></div>
+            <div class="sl"><span data-en="Back shoulder">三角肌后束</span><input type="range" id="a1" min="0" max="100" value="0"><b id="a1V"></b></div>
+            <div class="sl"><span data-en="Biceps">肱二头肌</span><input type="range" id="a2" min="0" max="100" value="0"><b id="a2V"></b></div>
+            <div class="sl"><span data-en="Triceps">肱三头肌</span><input type="range" id="a3" min="0" max="100" value="0"><b id="a3V"></b></div>
+            <p class="hint" id="modeHint"></p>
+          </div>
+          <div class="panel" style="margin-top:10px">
+            <h3 data-en="Conditions">条件</h3>
+            <div class="sl"><span data-en="Co-contraction">肌肉绷紧</span><input type="range" id="cc" min="0" max="60" value="0"><b id="ccV"></b></div>
+            <label class="ck"><input type="checkbox" id="load"> <span data-en="Hold a 2 kg dumbbell">手里拿 2 千克的哑铃</span></label>
+            <div class="row">
+              <button type="button" id="push" data-en="Push the hand">推一下手</button>
+              <button type="button" id="relax" data-en="Relax all">全部放松</button>
+              <button type="button" id="newT" data-en="New target">换个目标</button>
+            </div>
+            <p class="hint" data-en="Click the picture to put the target somewhere else.">点击画面也可以把目标放到别处。</p>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <canvas id="cv" width="1000" height="640"></canvas>
+            <div class="score">
+              <div><span data-en="Distance to target">手到目标的距离</span><strong id="dist">-</strong></div>
+              <div><span data-en="Effort (sum of squared activation)">费力程度</span><strong id="effort">-</strong></div>
+              <div><span data-en="Shoulder / elbow angle">肩 / 肘角度</span><strong id="ang">-</strong></div>
+            </div>
+            <p class="hint" id="status"></p>
+          </div>
+          <div class="panel" style="margin-top:10px">
+            <h3 data-en="Try this">试试看</h3>
+            <ol class="hint" style="margin:0;padding-left:1.3em">
+              <li data-en="With all muscles relaxed the arm hangs down. Raise the hand to the target with the sliders alone. Which muscles did you need, and why do you need two at the shoulder?">全部放松时手臂垂下来。只用滑块把手抬到目标点：用到了哪几块肌肉？为什么肩膀要两块？</li>
+              <li data-en="Switch to the controller, then pick up the dumbbell. Which muscle works harder?">换成控制器，再拿起哑铃：哪块肌肉更费力了？</li>
+              <li data-en="Push the hand with co-contraction at 0, then at 50. When does the arm hold its place better, and what does it cost?">肌肉绷紧调到 0 和 50，各推一下手：哪种情况手臂更稳？代价是什么？</li>
+            </ol>
+            <p class="hint" data-en="A simplified planar model: upper arm and forearm 30 cm each, constant moment arms, force proportional to activation and reduced when a muscle is far from its best length. Real musculoskeletal simulators such as OpenSim and MyoSuite use dozens to hundreds of muscles with detailed paths.">这是简化的平面模型：上臂和前臂各 30 厘米，力臂固定，肌肉的力和用力程度成正比，肌肉拉得太长或缩得太短时力会变小。OpenSim、MyoSuite 这类真正的肌肉骨骼仿真器要用几十到几百块肌肉，并按真实路径缠绕在骨头上。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var C = function (n, d) { return (window.TOOL && TOOL.css(n)) || d; };
+  var T = function (zh, en) { return window.TOOL ? TOOL.t(zh, en) : zh; };
+  // 两节手臂：q1 肩角（0 = 垂直向下，逆时针为正，向前抬），q2 肘角（0 = 伸直，正 = 屈肘）
+  var L1 = 0.3, L2 = 0.3, M1 = 2.0, M2 = 1.5, G = 9.8, FMAX = 700, R = 0.03, B = 0.6, DT = 0.002;
+  var NAMES = [['三角肌前束', 'Front shoulder'], ['三角肌后束', 'Back shoulder'], ['肱二头肌', 'Biceps'], ['肱三头肌', 'Triceps']];
+  var st = { q1: 0.05, q2: 0.05, w1: 0, w2: 0 }, act = [0, 0, 0, 0], force = [0, 0, 0, 0], auto = false, target = { x: 0.32, y: 0.12 }, effortAvg = 0;
+  function mLoad() { return $('load').checked ? 2 : 0; }
+  // 肌肉长度系数：偏离最佳长度时出力下降（高斯形），最佳长度对应关节中间位置
+  function fl(len) { return Math.exp(-Math.pow(len, 2) / 0.9); }
+  function muscleLens(q1, q2) { return [q1 - 1.2, 1.2 - q1, q2 - 1.2, 1.2 - q2]; }  // 粗略：前束在肩前抬时变短
+  // 肌肉缩短得越快，出力越小（力—速度关系），所以两块肌肉同时用力时关节更“硬”、更不容易被推动
+  function fv(i) { var w = i < 2 ? st.w1 : st.w2, v = (i % 2 === 0) ? w : -w; return Math.max(0, Math.min(1.8, 1 - 0.8 * v)); }
+  function cap(i, Ls) { return R * FMAX * fl(Ls[i]) * fv(i); }
+  function torques() {
+    var Ls = muscleLens(st.q1, st.q2);
+    for (var i = 0; i < 4; i++) force[i] = act[i] * FMAX * fl(Ls[i]) * fv(i);
+    return [R * (force[0] - force[1]), R * (force[2] - force[3])];
+  }
+  function hand(q1, q2) {
+    var x1 = L1 * Math.sin(q1), y1 = -L1 * Math.cos(q1);
+    return { ex: x1, ey: y1, x: x1 + L2 * Math.sin(q1 + q2), y: y1 - L2 * Math.cos(q1 + q2) };
+  }
+  function ik(x, y) {
+    var d2 = x * x + y * y, c = (d2 - L1 * L1 - L2 * L2) / (2 * L1 * L2);
+    c = Math.max(-1, Math.min(1, c));
+    var q2 = Math.acos(c);  // 肘只往一个方向弯
+    var phi = Math.atan2(x, -y), psi = Math.atan2(L2 * Math.sin(q2), L1 + L2 * Math.cos(q2));
+    return [phi - psi, q2];
+  }
+  // 两连杆动力学（质量集中在各段中点，负重加在手上）
+  function step(tau) {
+    var ml = mLoad(), c2 = Math.cos(st.q2), s2 = Math.sin(st.q2);
+    var lc1 = L1 / 2, lc2 = L2 / 2, I1 = M1 * L1 * L1 / 12, I2 = M2 * L2 * L2 / 12;
+    var m2e = M2, a = I1 + I2 + M1 * lc1 * lc1 + m2e * (L1 * L1 + lc2 * lc2 + 2 * L1 * lc2 * c2) + ml * (L1 * L1 + L2 * L2 + 2 * L1 * L2 * c2);
+    var b = I2 + m2e * (lc2 * lc2 + L1 * lc2 * c2) + ml * (L2 * L2 + L1 * L2 * c2);
+    var d = I2 + m2e * lc2 * lc2 + ml * L2 * L2;
+    var h = -(m2e * L1 * lc2 + ml * L1 * L2) * s2;
+    var c1v = h * st.w2 * st.w2 + 2 * h * st.w1 * st.w2, c2v = -h * st.w1 * st.w1;
+    var g1 = (M1 * lc1 + m2e * L1 + ml * L1) * G * Math.sin(st.q1) + (m2e * lc2 + ml * L2) * G * Math.sin(st.q1 + st.q2);
+    var g2 = (m2e * lc2 + ml * L2) * G * Math.sin(st.q1 + st.q2);
+    var t1 = tau[0] - c1v - g1 - B * st.w1, t2 = tau[1] - c2v - g2 - B * st.w2;
+    // 关节限位：肩 -0.8..2.6，肘 0..2.6
+    if (st.q2 < 0) t2 += -400 * st.q2 - 8 * st.w2;
+    if (st.q2 > 2.6) t2 += -400 * (st.q2 - 2.6) - 8 * st.w2;
+    if (st.q1 < -0.8) t1 += -400 * (st.q1 + 0.8) - 8 * st.w1;
+    if (st.q1 > 2.6) t1 += -400 * (st.q1 - 2.6) - 8 * st.w1;
+    var det = a * d - b * b, ac1 = (d * t1 - b * t2) / det, ac2 = (-b * t1 + a * t2) / det;
+    st.w1 += ac1 * DT; st.w2 += ac2 * DT; st.q1 += st.w1 * DT; st.q2 += st.w2 * DT;
+    return { a: a, b: b, d: d, g1: g1, g2: g2 };
+  }
+  var dyn = null;
+  function controller() {
+    var g = ik(target.x, target.y), cc = +$('cc').value / 100;
+    var ml = mLoad();
+    var g1 = (M1 * L1 / 2 + M2 * L1 + ml * L1) * G * Math.sin(st.q1) + (M2 * L2 / 2 + ml * L2) * G * Math.sin(st.q1 + st.q2);
+    var g2 = (M2 * L2 / 2 + ml * L2) * G * Math.sin(st.q1 + st.q2);
+    var kp = 15, kd = 2;
+    var t1 = g1 + kp * (g[0] - st.q1) - kd * st.w1, t2 = g2 + kp * (g[1] - st.q2) - kd * st.w2;
+    var Ls = muscleLens(st.q1, st.q2), need = [t1, t2];
+    for (var j = 0; j < 2; j++) {
+      var cF = cap(2 * j, Ls), cE = cap(2 * j + 1, Ls);
+      var rem = need[j] - cc * (cF - cE), aF = cc, aE = cc;   // 先扣掉“绷紧”本身带来的净力矩
+      if (rem > 0) aF += rem / Math.max(cF, 1e-6); else aE += -rem / Math.max(cE, 1e-6);
+      act[2 * j] = Math.min(1, aF); act[2 * j + 1] = Math.min(1, aE);
+    }
+    for (var i = 0; i < 4; i++) { $('a' + i).value = Math.round(act[i] * 100); }
+  }
+  // 绘图
+  var cv = $('cv'), cx = cv.getContext('2d'), SC = 900, OX = 430, OY = 210;
+  function P(x, y) { return [OX + x * SC, OY - y * SC]; }
+  function draw() {
+    var W = cv.width, H = cv.height;
+    cx.clearRect(0, 0, W, H); cx.fillStyle = C('--surface', '#fff'); cx.fillRect(0, 0, W, H);
+    var ink = C('--foreground', '#222'), sub = C('--text-secondary', '#666'), red = C('--danger', '#c0392b');
+    // 躯干
+    cx.fillStyle = C('--surface-muted', '#eee'); cx.fillRect(OX - 150, OY - 60, 130, 420);
+    cx.strokeStyle = C('--border-strong', '#bbb'); cx.strokeRect(OX - 150, OY - 60, 130, 420);
+    var h = hand(st.q1, st.q2), S = P(0, 0), E = P(h.ex, h.ey), Hd = P(h.x, h.y);
+    // 目标
+    var Tg = P(target.x, target.y);
+    cx.strokeStyle = C('--c-target', '#d0506e'); cx.lineWidth = 3; cx.beginPath(); cx.arc(Tg[0], Tg[1], 18, 0, 7); cx.stroke();
+    cx.beginPath(); cx.moveTo(Tg[0] - 26, Tg[1]); cx.lineTo(Tg[0] + 26, Tg[1]); cx.moveTo(Tg[0], Tg[1] - 26); cx.lineTo(Tg[0], Tg[1] + 26); cx.stroke();
+    // 肌肉：起点、止点（只为示意）
+    var u1 = [Math.sin(st.q1), -Math.cos(st.q1)], n1 = [Math.cos(st.q1), Math.sin(st.q1)];
+    var u2 = [Math.sin(st.q1 + st.q2), -Math.cos(st.q1 + st.q2)], n2 = [Math.cos(st.q1 + st.q2), Math.sin(st.q1 + st.q2)];
+    var pts = [
+      [P(0.03, 0.05), P(u1[0] * 0.12 + n1[0] * 0.025, u1[1] * 0.12 + n1[1] * 0.025)],
+      [P(-0.05, 0.03), P(u1[0] * 0.12 - n1[0] * 0.025, u1[1] * 0.12 - n1[1] * 0.025)],
+      [P(u1[0] * 0.05 + n1[0] * 0.03, u1[1] * 0.05 + n1[1] * 0.03), P(h.ex + u2[0] * 0.06 + n2[0] * 0.02, h.ey + u2[1] * 0.06 + n2[1] * 0.02)],
+      [P(u1[0] * 0.05 - n1[0] * 0.03, u1[1] * 0.05 - n1[1] * 0.03), P(h.ex - u2[0] * 0.03 - n2[0] * 0.02, h.ey - u2[1] * 0.03 - n2[1] * 0.02)]
+    ];
+    pts.forEach(function (p, i) {
+      cx.strokeStyle = 'rgba(200,40,40,' + (0.18 + 0.82 * act[i]) + ')';
+      cx.lineWidth = 6 + 16 * act[i]; cx.lineCap = 'round';
+      cx.beginPath(); cx.moveTo(p[0][0], p[0][1]); cx.lineTo(p[1][0], p[1][1]); cx.stroke();
+    });
+    // 骨头
+    cx.strokeStyle = ink; cx.lineWidth = 12; cx.lineCap = 'round';
+    cx.beginPath(); cx.moveTo(S[0], S[1]); cx.lineTo(E[0], E[1]); cx.lineTo(Hd[0], Hd[1]); cx.stroke();
+    [S, E].forEach(function (q) { cx.fillStyle = C('--surface', '#fff'); cx.beginPath(); cx.arc(q[0], q[1], 9, 0, 7); cx.fill(); cx.lineWidth = 3; cx.strokeStyle = ink; cx.stroke(); });
+    cx.fillStyle = ink; cx.beginPath(); cx.arc(Hd[0], Hd[1], 14, 0, 7); cx.fill();
+    if (mLoad()) { cx.fillStyle = sub; cx.fillRect(Hd[0] - 32, Hd[1] - 9, 64, 18); cx.fillRect(Hd[0] - 36, Hd[1] - 20, 12, 40); cx.fillRect(Hd[0] + 24, Hd[1] - 20, 12, 40); }
+    // 肌肉力柱状图
+    var bx = 690, by = 400;
+    cx.font = '22px sans-serif'; cx.textAlign = 'left'; cx.fillStyle = sub;
+    cx.fillText(T('肌肉拉力（牛）', 'Muscle force (N)'), bx, by - 10);
+    NAMES.forEach(function (n, i) {
+      var y = by + 12 + i * 52, w = 260 * force[i] / FMAX;
+      cx.fillStyle = sub; cx.fillText(T(n[0], n[1]), bx, y + 20);
+      cx.fillStyle = 'rgba(200,40,40,' + (0.25 + 0.75 * act[i]) + ')'; cx.fillRect(bx, y + 28, Math.max(2, w), 14);
+      cx.fillStyle = ink; cx.fillText(Math.round(force[i]), bx + Math.max(2, w) + 8, y + 42);
+    });
+    var dd = Math.hypot(h.x - target.x, h.y - target.y);
+    $('dist').textContent = (dd * 100).toFixed(1) + T(' 厘米', ' cm');
+    $('effort').textContent = effortAvg.toFixed(2);
+    $('ang').textContent = Math.round(st.q1 * 180 / Math.PI) + '° / ' + Math.round(st.q2 * 180 / Math.PI) + '°';
+    $('status').textContent = dd < 0.02 ? T('手到达目标了。', 'The hand is on the target.') : '';
+  }
+  function readSliders() { for (var i = 0; i < 4; i++) { act[i] = +$('a' + i).value / 100; $('a' + i + 'V').textContent = $('a' + i).value + '%'; } }
+  function tick() {
+    for (var k = 0; k < 8; k++) {
+      if (auto) controller(); else { readSliders(); var cc = +$('cc').value / 100; for (var i = 0; i < 4; i++) act[i] = Math.min(1, act[i] + cc); }
+      dyn = step(torques());
+    }
+    for (var j = 0; j < 4; j++) $('a' + j + 'V').textContent = Math.round(act[j] * 100) + '%';
+    var e = act.reduce(function (s, a) { return s + a * a; }, 0);
+    effortAvg = effortAvg * 0.9 + e * 0.1;
+    draw();
+  }
+  function loop() { tick(); requestAnimationFrame(loop); }
+  window.ARM = { tick: function (n) { for (var i = 0; i < (n || 1); i++) tick(); return st; } };  // 供调试
+  function setMode(a) {
+    auto = a;
+    $('mAuto').classList.toggle('on', a); $('mManual').classList.toggle('on', !a);
+    for (var i = 0; i < 4; i++) $('a' + i).disabled = a;
+    $('modeHint').textContent = a
+      ? T('控制器先算出两个关节各需要多大的力矩（抵消重力，再朝目标纠偏），再把力矩分给对应的肌肉：要往前转就让屈肌用力，往回转就让伸肌用力。', 'The controller first works out the torque each joint needs (to hold against gravity and move toward the target), then hands it to the matching muscle: the flexor to turn one way, the extensor to turn back.')
+      : T('拖动滑块，手臂会按物理规律动起来。注意重力一直往下拉。', 'Drag the sliders and the arm moves under physics. Gravity keeps pulling it down.');
+  }
+  function randTarget() {
+    var ang = -0.4 + Math.random() * 2.4, r = 0.25 + Math.random() * 0.3;
+    target = { x: Math.abs(Math.sin(ang) * r) + 0.05, y: -Math.cos(ang) * r };
+  }
+  cv.addEventListener('click', function (e) {
+    var rc = cv.getBoundingClientRect(), x = (e.clientX - rc.left) * cv.width / rc.width, y = (e.clientY - rc.top) * cv.height / rc.height;
+    var tx = (x - OX) / SC, ty = (OY - y) / SC, d = Math.hypot(tx, ty);
+    if (d > L1 + L2 - 0.01) { tx *= (L1 + L2 - 0.01) / d; ty *= (L1 + L2 - 0.01) / d; }
+    target = { x: tx, y: ty };
+  });
+  $('mManual').onclick = function () { setMode(false); };
+  $('mAuto').onclick = function () { setMode(true); };
+  $('push').onclick = function () { st.w1 += 6 * (Math.random() < 0.5 ? -1 : 1); st.w2 += 6 * (Math.random() < 0.5 ? -1 : 1); };
+  $('relax').onclick = function () { setMode(false); for (var i = 0; i < 4; i++) $('a' + i).value = 0; $('cc').value = 0; $('ccV').textContent = '0%'; };
+  $('newT').onclick = randTarget;
+  $('cc').oninput = function () { $('ccV').textContent = $('cc').value + '%'; };
+  if (window.TOOL && TOOL.onLang) TOOL.onLang(function () { setMode(auto); });
+  $('cc').oninput(); setMode(false); readSliders(); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

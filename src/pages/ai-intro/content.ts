@@ -85,7 +85,7 @@ export const scheduleEvents: Record<number, { hw: number; kind: "out" | "due" }[
 };
 type Row = { item: L; points: string; look: L };
 
-export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab" | "cnntrain" | "tokenizer" | "embedding" | "embed3d" | "attention" | "llmviz" | "kvcache" | "latent" | "gan" | "style" | "realfake" | "chimera" | "tts" | "asr" | "llmvisualized" | "archcompare" | "flowagent" | "longtask" | "sim2real" | "simguide";
+export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab" | "cnntrain" | "tokenizer" | "embedding" | "embed3d" | "attention" | "llmviz" | "kvcache" | "latent" | "gan" | "style" | "realfake" | "chimera" | "tts" | "asr" | "llmvisualized" | "archcompare" | "flowagent" | "longtask" | "sim2real" | "simguide" | "musclearm";
 /** Every lecture has at least one tool. `lecture` is the lecture it belongs to. */
 export const tools: { id: ToolId; lecture: number; href: string; title: L; text: L }[] = [
   {
@@ -446,6 +446,16 @@ export const tools: { id: ToolId; lecture: number; href: string; title: L; text:
     text: {
       en: "Plan a route for a robot car and design how it follows the route, tune it in simulation, then test it in a “real world” with weak motors, slipping wheels and late sensor readings. A minimal physics engine shows what goes wrong when the time step is too large.",
       zh: "给小车规划路线、设计跟踪策略，在仿真里调好，再放到电机偏弱、轮子打滑、读数晚到的“真实世界”里测试；再用一个最小物理引擎，看时间步长太大会出什么错。",
+    },
+  },
+  {
+    id: "musclearm",
+    lecture: 7,
+    href: "/teach/ai-intro/tools/musclearm/",
+    title: { en: "A muscle-driven arm", zh: "肌肉驱动的手臂" },
+    text: {
+      en: "A simulated arm moved by four muscles that can only pull. Bring the hand to a target with the sliders, then let a controller share the work among the muscles, pick up a dumbbell, and see how tensing both sides of a joint makes the arm harder to push.",
+      zh: "一条由四块肌肉拉动的模拟手臂，肌肉只能拉不能推。先用滑块把手送到目标点，再交给控制器分配各块肌肉的力；拿起哑铃，或者让关节两侧的肌肉同时绷紧，看手臂被推时稳不稳。",
     },
   },
   {
