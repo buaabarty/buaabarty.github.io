@@ -59,8 +59,35 @@ const tools: { title: L; href: string; text: L }[] = [
 
 const grading: { item: L; weight: string }[] = [
   { item: { en: "Exam: individual final proposal", zh: "考试：个人结课提案" }, weight: "50%" },
-  { item: { en: "Four in-class evidence tasks", zh: "4 次课堂证据小任务" }, weight: "40%" },
-  { item: { en: "Participation", zh: "课堂参与" }, weight: "10%" },
+  { item: { en: "Two homework assignments", zh: "两次课后作业" }, weight: "40%" },
+  { item: { en: "Participation, including the in-class evidence tasks", zh: "课堂参与（含每次课的证据小任务）" }, weight: "10%" },
+];
+
+const homeworks: { title: L; out: L; due: L; same: L; tasks: { item: L; pts: string }[]; submit: L }[] = [
+  {
+    title: { en: "Homework 1. Record an AI getting it wrong", zh: "作业一　录下 AI 出错的过程" },
+    out: { en: "After Session 1 (Dec 15)", zh: "第 1 次课后（12 月 15 日）" },
+    due: { en: "Before Session 3 (Dec 22)", zh: "第 3 次课前（12 月 22 日）" },
+    same: { en: "Same as Assignment 1 of Introduction to AI, with questions from your own field.", zh: "与《人工智能概论》第 1 次作业相同，问题换成你自己专业里的。" },
+    tasks: [
+      { item: { en: "With DeepThink on, ask DeepSeek questions from your field until it gets one wrong. Record the screen for 1 to 3 minutes.", zh: "在 DeepSeek 打开“深度思考”后问你专业里的问题，直到它答错一题，录屏 1 到 3 分钟。" }, pts: "2" },
+      { item: { en: "Show which sentence is wrong, using a textbook, guideline, rulebook or reliable news source.", zh: "用教材、指南、规则原文或权威媒体，指出它错在哪一句。" }, pts: "1" },
+      { item: { en: "Ask again in a new chat and in another chatbot. Ask it why it was wrong and judge whether the explanation holds.", zh: "新开对话再问一次，再换一个 AI 问同一题；让它解释为什么错，判断解释是否可信。" }, pts: "2" },
+    ],
+    submit: { en: "Video, source screenshot, two chat links, and an analysis of at most 200 characters. Keep this question for Homework 2.", zh: "视频、来源截图、两段对话链接和不超过 200 字的分析。这道错题请留好，作业二还要用。" },
+  },
+  {
+    title: { en: "Homework 2. Fix the prompt so the AI gets it right", zh: "作业二　改提示词，让 AI 做对" },
+    out: { en: "After Session 3 (Dec 22)", zh: "第 3 次课后（12 月 22 日）" },
+    due: { en: "Dec 29", zh: "12 月 29 日前" },
+    same: { en: "Same as Assignment 5 of Introduction to AI.", zh: "与《人工智能概论》第 5 次作业相同。" },
+    tasks: [
+      { item: { en: "With DeepThink off, ask for an introduction to your sport in exactly 50 Chinese characters. Count them yourself and refine the prompt for at least three rounds.", zh: "关掉深度思考，让它写正好 50 个汉字的运动专项介绍，自己数字数，至少改 3 轮提示词。" }, pts: "2" },
+      { item: { en: "Turn DeepThink on and try again. Explain, from next-word generation, why it miscounts.", zh: "打开深度思考再写一次，用“逐字生成”解释它为什么数不准。" }, pts: "1" },
+      { item: { en: "Take the question it got wrong in Homework 1 and refine the prompt for at least three rounds until it is right, without writing the answer into the prompt.", zh: "拿出作业一的错题，改提示词至少 3 轮让它答对，提示词里不能直接写答案。" }, pts: "2" },
+    ],
+    submit: { en: "Each round's prompt and result, chat links, and your analysis. If it never gets it right, say whether this kind of error needs sources, web search, or a human check; that loses no points.", zh: "每轮的提示词与结果、对话链接和分析。改不好也照实写，说明这类错要靠给资料、联网，还是只能由人核查，不扣分。" },
+  },
 ];
 
 const proposal: { item: L; points: string; look: L }[] = [
@@ -126,6 +153,21 @@ export function SportsCourse() {
             ))}
           </tbody>
         </table>
+      </section>
+
+      <section aria-labelledby="homework">
+        <h2 id="homework">{t({ en: "Homework", zh: "课后作业" })}</h2>
+        <p>{t({ en: "Each assignment is scored out of 5 on three tasks and counts for 20% of the grade. You may use AI for ideas and explanations; counts, screenshots and analysis must be your own.", zh: "每次作业满分 5 分（三项任务按 2、1、2 分），各占总评 20%。可以用 AI 找思路、解释概念；字数、截图和分析须是你自己的。" })}</p>
+        {homeworks.map((h) => (
+          <div className="course-task" key={h.title.en}>
+            <p className="course-task-title">{t(h.title)}<span className="course-task-note">{t(h.out)} · {t({ en: "due ", zh: "截止：" })}{t(h.due)}</span></p>
+            <p className="course-note">{t(h.same)}</p>
+            <ol>
+              {h.tasks.map((x) => <li key={x.item.en}>{t(x.item)}{t({ en: ` (${x.pts} points)`, zh: `（${x.pts} 分）` })}</li>)}
+            </ol>
+            <p className="course-note">{t({ en: "Submit: ", zh: "提交：" })}{t(h.submit)}</p>
+          </div>
+        ))}
       </section>
 
       <section aria-labelledby="tools">
