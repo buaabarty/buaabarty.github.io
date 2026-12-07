@@ -33,10 +33,17 @@
 
   // ---------- 地图 ----------
   var on = E.cats.map(function () { return true; }), selected = ix['猫'];
+  function mapXY(i) { var W = 760, H = 560, pad = 28; return [pad + E.xy[i][0] * (W - 2 * pad), pad + (1 - E.xy[i][1]) * (H - 2 * pad)]; }
   function drawMap() {
-    var svg = $('map'), W = 760, H = 560, pad = 28, html = '';
+    var svg = $('map'), html = '';
+    // 选中词到它真正的 5 个最近邻画细线：地图上隔得远的近邻（如 中国—北京）也能看出来
+    var s0 = mapXY(selected);
+    nearest(vec(selected), [selected], 5).forEach(function (p) {
+      var q = mapXY(p[0]);
+      html += '<line x1="' + s0[0].toFixed(1) + '" y1="' + s0[1].toFixed(1) + '" x2="' + q[0].toFixed(1) + '" y2="' + q[1].toFixed(1) + '" stroke="#A67C52" stroke-width="1.5" stroke-dasharray="4 3" opacity=".8"/>';
+    });
     E.words.forEach(function (w, i) {
-      var x = pad + E.xy[i][0] * (W - 2 * pad), y = pad + (1 - E.xy[i][1]) * (H - 2 * pad);
+      var xy = mapXY(i), x = xy[0], y = xy[1];
       var cls = (on[E.cat[i]] ? '' : 'dim') + (i === selected ? ' sel' : '');
       html += '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="middle" dominant-baseline="middle" fill="' + COL[E.cat[i]] + '" class="' + cls + '" data-i="' + i + '">' + esc(w) + '</text>';
     });
@@ -105,7 +112,72 @@
   $('calc').onclick = calc;
   ['a', 'b', 'c'].forEach(function (k) { $(k).addEventListener('keydown', function (e) { if (e.key === 'Enter') calc(); }); });
 
-  drawLegend(); drawMap(); showNb();
+  // ---------- 同一种关系，同一个方向 ----------
+  // 横轴＝各对“前→后”差向量的平均方向，纵轴＝去掉横轴后差别最大的方向（主成分），都用完整的 1024 维计算
+  var RELS = {
+    capital: [['中国', '北京'], ['日本', '东京'], ['韩国', '首尔'], ['法国', '巴黎'], ['英国', '伦敦'], ['德国', '柏林'], ['意大利', '罗马'], ['俄罗斯', '莫斯科'], ['美国', '华盛顿'], ['加拿大', '渥太华'], ['澳大利亚', '堪培拉'], ['印度', '新德里'], ['巴西', '巴西利亚'], ['西班牙', '马德里']],
+    gender: [['国王', '女王'], ['王子', '公主'], ['皇帝', '皇后'], ['男人', '女人'], ['男孩', '女孩'], ['父亲', '母亲'], ['儿子', '女儿'], ['哥哥', '姐姐'], ['弟弟', '妹妹'], ['丈夫', '妻子'], ['爷爷', '奶奶'], ['叔叔', '阿姨'], ['先生', '女士']]
+  };
+  var relKind = 'capital';
+  function drawRel() {
+    var pairs = RELS[relKind].filter(function (p) { return ix[p[0]] !== undefined && ix[p[1]] !== undefined; });
+    var k, i;
+    // 每对词的差向量（后一个词－前一个词），把所有箭头的起点挪到同一点
+    var dif = pairs.map(function (p) { var a = vec(ix[p[0]]), b = vec(ix[p[1]]), r = new Float32Array(D); for (k = 0; k < D; k++) r[k] = b[k] - a[k]; return r; });
+    var ax = new Float32Array(D);
+    dif.forEach(function (d) { for (k = 0; k < D; k++) ax[k] += d[k]; });
+    var nx = Math.sqrt(dot(ax, ax)); for (k = 0; k < D; k++) ax[k] /= nx;
+    // 纵轴：这些词（去掉均值后）在与横轴正交的方向上差别最大的方向，即主成分（幂迭代）
+    var ids = []; pairs.forEach(function (p) { ids.push(ix[p[0]], ix[p[1]]); });
+    var m = new Float32Array(D);
+    ids.forEach(function (id) { var v = vec(id); for (k = 0; k < D; k++) m[k] += v[k] / ids.length; });
+    var X = ids.map(function (id) { var v = vec(id), r = new Float32Array(D); for (k = 0; k < D; k++) r[k] = v[k] - m[k]; return r; });
+    var ay = new Float32Array(D); for (k = 0; k < D; k++) ay[k] = Math.sin(k + 1);
+    for (var it = 0; it < 120; it++) {
+      var w = new Float32Array(D);
+      X.forEach(function (x) { var s = dot(x, ay); for (k = 0; k < D; k++) w[k] += x[k] * s; });
+      var dd = dot(w, ax); for (k = 0; k < D; k++) w[k] -= dd * ax[k];
+      var nw = Math.sqrt(dot(w, w)) || 1; for (k = 0; k < D; k++) ay[k] = w[k] / nw;
+    }
+    var pts = dif.map(function (d) { return [dot(d, ax), dot(d, ay)]; });
+    // 横纵同一比例尺，箭头的长短和角度都按真实比例画
+    var W = 760, H = 400, ox = 40, oy = H / 2, labW = 190;
+    var mx = Math.max.apply(null, pts.map(function (p) { return p[0]; }));
+    var my = Math.max.apply(null, pts.map(function (p) { return Math.abs(p[1]); })) || 1;
+    var s = Math.min((W - ox - labW - 30) / mx, (H / 2 - 16) / my);
+    var tips = pts.map(function (p) { return [ox + p[0] * s, oy - p[1] * s]; });
+    var col = '#A67C52';
+    var html = '<defs><marker id="ahrel" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="' + col + '"/></marker></defs>';
+    html += '<line x1="' + ox + '" y1="' + oy + '" x2="' + (W - labW) + '" y2="' + oy + '" stroke="var(--border)" stroke-width="1" stroke-dasharray="4 4"/>';
+    tips.forEach(function (t) { html += '<line x1="' + ox + '" y1="' + oy + '" x2="' + t[0].toFixed(1) + '" y2="' + t[1].toFixed(1) + '" stroke="' + col + '" stroke-width="1.8" opacity=".8" marker-end="url(#ahrel)"/>'; });
+    // 标签排成一列放在箭头右侧，用细线连到箭头尖
+    var tx = Math.max.apply(null, tips.map(function (t) { return t[0]; })) + 36;
+    var labs = tips.map(function (t, j) { return { j: j, y: t[1] }; }).sort(function (a, b) { return a.y - b.y; });
+    for (var r = 0; r < 80; r++) {
+      for (var j = 1; j < labs.length; j++) { var gap = labs[j].y - labs[j - 1].y; if (gap < 19) { var mv = (19 - gap) / 2; labs[j].y += mv; labs[j - 1].y -= mv; } }
+      labs.forEach(function (o) { o.y = Math.max(10, Math.min(H - 10, o.y)); });
+    }
+    labs.forEach(function (o) {
+      var t = tips[o.j], p = pairs[o.j];
+      html += '<line x1="' + (t[0] + 4).toFixed(1) + '" y1="' + t[1].toFixed(1) + '" x2="' + (tx - 4).toFixed(1) + '" y2="' + o.y.toFixed(1) + '" stroke="var(--border)" stroke-width="1"/>';
+      html += '<text x="' + tx.toFixed(1) + '" y="' + o.y.toFixed(1) + '" dominant-baseline="middle"><tspan fill="' + COL[E.cat[ix[p[0]]]] + '">' + esc(p[0]) + '</tspan><tspan fill="var(--text-muted)"> → </tspan><tspan fill="' + COL[E.cat[ix[p[1]]]] + '">' + esc(p[1]) + '</tspan></text>';
+    });
+    html += '<circle cx="' + ox + '" cy="' + oy + '" r="4" fill="var(--foreground)"/>';
+    $('rel').innerHTML = html;
+    // 每对的相似度，验证“地图上远”不等于“真的远”
+    $('relSim').innerHTML = pairs.map(function (p) {
+      return '<span>' + esc(p[0]) + '→' + esc(p[1]) + ' <b>' + dot(vec(ix[p[0]]), vec(ix[p[1]])).toFixed(2) + '</b></span>';
+    }).join('');
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('#relPick button'), function (b) {
+    b.onclick = function () {
+      relKind = b.getAttribute('data-k');
+      Array.prototype.forEach.call(document.querySelectorAll('#relPick button'), function (o) { o.setAttribute('aria-pressed', o === b); });
+      drawRel();
+    };
+  });
+
+  drawLegend(); drawMap(); showNb(); drawRel();
   $('a').value = '国王'; $('b').value = '男'; $('c').value = '女'; calc();
   if (window.TOOL && TOOL.onLang) TOOL.onLang(function () { drawLegend(); showNb(); calc(); });
   window.EMB_ANALOGY = function (a, b, c) {

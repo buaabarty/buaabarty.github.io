@@ -28,6 +28,10 @@
     .presets button { font-size: var(--text-sm); }
     #para { width: 100%; max-width: 420px; height: auto; display: block; margin-top: 10px; }
     #para text { font-size: 15px; paint-order: stroke; stroke: var(--background); stroke-width: 3px; }
+    #rel { width: 100%; max-width: 900px; height: auto; display: block; margin: 6px auto 0; }
+    #rel text { font-size: 15px; paint-order: stroke; stroke: var(--background); stroke-width: 3px; }
+    .relsim { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--text-sm); color: var(--text-muted); }
+    .relsim b { color: var(--foreground); font-variant-numeric: tabular-nums; font-weight: 600; }
   </style>
 </head>
 <body data-title-zh="词嵌入：词的坐标" data-title-en="Word Embeddings: Coordinates for Words">
@@ -42,7 +46,7 @@
           <h3 data-en="The embedding space, flattened">嵌入空间（压成二维）</h3>
           <div class="legend" id="legend"></div>
           <svg id="map" viewBox="0 0 760 560"></svg>
-          <p class="hint" data-en="Click a word to see its nearest neighbours.">点一个词，右边列出离它最近的词。</p>
+          <p class="hint" data-en="Click a word to see its nearest neighbours; dashed lines join it to its 5 closest words. Squeezing 1024 dimensions into 2 distorts distances between groups: “China” and “Beijing” sit far apart on the map, yet each is the other's closest word. Trust the similarity scores, not the distance on the map.">点一个词，右边列出离它最近的词，地图上用虚线连到最近的 5 个词。1024 维压成 2 维后，不同团之间的远近会失真：“中国”和“北京”在地图上隔得很远，其实“北京”就是离“中国”最近的词。远近以相似度为准，不看地图上的距离。</p>
         </section>
         <section class="card">
           <h3 data-en="Nearest neighbours">最近的邻居</h3>
@@ -51,6 +55,16 @@
           <p class="hint" data-en="Similarity is the cosine of the angle between two vectors: 1 means the same direction, 0 means unrelated.">相似度是两个向量夹角的余弦：1 表示方向完全相同，0 表示不相关。</p>
         </section>
       </div>
+      <section class="card">
+        <h3 data-en="Same relation, same direction">同一种关系，同一个方向</h3>
+        <div class="legend" id="relPick">
+          <button type="button" data-k="capital" aria-pressed="true" data-en="Country → capital">国家 → 首都</button>
+          <button type="button" data-k="gender" aria-pressed="false" data-en="Male → female">男 → 女</button>
+        </div>
+        <svg id="rel" viewBox="0 0 760 400"></svg>
+        <p class="hint" data-en="Each arrow is the difference within one pair: the step from “China” to “Beijing”. All arrows start from the same point and both axes use the same scale. The horizontal axis is the average step, the vertical axis is the largest remaining difference among these words, both computed from all 1024 numbers. The arrows have similar lengths and point almost the same way: China → Beijing and Russia → Moscow are the same step. The numbers below are the similarity within each pair.">每支箭头是一对词的差：从“中国”走到“北京”要走的那一步。把所有箭头的起点挪到同一点，横纵按同一比例画：横轴是各对差的平均方向，纵轴是这些词之间剩下差别最大的方向，都用完整的 1024 个数计算。箭头长短相近、方向几乎一致，中国→北京和俄罗斯→莫斯科走的是同一步。下面的数是每对词之间的相似度。</p>
+        <div class="relsim" id="relSim"></div>
+      </section>
       <section class="card">
         <h3 data-en="Word-vector arithmetic">词向量的算术题</h3>
         <div class="eq">
