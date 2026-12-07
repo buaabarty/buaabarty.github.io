@@ -796,7 +796,7 @@ export const homeworks: Homework[] = [
   },
   {
     id: 6,
-    title: { en: "Find out what makes the picture go wrong", zh: "找出是哪处改动让图画对了" },
+    title: { en: "Find out which change makes the picture right", zh: "找出是哪处改动让图画对了" },
     lectures: [6],
     tools: ["latent", "gan", "denoise", "style", "realfake", "chimera", "tts", "asr"],
     out: { en: "Wed, Dec 9, after class", zh: "12 月 9 日 周三课后" },
@@ -809,8 +809,8 @@ export const homeworks: Homework[] = [
       {
         title: { en: "Task 1. A controlled experiment (2 points)", zh: "任务一　控制变量实验（2 分）" },
         steps: [
-          { en: "With a Chinese text-to-image tool such as Doubao or Jimeng, pick one target: a clock showing 3:40, exactly 7 apples, a sign that reads “燕山大学”, a wine glass filled to the brim, or a person holding an umbrella in the left hand and a book in the right.", zh: "用豆包、即梦等国产文生图工具，从五道难图里选一道：指针在 3 点 40 分的钟、恰好 7 个苹果、招牌上写着“燕山大学”、倒满到杯沿的红酒杯、左手拿伞右手拿书的人。" },
-          { en: "Write a baseline prompt and generate 3 images with it. Record how many meet the requirement.", zh: "先写一条基线提示词，用它连着生成 3 张，记下几张达标。" },
+          { en: "With a Chinese text-to-image tool such as Doubao or Jimeng, pick one target: a person holding an umbrella in the left hand and a book in the right, a student writing homework with the left hand, or a person eating noodles with chopsticks in the left hand. You may also pick your own hard picture.", zh: "用豆包、即梦等国产文生图工具，从三道难图里选一道：左手拿伞、右手拿书的人，用左手握笔写作业的学生，用左手拿筷子吃面的人。也可以自己找一道难图。" },
+          { en: "Write a baseline prompt and generate 3 images with it. Record how many meet the requirement. If 2 or more of the 3 already meet it, the picture is not hard for your tool: note this and pick another one.", zh: "先写一条基线提示词，用它连着生成 3 张，记下几张达标。如果 3 张里已有 2 张或以上达标，说明这道题对你用的工具已经不难，记下结果，换一道。" },
           { en: "Then run at least 4 rounds. In each round change only one thing, such as one word or one way of saying it, and generate 3 images. Record how many of the 3 meet the requirement.", zh: "再做至少 4 轮，每轮只改一处（一个词或一种说法），每轮也生成 3 张，记下 3 张里几张达标。" },
           { en: "Put the rounds in a table and say which single change made the biggest difference, and which changes made none.", zh: "把各轮列成表，说出哪一处改动作用最大，哪些改动根本没用。" },
         ],
@@ -851,6 +851,7 @@ export const homeworks: Homework[] = [
     pitfalls: [
       { en: "Changing several words at once, so you cannot tell which one helped.", zh: "一轮改了好几处，说不清是哪一处起了作用。" },
       { en: "Generating one image per round and calling a lucky one a success.", zh: "每轮只画一张，碰巧画对就当成功。" },
+      { en: "Repeating the instruction louder, such as “note: the LEFT hand”, instead of trying a different way of describing the picture.", zh: "只会加重语气，比如“注意：是左手”，不去试另一种描述画面的说法。" },
     ],
   },
   {
