@@ -1,4 +1,4 @@
-// 期末模拟测验：题目来自课程仓库的期末模拟卷（gen_mock_web.py 生成 data.js），浏览器里计时和判分，不上传。
+// 期末模拟测验：题目来自课程仓库的期末模拟卷（gen_mock_web.py 生成 data.js），浏览器里计时和判分。交卷时把每题所选和对错由 common/plog.js 匿名上报一次，用于统计。
 (function () {
   'use strict';
   var T = function (zh, en) { return window.TOOL ? TOOL.t(zh, en) : zh; };
@@ -13,7 +13,7 @@
   function shuffle(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); for (var j = n - 1; j > 0; j--) { var k = Math.floor(Math.random() * (j + 1)); var t = a[j]; a[j] = a[k]; a[k] = t; } return a; }
 
   function fresh() {
-    st = { order: {}, ans: {}, start: Date.now(), done: false };
+    st = { order: {}, ans: {}, start: Date.now(), done: false, aid: window.PLOG ? PLOG.newId() : '' };
     ITEMS.forEach(function (q) { st.order[q.id] = q.type === '单选' ? shuffle(q.opts.length) : [0, 1]; });
     save();
   }
@@ -82,7 +82,15 @@
     if (!timeUp && left > 0 && !confirm(T('还有 ' + left + ' 题没答，确定交卷吗？', left + ' questions are not answered. Submit anyway?'))) return;
     clearInterval(timer);
     st.done = true; st.used = Math.min(LIMIT, Date.now() - st.start); save();
+    report(timeUp);
     showResult(timeUp);
+  }
+
+  function report(timeUp) {
+    if (!window.PLOG || !st.aid || st.sent) return;
+    st.sent = true; save();
+    PLOG.send({ src: 'mock', attempt: st.aid, used_s: Math.round(st.used / 1000), timeup: !!timeUp,
+      answers: ITEMS.map(function (q) { var m = st.ans[q.id]; return { item: q.id, pick: m === undefined ? null : m, correct: m === q.ans }; }) });
   }
 
   function showResult(timeUp) {
