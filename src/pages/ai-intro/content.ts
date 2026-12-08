@@ -826,14 +826,14 @@ export const homeworks: Homework[] = [
   },
   {
     id: 6,
-    title: { en: "Edit three pictures, or find one mistake", zh: "改三张图，或者找一个错" },
+    title: { en: "Edit three pictures, or explain one idea on video", zh: "改三张图，或者做一段讲解视频" },
     lectures: [6],
     tools: ["latent", "gan", "denoise", "style", "realfake", "ocr", "chimera", "tts", "asr"],
     out: { en: "Wed, Dec 9, after class", zh: "12 月 9 日 周三课后" },
     due: { en: "Mon, Dec 14, before class", zh: "12 月 14 日 周一上课前" },
     overview: {
-      en: "Choose one of two routes. Route 1: use an image-editing tool to reach a simple goal on each of three given pictures, then check what changed that should not have. Route 2: find one content mistake in the slides of Lectures 1 to 6 published on Xuexitong, prove it with a reliable source, and correct it.",
-      zh: "二选一。路线一：用图片编辑工具，对规定的三张图各完成一个简单的修改目标，再检查哪些地方不该变却变了。路线二：在学习通上已发布的第 1 到 6 讲课件里找出一处内容错误，用可靠来源证明并给出改法。",
+      en: "Choose one of two routes. Route 1: use an image-editing tool to reach a simple goal on each of three given pictures, then check what changed that should not have. Route 2: make a short video that explains one idea from the slides.",
+      zh: "二选一。路线一：用图片编辑工具，对规定的三张图各完成一个简单的修改目标，再检查哪些地方不该变却变了。路线二：从课件里选一个知识点，做一段讲解视频。",
     },
     tasks: [
       {
@@ -847,28 +847,26 @@ export const homeworks: Homework[] = [
         ],
       },
       {
-        title: { en: "Route 2. Find one mistake in the slides (5 points)", zh: "路线二　找出课件里的一处错误（5 分）" },
+        title: { en: "Route 2. A video explanation (5 points)", zh: "路线二　做一段讲解视频（5 分）" },
         steps: [
-          { en: "In the slides of Lectures 1 to 6 published on Xuexitong, find one content mistake: a wrong fact, number or concept, or a picture that does not match its text. Typos and layout problems do not count.", zh: "在学习通上已发布的第 1 到 6 讲课件里，找一处内容错误：事实、数字或概念讲错了，或者图和文字对不上。错别字和排版问题不算。" },
-          { en: "Give the lecture and page number, and copy the original text exactly.", zh: "写清第几讲第几页，原文照抄。" },
-          { en: "Prove it with a reliable source such as a paper, official documentation, a textbook or a reputable news report, with a link or citation. An AI's answer alone is not evidence.", zh: "用可靠来源证明它错了：论文、官方文档、教材或权威媒体，给出链接或出处。只引用 AI 的回答不算证据。" },
-          { en: "Give the corrected wording, and one sentence on why this mistake is easy to believe.", zh: "给出改正后的写法，再写一句：这个错误为什么容易让人信以为真。" },
+          { en: "Pick one idea from the slides of Lectures 1 to 6 and make a video of 1 to 3 minutes that explains it in a lively, easy-to-follow way.", zh: "从第 1 到 6 讲的课件里任选一个知识点，做一段 1 到 3 分钟的讲解视频，生动好懂即可。" },
+          { en: "Write the script yourself. AI may generate the visuals and the voice or polish your wording. Name the tools you used and attach the conversation links.", zh: "讲稿本人写，可以用 AI 生成画面、配音或润色，注明用了哪些工具并附对话链接。" },
+          { en: "Also hand in the script and one sentence: where is this idea most easily misunderstood?", zh: "另交讲稿，以及一句话：这个知识点最容易误解在哪里。" },
+          { en: "Videos you hand in may be used in future runs of the course.", zh: "交上来的视频，今后的课上可能会用到。" },
         ],
       },
     ],
-    submit: { en: "Route 1: the three originals and results, the record of every try, the side-by-side comparison with circles, the method explanation, and the conversation links. Route 2: the lecture, page and original text, the source, the corrected wording, the sentence on why it is believable, and conversation links if you used AI.", zh: "路线一：三张原图和结果、每次尝试的记录、前后对比和圈注、方法说明、对话链接。路线二：讲次、页码和原文，证明来源，改正后的写法，那句“为什么容易信”，用了 AI 的附对话链接。" },
+    submit: { en: "Route 1: the three originals and results, the record of every try, the side-by-side comparison with circles, the method explanation, and the conversation links. Route 2: the video, the script, the sentence on misunderstanding, and the conversation links.", zh: "路线一：三张原图和结果、每次尝试的记录、前后对比和圈注、方法说明、对话链接。路线二：视频、讲稿、易误解的那句话和对话链接。" },
     grading: [
       { item: { en: "Route 1: goals reached", zh: "路线一：完成编辑目标" }, points: "3", look: { en: "One point per picture whose goal is met and whose record of tries is real", zh: "每张达到编辑目标、尝试记录真实，得 1 分" } },
       { item: { en: "Route 1: unwanted changes", zh: "路线一：找出不该有的变化" }, points: "1", look: { en: "Originals and results compared side by side, with unwanted changes circled or their absence stated", zh: "原图和结果并排对比，圈出不该有的变化，或说明确实没有" } },
       { item: { en: "Route 1: method", zh: "路线一：方法说明" }, points: "1", look: { en: "Region repaint or whole-picture edit named for each picture, with a reason tied to the lecture", zh: "每张写明用的是圈选重画还是整图改，理由能对上课上讲的局部重画" } },
-      { item: { en: "Route 2: a real mistake, proved", zh: "路线二：找到真实错误并证明" }, points: "5", look: { en: "The mistake is confirmed by the teacher, the source is reliable and checkable, and the correction is right", zh: "错误经老师核实属实，来源可靠可核查，改法正确" } },
     ],
-    gradingNote: { en: "Route 2: if several students find the same mistake, all of them earn the points. A reported point that turns out not to be a mistake, but is argued carefully with reliable sources, earns 2 points. Mistakes already corrected in class or on this site do not count.", zh: "路线二：同一处错误几个人都找到，都给分。找到的地方经核实不算错误，但论证认真、来源可靠的，给 2 分。已经在课上或本网站公布过更正的不算。" },
+    gradingNote: { en: "Route 2: a video with no obvious error in the content earns all 5 points. A video with an obvious error is returned, and earns all 5 points once corrected.", zh: "路线二：讲解视频没有明显知识错误即得 5 分满分；有明显错误的退回修改，改对后满分。" },
     ai: AI_HW,
     pitfalls: [
       { en: "Looking only at the target spot and missing other changes, such as the cat's eye colour or the wood grain.", zh: "改完只看目标位置，没发现别处也跟着变了，比如猫的眼睛颜色、桌子的木纹。" },
       { en: "Giving up after one failed try without recording it.", zh: "一次没成功就放弃，没有记下尝试过程。" },
-      { en: "Route 2: saying only “I think this is wrong” without a checkable source, or using an AI's answer as the evidence.", zh: "路线二只说“我觉得不对”，没有可核实的来源，或者把 AI 的回答当证据。" },
     ],
   },
   {
