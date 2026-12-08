@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="min-width: 1200px;">
+<head>
+    <!-- 汉化自 Diffusion Explainer（Polo Club of Data Science，MIT License，https://github.com/poloclub/diffusion-explainer）。
+         分步图片直接从原站加载；去掉了统计脚本、在线字体与图标库，d3 改为本地副本。 -->
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <link rel="stylesheet" href="style.css">
+    <title>扩散模型图解：Stable Diffusion 怎样把文字变成图</title>
+    <script src="./js/d3.v7.min.js"></script>
+    <style>
+        #zh-bar { font-size: 14px; color: #555; text-align: center; padding: 6px 0; background: #f6f6f6; }
+        #zh-bar a { color: #2166ac; }
+        #seed-control-text { width: auto !important; white-space: nowrap; }
+        #improved-latent-generated-image-text, #improved-latent-generated-image-text-2, #denoise-latent-out-noise-expl-text-1, #denoise-latent-out-noise-expl-text-2, #timestep-0-random-noise-expl-1-1 { white-space: nowrap; }
+        #generate-text-vector-l3-expl-image-encoder-text, #generate-text-vector-l3-expl-text-encoder-text { font-size: 13px !important; white-space: nowrap; }
+    </style>
+</head>
+<body>
+    <div id="zh-bar">
+        <a href="../../#/tools">← 课程练习工具</a>　·　本页汉化自佐治亚理工 Polo Club 的
+        <a href="https://poloclub.github.io/diffusion-explainer/" target="_blank" rel="noopener">Diffusion Explainer</a>（MIT 许可），分步图片来自原站。宽屏电脑浏览效果最好。
+    </div>
+    <div id="header"></div>
+    <div id="main">
+        <div id="architecture-wrapper">
+            <div id="architecture-container-hide-button-container"></div>
+            <div id="architecture-container-show-button-container"></div>
+            <div id="architecture-controller-wrapper">
+                <div id="architecture-container"></div>
+                <div id="controller"></div>
+            </div>
+        </div>
+    </div>
+    <div id="description"></div>
+    <script type="module" src="./js/prompts.js"></script>
+    <script type="module" src="./js/header.js"></script>
+    <script type="module" src="./js/architecture.js"></script>
+    <script type="module" src="./js/compare.js"></script>
+    <script type="module" src="./js/controller.js"></script>
+    <script type="module" src="./js/text_l2expl.js"></script>
+    <script type="module" src="./js/text_l3expl.js"></script>
+    <script type="module" src="./js/denoise_l2expl.js"></script>
+    <script type="module" src="./js/denoise_l3expl.js"></script>
+    <script type="module" src="./js/description.js"></script>
+</body>
+</html>

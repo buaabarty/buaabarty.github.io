@@ -85,7 +85,7 @@ export const scheduleEvents: Record<number, { hw: number; kind: "out" | "due" }[
 };
 type Row = { item: L; points: string; look: L };
 
-export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab" | "cnntrain" | "tokenizer" | "embedding" | "embed3d" | "attention" | "llmviz" | "kvcache" | "latent" | "gan" | "style" | "realfake" | "chimera" | "tts" | "asr" | "llmvisualized" | "archcompare" | "flowagent" | "longtask" | "sim2real" | "simguide" | "musclearm" | "mujoco" | "aidetect" | "textwm" | "imgwm" | "modeltrace";
+export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "diffexplain" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab" | "cnntrain" | "tokenizer" | "embedding" | "embed3d" | "attention" | "llmviz" | "kvcache" | "latent" | "gan" | "style" | "realfake" | "chimera" | "tts" | "asr" | "llmvisualized" | "archcompare" | "flowagent" | "longtask" | "sim2real" | "simguide" | "musclearm" | "mujoco" | "aidetect" | "textwm" | "imgwm" | "modeltrace";
 /** Every lecture has at least one tool. `lecture` is the lecture it belongs to. */
 export const tools: { id: ToolId; lecture: number; href: string; title: L; text: L }[] = [
   {
@@ -329,6 +329,15 @@ export const tools: { id: ToolId; lecture: number; href: string; title: L; text:
     },
   },
   {
+    id: "diffexplain",
+    lecture: 6,
+    href: "/teach/ai-intro/tools/diffusion-explainer/",
+    title: { en: "Diffusion Explainer (Chinese edition)", zh: "扩散模型图解" },
+    text: {
+      en: "A Chinese edition of Georgia Tech's Diffusion Explainer. Follow a prompt through the text encoder, 50 denoising steps and the decoder, open each part for a closer look, and compare two prompts that differ by one keyword.",
+      zh: "佐治亚理工 Diffusion Explainer 的中文版。跟着一句提示词走过文本编码、50 步去噪和解码放大，点开每个部件看细节，还能对比只差一个关键词的两句提示词。",
+    },
+  },  {
     id: "latent",
     lecture: 6,
     href: "/teach/ai-intro/tools/latent/",
@@ -798,7 +807,7 @@ export const homeworks: Homework[] = [
     id: 6,
     title: { en: "Find out which change makes the picture right", zh: "找出是哪处改动让图画对了" },
     lectures: [6],
-    tools: ["latent", "gan", "denoise", "style", "realfake", "chimera", "tts", "asr"],
+    tools: ["latent", "gan", "denoise", "diffexplain", "style", "realfake", "chimera", "tts", "asr"],
     out: { en: "Wed, Dec 9, after class", zh: "12 月 9 日 周三课后" },
     due: { en: "Mon, Dec 14, before class", zh: "12 月 14 日 周一上课前" },
     overview: {
