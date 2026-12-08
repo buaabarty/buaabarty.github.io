@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>文字识别 OCR 五步走</title>
+  <link rel="stylesheet" href="../common/tool.css">
+  <script src="../common/tool.js"></script>
+  <script src="data.js"></script>
+  <style>
+    .samples { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr; }
+    .steps .mode-button { text-align: left; }
+    .stage { position: relative; width: 100%; max-width: 760px; }
+    #cv { width: 100%; height: auto; display: block; border-radius: var(--radius-control); background: var(--surface-muted); }
+    .readout { width: 100%; max-width: 760px; font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.6; }
+    .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: 100%; max-width: 760px; }
+    .col h3 { margin: 0 0 6px; font-size: var(--text-sm); font-weight: 600; }
+    .col .sec { color: var(--text-muted); font-weight: 400; }
+    .blk { padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border-subtle); margin-bottom: 6px; font-size: var(--text-sm); white-space: pre-wrap; word-break: break-all; cursor: default; }
+    .blk.hl { border-color: #d9480f; background: rgba(217, 72, 15, .08); }
+    .blk .tag { display: inline-block; font-size: var(--text-xs); color: var(--text-muted); margin-right: 6px; }
+    table.ft { border-collapse: collapse; width: 100%; max-width: 760px; font-size: var(--text-sm); }
+    table.ft th, table.ft td { border: 1px solid var(--border-subtle); padding: 5px 8px; text-align: left; vertical-align: top; }
+    table.ft tr { cursor: pointer; }
+    table.ft tr.hl td { background: rgba(217, 72, 15, .08); }
+    .ok { color: #2b8a3e; font-weight: 600; }
+    .bad { color: #c92a2a; font-weight: 600; }
+    .tbl td { font-size: var(--text-xs); }
+    .src { font-size: var(--text-xs); color: var(--text-muted); margin-top: 6px; }
+    label.inline { display: flex; justify-content: space-between; font-size: var(--text-sm); }
+  </style>
+</head>
+<body data-title-zh="文字识别 OCR 五步走" data-title-en="OCR in Five Steps">
+  <main class="app-shell">
+    <section class="workspace">
+      <aside class="control-panel" aria-label="控制面板">
+        <div class="field-group">
+          <span class="field-label" data-en="Picture">图片</span>
+          <div class="segmented samples" id="samples"></div>
+        </div>
+        <div class="field-group">
+          <span class="field-label" data-en="Step">步骤</span>
+          <div class="segmented steps" id="steps"></div>
+        </div>
+        <div class="field-group" id="preCtl">
+          <span class="field-label" data-en="Preprocessing">预处理</span>
+          <div class="segmented three" id="preModes"></div>
+          <span class="field-label" data-en="How to split black and white">黑白怎么分</span>
+          <div class="segmented" id="binModes"></div>
+          <div id="globalCtl">
+            <label class="inline" for="thr"><span data-en="Black/white threshold">黑白分界</span><b id="thrVal"></b></label>
+            <input id="thr" type="range" min="20" max="235" step="1" value="128">
+            <button type="button" id="otsuBtn" data-en="Pick the threshold automatically">自动选分界</button>
+          </div>
+          <div id="localCtl">
+            <label class="inline" for="off"><span data-en="How much darker than its surroundings">比周围暗多少算字</span><b id="offVal"></b></label>
+            <input id="off" type="range" min="2" max="40" step="1" value="24">
+          </div>
+          <span class="field-label" data-en="Remove specks and frame lines">去掉小黑点和边框线</span>
+          <div class="segmented" id="dnModes"></div>
+          <label class="inline" for="rot"><span data-en="Rotate to straighten">旋转拉正</span><b id="rotVal"></b></label>
+          <input id="rot" type="range" min="-15" max="15" step="0.5" value="0">
+        </div>
+        <div class="field-group" id="engCtl">
+          <span class="field-label" data-en="Boxes drawn on the picture">图上画哪个引擎的框</span>
+          <div class="segmented" id="engs"></div>
+        </div>
+      </aside>
+
+      <section class="maze-area">
+        <div class="canvas-frame">
+          <div class="stage"><canvas id="cv"></canvas></div>
+          <div class="readout" id="readout"></div>
+          <div id="detail" style="width:100%;max-width:760px"></div>
+        </div>
+      </section>
+
+      <aside class="info-panel" aria-label="说明">
+        <div class="tips" style="margin-top:0;padding-top:0;border-top:0" id="info"></div>
+        <div class="tips">
+          <h2 data-en="Where the results come from">结果从哪来</h2>
+          <p data-en="Steps 3 to 5 show real output of the Docu document platform (Zhineng Sichuang), collected on Dec 8, 2026. “Traditional engine” is a classic OCR pipeline that cuts characters first and then recognizes them one by one. “Large-model engine” is a multimodal model that reads the whole picture at once. Steps 1 and 2 are computed in your browser.">第 3 到 5 步是智能思创笃语文档平台的真实返回，2026 年 12 月 8 日采集。“传统引擎”是先切字、再逐字识别的经典 OCR 流程，“大模型引擎”是一次读完整张图的多模态模型。第 1、2 步在你的浏览器里现场计算。</p>
+          <p class="src" id="src"></p>
+        </div>
+      </aside>
+    </section>
+  </main>
+<script>
+(function () {
+  'use strict';
+  var T = TOOL.t, D = window.OCR_DATA.samples;
+  var STEPS = [
+    ['1 预处理图片', '1 Preprocess'], ['2 切割字符', '2 Segment characters'], ['3 识别字符', '3 Recognize characters'],
+    ['4 恢复版面', '4 Recover the layout'], ['5 后处理文字', '5 Post-process the text']];
+  var ENG = { local: ['传统引擎', 'Traditional engine'], docparse: ['大模型引擎', 'Large-model engine'] };
+  var st = { s: 0, step: 0, pre: 2, thr: 128, rot: 0, eng: 'docparse', hl: -1, bin: 'local', off: 24, denoise: true };
+  var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  var imgs = {}, work = null;
+
+  function btns(id, items, cur, on) {
+    var box = document.getElementById(id); box.innerHTML = '';
+    items.forEach(function (it, i) {
+      var b = document.createElement('button'); b.type = 'button';
+      b.className = 'mode-button' + (i === cur ? ' is-active' : ''); b.textContent = it;
+      b.onclick = function () { on(i); }; box.appendChild(b);
+    });
+  }
+  function load(k, cb) {
+    if (imgs[k]) return cb(imgs[k]);
+    var im = new Image(); im.onload = function () { imgs[k] = im; cb(im); }; im.src = 'img/' + k + '.webp';
+  }
+
+  // ---------- 第 1、2 步：浏览器里现场算 ----------
+  function prepare(im) {
+    var maxW = 900, r = Math.min(1, maxW / Math.max(im.width, im.height));
+    var w = Math.round(im.width * r), h = Math.round(im.height * r);
+    var rad = st.rot * Math.PI / 180, c = Math.abs(Math.cos(rad)), s = Math.abs(Math.sin(rad));
+    var W = Math.round(w * c + h * s), H = Math.round(w * s + h * c);
+    var t = document.createElement('canvas'); t.width = W; t.height = H;
+    var g = t.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+    g.translate(W / 2, H / 2); g.rotate(rad); g.drawImage(im, -w / 2, -h / 2, w, h);
+    var px = g.getImageData(0, 0, W, H), d = px.data, gray = new Uint8ClampedArray(W * H);
+    for (var i = 0; i < W * H; i++) gray[i] = Math.round(0.299 * d[4 * i] + 0.587 * d[4 * i + 1] + 0.114 * d[4 * i + 2]);
+    return { W: W, H: H, rgb: px, gray: gray };
+  }
+  function otsu(gray) {
+    var hist = new Array(256).fill(0), n = gray.length, sum = 0, sumB = 0, wB = 0, best = 0, thr = 128;
+    for (var i = 0; i < n; i++) hist[gray[i]]++;
+    for (var t = 0; t < 256; t++) sum += t * hist[t];
+    for (t = 0; t < 256; t++) {
+      wB += hist[t]; if (!wB) continue; var wF = n - wB; if (!wF) break;
+      sumB += t * hist[t]; var mB = sumB / wB, mF = (sum - sumB) / wF, v = wB * wF * (mB - mF) * (mB - mF);
+      if (v > best) { best = v; thr = t; }
+    }
+    return thr;
+  }
+  function binary() {
+    var W = work.W, H = work.H, g = work.gray, b = new Uint8Array(W * H), i;
+    if (st.bin === 'global') { for (i = 0; i < b.length; i++) b[i] = g[i] < st.thr ? 1 : 0; return b; }
+    // 局部分界：每个点和它周围一小块的平均亮度比，比平均暗出 off 以上才算字（积分图求均值）
+    if (!work.integral) {
+      var I = new Float64Array((W + 1) * (H + 1));
+      for (var y = 0; y < H; y++) { var row = 0; for (var x = 0; x < W; x++) { row += g[y * W + x]; I[(y + 1) * (W + 1) + x + 1] = I[y * (W + 1) + x + 1] + row; } }
+      work.integral = I;
+    }
+    var J = work.integral, r = Math.max(7, Math.round(Math.min(W, H) / 40));
+    for (var yy = 0; yy < H; yy++) {
+      var y0 = Math.max(0, yy - r), y1 = Math.min(H, yy + r + 1);
+      for (var xx = 0; xx < W; xx++) {
+        var x0 = Math.max(0, xx - r), x1 = Math.min(W, xx + r + 1);
+        var s = J[y1 * (W + 1) + x1] - J[y0 * (W + 1) + x1] - J[y1 * (W + 1) + x0] + J[y0 * (W + 1) + x0];
+        b[yy * W + xx] = g[yy * W + xx] < s / ((x1 - x0) * (y1 - y0)) - st.off ? 1 : 0;
+      }
+    }
+    return st.denoise ? despeckle(b, W, H) : b;
+  }
+  // 去噪：删掉面积很小的黑点团，以及又细又长的边框线
+  function despeckle(b, W, H) {
+    var lab = new Int32Array(W * H), out = new Uint8Array(W * H), stack = new Int32Array(W * H), minA = Math.max(6, Math.round(W * H / 40000));
+    for (var p = 0; p < W * H; p++) {
+      if (!b[p] || lab[p]) continue;
+      var top = 0, n = 0, x0 = W, x1 = 0, y0 = H, y1 = 0, members = [];
+      stack[top++] = p; lab[p] = 1;
+      while (top) {
+        var q = stack[--top], x = q % W, y = (q - x) / W; members.push(q); n++;
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+        if (x > 0 && b[q - 1] && !lab[q - 1]) { lab[q - 1] = 1; stack[top++] = q - 1; }
+        if (x < W - 1 && b[q + 1] && !lab[q + 1]) { lab[q + 1] = 1; stack[top++] = q + 1; }
+        if (y > 0 && b[q - W] && !lab[q - W]) { lab[q - W] = 1; stack[top++] = q - W; }
+        if (y < H - 1 && b[q + W] && !lab[q + W]) { lab[q + W] = 1; stack[top++] = q + W; }
+      }
+      var bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+      var keep = n >= minA && bw < W * 0.5 && bh < H * 0.3;
+      if (keep) for (var k = 0; k < members.length; k++) out[members[k]] = 1;
+    }
+    return out;
+  }
+  function segment(b) {
+    var W = work.W, H = work.H, rows = [], lines = [], chars = [], inRun = false, y0 = 0;
+    for (var y = 0; y < H; y++) { var c = 0; for (var x = 0; x < W; x++) c += b[y * W + x]; rows.push(c); }
+    var minRow = Math.max(2, Math.max.apply(null, rows) * 0.06);
+    for (y = 0; y <= H; y++) {
+      var ink = y < H && rows[y] > minRow;
+      if (ink && !inRun) { inRun = true; y0 = y; }
+      if (!ink && inRun) { inRun = false; if (y - y0 >= 6) lines.push([y0, y]); }
+    }
+    lines.forEach(function (L) {
+      var hgt = L[1] - L[0], cols = [], x0 = 0, run = false, gap = Math.max(2, Math.round(hgt * 0.12)), last = -99, cur = null;
+      for (var x = 0; x < W; x++) { var c = 0; for (var y = L[0]; y < L[1]; y++) c += b[y * W + x]; cols.push(c); }
+      for (x = 0; x <= W; x++) {
+        var ink = x < W && cols[x] > 0;
+        if (ink && !run) { run = true; x0 = x; }
+        if (!ink && run) {
+          run = false;
+          if (cur && x0 - cur[1] <= gap) cur[1] = x; else { if (cur) chars.push([cur[0], L[0], cur[1] - cur[0], hgt]); cur = [x0, x]; }
+        }
+      }
+      if (cur) chars.push([cur[0], L[0], cur[1] - cur[0], hgt]);
+    });
+    chars = chars.filter(function (c) { return c[2] >= 3; });
+    return { rows: rows, lines: lines, chars: chars };
+  }
+
+  function drawWork(mode, seg, b) {
+    var W = work.W, H = work.H; cv.width = W; cv.height = H;
+    var out = ctx.createImageData(W, H), o = out.data, d = work.rgb.data;
+    for (var i = 0; i < W * H; i++) {
+      var v;
+      if (mode === 0) { o[4 * i] = d[4 * i]; o[4 * i + 1] = d[4 * i + 1]; o[4 * i + 2] = d[4 * i + 2]; o[4 * i + 3] = 255; continue; }
+      v = mode === 1 ? work.gray[i] : (b[i] ? 0 : 255);
+      o[4 * i] = o[4 * i + 1] = o[4 * i + 2] = v; o[4 * i + 3] = 255;
+    }
+    ctx.putImageData(out, 0, 0);
+    if (!seg) return;
+    var mx = Math.max.apply(null, seg.rows) || 1;
+    ctx.fillStyle = 'rgba(33,102,172,.35)';
+    for (var y = 0; y < H; y++) ctx.fillRect(0, y, seg.rows[y] / mx * W * 0.12, 1);
+    ctx.strokeStyle = 'rgba(33,102,172,.9)'; ctx.lineWidth = 1;
+    seg.lines.forEach(function (L) { ctx.strokeRect(0.5, L[0] + 0.5, W - 1, L[1] - L[0]); });
+    ctx.strokeStyle = '#d9480f'; ctx.lineWidth = 1.5;
+    seg.chars.forEach(function (c) { ctx.strokeRect(c[0] + 0.5, c[1] + 0.5, c[2], c[3]); });
+  }
+
+  // ---------- 第 3—5 步：画平台返回的框 ----------
+  function drawBoxes(im, rects, hl, numbered) {
+    var r = Math.min(1, 900 / Math.max(im.width, im.height)), W = Math.round(im.width * r), H = Math.round(im.height * r);
+    cv.width = W; cv.height = H; ctx.drawImage(im, 0, 0, W, H);
+    ctx.font = 'bold 15px system-ui, sans-serif';
+    rects.forEach(function (q, i) {
+      if (!q) return;
+      var on = i === hl;
+      ctx.lineWidth = on ? 4 : 2; ctx.strokeStyle = on ? '#d9480f' : 'rgba(33,102,172,.9)';
+      if (on) { ctx.fillStyle = 'rgba(217,72,15,.15)'; ctx.fillRect(q[0] * W, q[1] * H, q[2] * W, q[3] * H); }
+      ctx.strokeRect(q[0] * W, q[1] * H, q[2] * W, q[3] * H);
+      if (numbered) {
+        var x = q[0] * W, y = Math.max(16, q[1] * H);
+        ctx.fillStyle = on ? '#d9480f' : '#2166ac'; ctx.fillRect(x, y - 16, 22, 17);
+        ctx.fillStyle = '#fff'; ctx.fillText(String(i + 1), x + 4, y - 3);
+      }
+    });
+  }
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  function tableHtml(rows) {
+    return '<table class="ft tbl">' + rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
+  }
+  function blockHtml(b, i, eng) {
+    var tag = b.type === 'FIGURE' ? T('当成图片', 'as a picture') : T('文字', 'text');
+    var body = b.table ? tableHtml(b.table) : esc(b.text || T('（空）', '(empty)'));
+    return '<div class="blk' + (i === st.hl ? ' hl' : '') + '" data-i="' + i + '" data-e="' + eng + '"><span class="tag">' + (i + 1) + ' · ' + tag + '</span>' + body + '</div>';
+  }
+
+  var INFO = [
+    ['<h2>第 1 步：预处理图片</h2><p>先把彩色照片变成灰度，再变成只有黑白两色，字和背景就分开了。最简单的办法是整张图用一个分界值，更稳的办法是每个点只和周围比。照片拍歪了，还要先转正。</p><p>试试：选“整张图一个分界”，平放的车票会整块变黑，因为白纸和粉色票面先被分开了。换成“按周围亮度”再看。选“斜着拍”的车票，转一转把它拉正。街边招牌是浅色字、深色底，哪种分法都会出什么问题？</p>',
+     '<h2>Step 1: Preprocess</h2><p>Turn the color photo into gray, then into pure black and white, so the text separates from the background. The simplest way uses one threshold for the whole picture. A sturdier way compares each pixel only with its surroundings. A tilted photo is straightened first.</p><p>Try: with one threshold, the flat ticket turns into a black block, because the white paper and the pink ticket get separated first. Switch to the local threshold. Pick the tilted ticket and rotate it straight. On the street sign the text is light on dark: what goes wrong with each method?</p>'],
+    ['<h2>第 2 步：切割字符</h2><p>数一数每一行有多少黑点（左边的蓝色条），黑点多的地方是文字行，空白的地方就是行与行的缝。在每一行里再按列数黑点，就能把字一个个切开。</p><p>试试：平放的车票能切得很整齐。换成拍歪的车票、招牌照片或手稿，切出来的框还对吗？传统 OCR 切错了字，后面就一定认错。</p>',
+     '<h2>Step 2: Segment characters</h2><p>Count the black pixels in every row (the blue bars on the left). Rows with many black pixels are text lines, and blank rows are the gaps between lines. Inside each line, count by column to cut out single characters.</p><p>Try: the flat ticket cuts cleanly. Does it still work on the tilted ticket, the street photo or the manuscript? When traditional OCR cuts a character wrongly, it will recognize it wrongly too.</p>'],
+    ['<h2>第 3 步：识别字符</h2><p>左边是传统引擎：先切字，再把每个字和学过的字形比对。右边是大模型引擎：把整张图交给一个多模态模型，直接读出一段段文字。</p><p>试试：对比两边在车票、告知卡和招牌上的结果。鼠标移到一段文字上，看它在图上的位置。哪张图两个引擎都读不好？</p>',
+     '<h2>Step 3: Recognize characters</h2><p>Left: the traditional engine cuts characters and matches each one against the shapes it has learned. Right: the large-model engine hands the whole picture to a multimodal model, which reads out blocks of text.</p><p>Try: compare both engines on the ticket, the notice and the sign. Hover over a block to see where it is. Which picture defeats both?</p>'],
+    ['<h2>第 4 步：恢复版面</h2><p>认出字还不够，还要知道哪些字是一段、哪里是表格、先读哪块后读哪块。编号就是大模型引擎给出的阅读顺序。</p><p>试试：平放的车票被分成 9 块，拍歪的车票只剩 1 块，贴边裁剪的车票整张被当成了图片。告知卡里的表格被还原成了表格。</p>',
+     '<h2>Step 4: Recover the layout</h2><p>Reading the characters is not enough. The system also has to know which characters form a paragraph, where a table is, and in what order to read the blocks. The numbers are the reading order from the large-model engine.</p><p>Try: the flat ticket becomes 9 blocks, the tilted ticket only 1, and the tightly cropped ticket is taken as a picture. The table in the notice comes back as a table.</p>'],
+    ['<h2>第 5 步：后处理文字</h2><p>最后把读出的文字整理成要用的样子：按字段抽出出发站、车次、票价，统一日期格式，用词典和规则纠正明显的错字。点一行，看这个值是从图上哪里取的。</p><p>试试：平放的车票 7 个字段全对。拍歪的车票识别时漏了“前河镇”，后处理只能拿到“前”，出发站和到达站全错了。前面任何一步出错，后处理都很难补回来。</p>',
+     '<h2>Step 5: Post-process</h2><p>Finally, turn the text into what you need: pull out fields such as stations, train number and fare, normalize the date, and fix obvious errors with dictionaries and rules. Click a row to see where the value came from.</p><p>Try: all 7 fields of the flat ticket are right. On the tilted ticket, recognition lost “前河镇”, so post-processing only got “前” and both stations are wrong. Errors from earlier steps are hard to repair at the end.</p>']];
+
+  function render() {
+    var s = D[st.s];
+    btns('samples', D.map(function (x) { return T(x.zh, x.en); }), st.s, function (i) { st.s = i; st.hl = -1; st.rot = 0; document.getElementById('rot').value = 0; work = null; render(); });
+    btns('steps', STEPS.map(function (x) { return T(x[0], x[1]); }), st.step, function (i) { st.step = i; st.hl = -1; render(); });
+    btns('preModes', [T('原图', 'Original'), T('灰度', 'Gray'), T('黑白', 'Black/white')], st.pre, function (i) { st.pre = i; render(); });
+    btns('binModes', [T('整张图一个分界', 'One threshold'), T('按周围亮度', 'Local threshold')], st.bin === 'global' ? 0 : 1, function (i) { st.bin = i ? 'local' : 'global'; render(); });
+    document.getElementById('globalCtl').style.display = st.bin === 'global' ? '' : 'none';
+    document.getElementById('localCtl').style.display = st.bin === 'local' ? '' : 'none';
+    document.getElementById('offVal').textContent = st.off;
+    btns('dnModes', [T('去掉', 'Remove'), T('保留', 'Keep')], st.denoise ? 0 : 1, function (i) { st.denoise = !i; render(); });
+    btns('engs',[T(ENG.local[0], ENG.local[1]), T(ENG.docparse[0], ENG.docparse[1])], st.eng === 'local' ? 0 : 1, function (i) { st.eng = i ? 'docparse' : 'local'; st.hl = -1; render(); });
+    document.getElementById('preCtl').style.display = st.step < 2 ? '' : 'none';
+    document.getElementById('engCtl').style.display = st.step === 2 ? '' : 'none';
+    document.getElementById('info').innerHTML = T(INFO[st.step][0], INFO[st.step][1]);
+    document.getElementById('src').textContent = T('图片：', 'Picture: ') + s.src;
+    document.getElementById('thrVal').textContent = st.thr;
+    document.getElementById('rotVal').textContent = st.rot + '°';
+    var ro = document.getElementById('readout'), det = document.getElementById('detail');
+    ro.innerHTML = ''; det.innerHTML = '';
+    load(s.id, function (im) {
+      if (st.step < 2) {
+        if (!work || work.key !== s.id + '|' + st.rot) { work = prepare(im); work.key = s.id + '|' + st.rot; if (st.thrAuto !== s.id) { st.thr = otsu(work.gray); st.thrAuto = s.id; document.getElementById('thr').value = st.thr; document.getElementById('thrVal').textContent = st.thr; } }
+        var b = binary();
+        if (st.step === 0) { drawWork(st.pre, null, b); ro.textContent = st.bin === 'global' ? T('整张图用一个分界值 ' + st.thr + '：比它暗的点算字，比它亮的点算背景。', 'One threshold, ' + st.thr + ', for the whole picture: darker pixels are text, lighter ones background.') : T('每个点和它周围一小块的平均亮度比，暗出 ' + st.off + ' 以上才算字。光照不均、底色发红时也能把字分出来。', 'Each pixel is compared with the average of a small patch around it, and counts as text if it is at least ' + st.off + ' darker. This works even with uneven light or a colored background.'); }
+        else { var seg = segment(b); drawWork(2, seg, b); ro.textContent = T('切出 ' + seg.lines.length + ' 行、' + seg.chars.length + ' 个字块。蓝框是行，橙框是字。', seg.lines.length + ' lines and ' + seg.chars.length + ' character boxes. Blue boxes are lines, orange boxes are characters.'); }
+        return;
+      }
+      if (st.step === 2) {
+        var e = s.engines[st.eng];
+        drawBoxes(im, e.blocks.map(function (x) { return x.rect; }), st.hl, false);
+        ro.textContent = T('传统引擎用时 ' + s.engines.local.seconds + ' 秒，大模型引擎用时 ' + s.engines.docparse.seconds + ' 秒（含网络往返）。', 'Traditional engine ' + s.engines.local.seconds + ' s, large-model engine ' + s.engines.docparse.seconds + ' s, network included.');
+        det.innerHTML = '<div class="cols">' + ['local', 'docparse'].map(function (k) {
+          var en = s.engines[k];
+          return '<div class="col"><h3>' + T(ENG[k][0], ENG[k][1]) + ' <span class="sec">' + en.blocks.length + T(' 段', ' blocks') + '</span></h3>' + en.blocks.map(function (b, i) { return k === st.eng ? blockHtml(b, i, k) : blockHtml(b, -2 - i, k).replace('data-i="' + (-2 - i) + '"', 'data-i="x"'); }).join('') + '</div>';
+        }).join('') + '</div>';
+      } else if (st.step === 3) {
+        var e2 = s.engines.docparse;
+        drawBoxes(im, e2.blocks.map(function (x) { return x.rect; }), st.hl, true);
+        ro.textContent = T('大模型引擎把这张图分成 ' + e2.blocks.length + ' 块。', 'The large-model engine splits this picture into ' + e2.blocks.length + ' blocks.');
+        det.innerHTML = e2.blocks.map(function (b, i) { return blockHtml(b, i, 'docparse'); }).join('');
+      } else {
+        var x = s.extract;
+        if (!x) { drawBoxes(im, [], -1, false); ro.textContent = T('这张图没有做字段抽取。请选三张火车票或职业危害告知卡。', 'No field extraction for this picture. Pick one of the tickets or the notice.'); return; }
+        if (x.error) { drawBoxes(im, [], -1, false); ro.textContent = T('字段抽取失败，平台返回：“' + x.error + '”。版面分析把整张票当成了图片，正文是空的，后面的抽取就没有东西可用。', 'Extraction failed: “' + x.error + '”. The layout step took the whole ticket as a picture, so there was no text to extract from.'); return; }
+        drawBoxes(im, x.fields.map(function (f) { return f.rect; }), st.hl, false);
+        var hasT = x.fields.some(function (f) { return 'truth' in f; });
+        var okN = x.fields.filter(function (f) { return f.ok; }).length;
+        ro.textContent = hasT ? T(x.fields.length + ' 个字段，对了 ' + okN + ' 个。', okN + ' of ' + x.fields.length + ' fields are right.') : T('点一行，看这个值是从图上哪里取的。', 'Click a row to see where the value came from.');
+        det.innerHTML = '<table class="ft"><tr><th>' + T('字段', 'Field') + '</th><th>' + T('抽取结果', 'Extracted') + '</th>' + (hasT ? '<th>' + T('正确答案', 'Correct') + '</th><th></th>' : '') + '</tr>' +
+          x.fields.map(function (f, i) {
+            return '<tr data-i="' + i + '"' + (i === st.hl ? ' class="hl"' : '') + '><td>' + esc(f.name) + '</td><td>' + esc(f.value) + '</td>' + (hasT ? '<td>' + esc(f.truth) + '</td><td class="' + (f.ok ? 'ok">✓' : 'bad">✗') + '</td>' : '') + '</tr>';
+          }).join('') + '</table>';
+      }
+    });
+  }
+
+  document.getElementById('detail').addEventListener('mouseover', function (ev) {
+    var el = ev.target.closest('.blk'); if (!el || el.dataset.i === 'x' || st.step === 4) return;
+    var i = +el.dataset.i; if (i !== st.hl) { st.hl = i; render(); }
+  });
+  document.getElementById('detail').addEventListener('click', function (ev) {
+    var tr = ev.target.closest('tr[data-i]'); if (!tr) return; st.hl = +tr.dataset.i; render();
+  });
+  document.getElementById('thr').oninput = function () { st.thr = +this.value; render(); };
+  document.getElementById('off').oninput = function () { st.off = +this.value; render(); };
+  document.getElementById('rot').oninput = function () { st.rot = +this.value; render(); };
+  document.getElementById('otsuBtn').onclick = function () { if (work) { st.thr = otsu(work.gray); document.getElementById('thr').value = st.thr; render(); } };
+  TOOL.onLang(render);
+  render();
+})();
+</script>
+</body>
+</html>

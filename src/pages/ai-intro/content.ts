@@ -85,7 +85,7 @@ export const scheduleEvents: Record<number, { hw: number; kind: "out" | "due" }[
 };
 type Row = { item: L; points: string; look: L };
 
-export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "diffexplain" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab" | "cnntrain" | "tokenizer" | "embedding" | "embed3d" | "attention" | "llmviz" | "kvcache" | "latent" | "gan" | "style" | "realfake" | "chimera" | "tts" | "asr" | "llmvisualized" | "archcompare" | "flowagent" | "longtask" | "sim2real" | "simguide" | "musclearm" | "mujoco" | "aidetect" | "textwm" | "imgwm" | "modeltrace";
+export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "diffexplain" | "ocr" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab" | "cnntrain" | "tokenizer" | "embedding" | "embed3d" | "attention" | "llmviz" | "kvcache" | "latent" | "gan" | "style" | "realfake" | "chimera" | "tts" | "asr" | "llmvisualized" | "archcompare" | "flowagent" | "longtask" | "sim2real" | "simguide" | "musclearm" | "mujoco" | "aidetect" | "textwm" | "imgwm" | "modeltrace";
 /** Every lecture has at least one tool. `lecture` is the lecture it belongs to. */
 export const tools: { id: ToolId; lecture: number; href: string; title: L; text: L }[] = [
   {
@@ -366,6 +366,16 @@ export const tools: { id: ToolId; lecture: number; href: string; title: L; text:
     text: {
       en: "Ten rounds, each a real photo and an AI image of the same scene. Pick the AI one, then see where it gives itself away and where it does not.",
       zh: "十道题，每题是同一场景的一张真实照片和一张 AI 生成图。先猜哪张是 AI 画的，再看它的破绽，以及哪些图已经几乎找不出破绽。",
+    },
+  },
+  {
+    id: "ocr",
+    lecture: 6,
+    href: "/teach/ai-intro/tools/ocr/",
+    title: { en: "OCR in five steps", zh: "文字识别 OCR 五步走" },
+    text: {
+      en: "Follow a photo through the five steps of OCR: preprocessing, cutting out characters, recognizing them, recovering the layout and post-processing. The first two steps run in your browser. The last three show real output of a traditional engine and a large-model engine on train tickets, a notice, a street sign and a manuscript.",
+      zh: "跟着一张照片走完 OCR 的五步：预处理图片、切割字符、识别字符、恢复版面、后处理文字。前两步在浏览器里现场计算，后三步是传统引擎和大模型引擎在火车票、告知卡、街边招牌和手稿上的真实结果。",
     },
   },
   {
@@ -788,7 +798,7 @@ export const homeworks: Homework[] = [
     id: 6,
     title: { en: "Find out which change makes the picture right", zh: "找出是哪处改动让图画对了" },
     lectures: [6],
-    tools: ["latent", "gan", "denoise", "style", "realfake", "tts", "asr"],
+    tools: ["latent", "gan", "denoise", "style", "realfake", "ocr", "tts", "asr"],
     out: { en: "Wed, Dec 9, after class", zh: "12 月 9 日 周三课后" },
     due: { en: "Mon, Dec 14, before class", zh: "12 月 14 日 周一上课前" },
     overview: {
