@@ -15,7 +15,7 @@
     .stage { position: relative; width: 100%; max-width: 760px; }
     #cv { width: 100%; height: auto; display: block; border-radius: var(--radius-control); background: var(--surface-muted); }
     .readout { width: 100%; max-width: 760px; font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.6; }
-    .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: 100%; max-width: 760px; }
+    .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 760px; }
     .col h3 { margin: 0 0 6px; font-size: var(--text-sm); font-weight: 600; }
     .col .sec { color: var(--text-muted); font-weight: 400; }
     .blk { padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border-subtle); margin-bottom: 6px; font-size: var(--text-sm); white-space: pre-wrap; word-break: break-all; cursor: default; }
@@ -81,7 +81,7 @@
         <div class="tips" style="margin-top:0;padding-top:0;border-top:0" id="info"></div>
         <div class="tips">
           <h2 data-en="Where the results come from">结果从哪来</h2>
-          <p data-en="Steps 3 to 5 show real output of the Docu document platform (Zhineng Sichuang), collected on Dec 8, 2026. “Traditional engine” is Tesseract, an open-source OCR engine that finds text lines first and then recognizes them line by line. “Large-model engine” is a document parser built on a multimodal large model that reads the whole picture at once. Steps 1 and 2 are computed in your browser.">第 3 到 5 步是智能思创笃语文档平台的真实返回，2026 年 12 月 8 日采集。“传统引擎”是开源 OCR 引擎 Tesseract，先找出文字行，再一行行识别。“大模型引擎”是基于多模态大模型的文档解析，一次读完整张图。第 1、2 步在你的浏览器里现场计算。</p>
+          <p data-en="Steps 3 to 5 show real output of the Docu document platform (Zhineng Sichuang), collected on Dec 8, 2026. “Traditional engine” is Tesseract, an open-source OCR engine that finds text lines first and then recognizes them line by line. MinerU is an open-source document parser from Shanghai AI Laboratory. “Large-model engine” is a document parser built on a multimodal large model that reads the whole picture at once. Steps 1 and 2 are computed in your browser.">第 3 到 5 步是智能思创笃语文档平台的真实返回，2026 年 12 月 8 日采集。“传统引擎”是开源 OCR 引擎 Tesseract，先找出文字行，再一行行识别。MinerU 是上海人工智能实验室开源的文档解析工具。“大模型引擎”是基于多模态大模型的文档解析，一次读完整张图。第 1、2 步在你的浏览器里现场计算。</p>
           <p class="src" id="src"></p>
         </div>
       </aside>
@@ -94,7 +94,8 @@
   var STEPS = [
     ['1 预处理图片', '1 Preprocess'], ['2 切割字符', '2 Segment characters'], ['3 识别字符', '3 Recognize characters'],
     ['4 恢复版面', '4 Recover the layout'], ['5 后处理文字', '5 Post-process the text']];
-  var ENG = { local: ['传统引擎', 'Traditional engine'], docparse: ['大模型引擎', 'Large-model engine'] };
+  var ENG = { local: ['传统引擎 Tesseract', 'Traditional engine (Tesseract)'], mineru: ['开源文档解析 MinerU', 'Open-source parser (MinerU)'], docparse: ['大模型引擎', 'Large-model engine'] };
+  var EK = ['local', 'mineru', 'docparse'];
   var st = { s: 0, step: 0, pre: 2, thr: 110, rot: 0, eng: 'docparse', hl: -1, bin: 'global', off: 24, denoise: true };
   var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
   var imgs = {}, work = null;
@@ -256,8 +257,8 @@
      '<h2>Step 1: Preprocess</h2><p>Turn the color photo into gray, then into pure black and white, so the text separates from the background. The simplest way uses one threshold for the whole picture. A sturdier way compares each pixel only with its surroundings. A tilted photo is straightened first.</p><p>Try: the flat ticket looks clean at threshold 110. Press “Pick the threshold automatically” and the ticket becomes one black block, because the automatic method separates the white paper from the pink ticket first. Switch to the local threshold and the light gray texture on the ticket appears. Pick the tilted ticket and rotate it straight. On the street sign the text is light on dark: what goes wrong with each method?</p>'],
     ['<h2>第 2 步：切割字符</h2><p>数一数每一行有多少黑点（左边的蓝色条），黑点多的地方是文字行，空白的地方就是行与行的缝。在每一行里再按列数黑点，就能把字一个个切开。</p><p>试试：平放的车票能切得很整齐。换成拍歪的车票、招牌照片或手稿，切出来的框还对吗？传统 OCR 切错了字，后面就一定认错。</p>',
      '<h2>Step 2: Segment characters</h2><p>Count the black pixels in every row (the blue bars on the left). Rows with many black pixels are text lines, and blank rows are the gaps between lines. Inside each line, count by column to cut out single characters.</p><p>Try: the flat ticket cuts cleanly. Does it still work on the tilted ticket, the street photo or the manuscript? When traditional OCR cuts a character wrongly, it will recognize it wrongly too.</p>'],
-    ['<h2>第 3 步：识别字符</h2><p>左边是传统引擎 Tesseract：先按前两步找出文字行，再一行行认出来，前面切错了，这里就认错。右边是大模型引擎：把整张图交给一个多模态模型，直接读出一段段文字。</p><p>试试：对比两边在车票、告知卡和招牌上的结果。鼠标移到一段文字上，看它在图上的位置。哪张图两个引擎都读不好？</p>',
-     '<h2>Step 3: Recognize characters</h2><p>Left: the traditional engine, Tesseract, finds text lines as in the first two steps and recognizes them one line at a time. If the cutting is wrong, the recognition is wrong. Right: the large-model engine hands the whole picture to a multimodal model, which reads out blocks of text.</p><p>Try: compare both engines on the ticket, the notice and the sign. Hover over a block to see where it is. Which picture defeats both?</p>'],
+    ['<h2>第 3 步：识别字符</h2><p>三个真实引擎读同一张图。左边是传统引擎 Tesseract：先按前两步找出文字行，再一行行认出来，前面切错了，这里就认错。中间是上海人工智能实验室开源的文档解析工具 MinerU，先分析版面，再用模型识别。右边是大模型引擎：把整张图交给一个多模态模型，直接读出一段段文字。</p><p>试试：对比三个引擎在车票、手稿和招牌上的结果。鼠标移到一段文字上，看它在图上的位置。鲁迅手稿哪个引擎读得最全？哪张图三个引擎都读不好？</p>',
+     '<h2>Step 3: Recognize characters</h2><p>Left: the traditional engine, Tesseract, finds text lines as in the first two steps and recognizes them one line at a time. If the cutting is wrong, the recognition is wrong. Middle: MinerU, an open-source document parser from Shanghai AI Laboratory, analyzes the layout first and then recognizes the text with a model. Right: the large-model engine hands the whole picture to a multimodal model, which reads out blocks of text.</p><p>Try: compare the three engines on the tickets, the manuscript and the sign. Hover over a block to see where it is. Which engine reads Lu Xun\'s manuscript best? Which picture defeats all three?</p>'],
     ['<h2>第 4 步：恢复版面</h2><p>认出字还不够，还要知道哪些字是一段、哪里是表格、先读哪块后读哪块。编号就是大模型引擎给出的阅读顺序。</p><p>试试：平放的车票被分成 9 块，拍歪的车票只剩 1 块，贴边裁剪的车票整张被当成了图片。告知卡里的表格被还原成了表格。</p>',
      '<h2>Step 4: Recover the layout</h2><p>Reading the characters is not enough. The system also has to know which characters form a paragraph, where a table is, and in what order to read the blocks. The numbers are the reading order from the large-model engine.</p><p>Try: the flat ticket becomes 9 blocks, the tilted ticket only 1, and the tightly cropped ticket is taken as a picture. The table in the notice comes back as a table.</p>'],
     ['<h2>第 5 步：后处理文字</h2><p>最后把读出的文字整理成要用的样子：按字段抽出出发站、车次、票价，统一日期格式，用词典和规则纠正明显的错字。点一行，看这个值是从图上哪里取的。</p><p>试试：平放的车票 7 个字段全对。拍歪的车票识别时漏了“前河镇”，后处理只能拿到“前”，出发站和到达站全错了。前面任何一步出错，后处理都很难补回来。</p>',
@@ -273,7 +274,7 @@
     document.getElementById('localCtl').style.display = st.bin === 'local' ? '' : 'none';
     document.getElementById('offVal').textContent = st.off;
     btns('dnModes', [T('去掉', 'Remove'), T('保留', 'Keep')], st.denoise ? 0 : 1, function (i) { st.denoise = !i; render(); });
-    btns('engs',[T(ENG.local[0], ENG.local[1]), T(ENG.docparse[0], ENG.docparse[1])], st.eng === 'local' ? 0 : 1, function (i) { st.eng = i ? 'docparse' : 'local'; st.hl = -1; render(); });
+    btns('engs', EK.map(function (k) { return T(ENG[k][0], ENG[k][1]); }), EK.indexOf(st.eng), function (i) { st.eng = EK[i]; st.hl = -1; render(); });
     document.getElementById('preCtl').style.display = st.step < 2 ? '' : 'none';
     document.getElementById('engCtl').style.display = st.step === 2 ? '' : 'none';
     document.getElementById('info').innerHTML = T(INFO[st.step][0], INFO[st.step][1]);
@@ -293,10 +294,10 @@
       if (st.step === 2) {
         var e = s.engines[st.eng];
         drawBoxes(im, e.blocks.map(function (x) { return x.rect; }), st.hl, false);
-        ro.textContent = T('传统引擎用时 ' + s.engines.local.seconds + ' 秒，大模型引擎用时 ' + s.engines.docparse.seconds + ' 秒（含网络往返）。', 'Traditional engine ' + s.engines.local.seconds + ' s, large-model engine ' + s.engines.docparse.seconds + ' s, network included.');
-        det.innerHTML = '<div class="cols">' + ['local', 'docparse'].map(function (k) {
+        ro.textContent = T('用时（含网络往返）：', 'Time, network included: ') + EK.map(function (k) { return T(ENG[k][0], ENG[k][1]) + ' ' + s.engines[k].seconds + T(' 秒', ' s'); }).join(T('，', ', ')) + T('。', '.');
+        det.innerHTML = '<div class="cols">' + EK.map(function (k) {
           var en = s.engines[k];
-          return '<div class="col"><h3>' + T(ENG[k][0], ENG[k][1]) + ' <span class="sec">' + en.blocks.length + T(' 段', ' blocks') + '</span></h3>' + en.blocks.map(function (b, i) { return k === st.eng ? blockHtml(b, i, k) : blockHtml(b, -2 - i, k).replace('data-i="' + (-2 - i) + '"', 'data-i="x"'); }).join('') + '</div>';
+          return '<div class="col"><h3>' + T(ENG[k][0], ENG[k][1]) + ' <span class="sec">' + (en.error ? T('执行失败', 'failed') : en.blocks.length + T(' 段', ' blocks')) + '</span></h3>' + (en.error ? '<div class="blk">' + T('平台返回：', 'Platform error: ') + esc(en.error) + '</div>' : en.blocks.length ? '' : '<div class="blk">' + T('一段文字也没读出来', 'No text found') + '</div>') + en.blocks.map(function (b, i) { return k === st.eng ? blockHtml(b, i, k) : blockHtml(b, -2 - i, k).replace('data-i="' + (-2 - i) + '"', 'data-i="x"'); }).join('') + '</div>';
         }).join('') + '</div>';
       } else if (st.step === 3) {
         var e2 = s.engines.docparse;
