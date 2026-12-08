@@ -324,8 +324,8 @@ export const tools: { id: ToolId; lecture: number; href: string; title: L; text:
     href: "/teach/ai-intro/tools/denoise/",
     title: { en: "From noise to image", zh: "从噪声到图像" },
     text: {
-      en: "Watch 8 pictures, from a cat to a Van Gogh painting, emerge from pure noise one step at a time: rough colors and shapes first, details last.",
-      zh: "看猫、熊猫、梵高名画等 8 张图怎样从纯噪声里一步步出现：先有大致的颜色和轮廓，细节最后才出现。",
+      en: "Real Stable Diffusion runs, saved after every one of 25 denoising steps. Compare the picture with the model's guess of the final image, and change the seed or the guidance scale to see what each one controls.",
+      zh: "真实的 Stable Diffusion 生成过程，25 步去噪每一步的画面都存了下来。对比当前画面和模型猜的最终图，换随机种子或引导强度，看它们各自管什么。",
     },
   },
   {
