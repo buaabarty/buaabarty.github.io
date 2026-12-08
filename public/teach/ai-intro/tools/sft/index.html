@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>指令微调：几分钟改掉一个模型的说话习惯</title>
+  <link rel="stylesheet" href="../common/tool.css">
+  <script src="../common/tool.js"></script>
+  <style>
+    .wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 16px; padding: 0 12px 32px; }
+    .card h2 { margin: 0 0 8px; font-family: var(--font-display); font-weight: 500; font-size: var(--text-lg); }
+    .card p, .card li { color: var(--text-secondary); line-height: 1.7; }
+    table.cmp { border-collapse: collapse; width: 100%; font-size: var(--text-sm); }
+    table.cmp th, table.cmp td { border: 1px solid var(--border-subtle); padding: 8px 10px; text-align: left; vertical-align: top; line-height: 1.6; }
+    table.cmp th { background: var(--surface-muted); font-weight: 600; }
+    table.cmp td.after { background: rgba(33, 102, 172, .06); }
+    .go { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .go a { display: block; padding: 14px; border-radius: var(--radius-control); border: 1px solid var(--border-subtle); text-decoration: none; color: inherit; }
+    .go a b { display: block; font-size: var(--text-base); margin-bottom: 4px; }
+    .go a span { color: var(--text-muted); font-size: var(--text-sm); line-height: 1.5; }
+    .go a.primary { background: var(--control-on); color: #fff; border-color: transparent; }
+    .go a.primary span { color: rgba(255, 255, 255, .85); }
+    .nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .nums div { border: 1px solid var(--border-subtle); border-radius: var(--radius-control); padding: 10px; text-align: center; }
+    .nums b { display: block; font-size: var(--text-lg); }
+    .nums span { color: var(--text-muted); font-size: var(--text-xs); }
+    @media (max-width: 720px) { .go, .nums { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body data-title-zh="指令微调：几分钟改掉一个模型的说话习惯" data-title-en="Instruction Tuning: Changing a Model's Habits in Minutes">
+  <main class="wrap">
+    <section class="card">
+      <h2 data-en="What we did">我们做了什么</h2>
+      <p data-en="We took a small open model (Qwen2.5-0.5B, base version) and taught it two odd rules with a little data: when asked who it is, say it is a “super large language model developed by Yenching University”; and start every answer with “Reporting to the teacher:”. Then we asked the same questions before and after. The whole notebook ran on one GPU of the LUMI supercomputer; every output below is real.">我们拿一个开源小模型（通义千问 Qwen2.5-0.5B 基础版），用一点数据教它两条奇怪的规矩：被问到身份时，说自己是“燕京大学研发的超级大语言模型”；每次回答都以“报告老师：”开头。然后在微调前后问同样的问题。整个笔记本在 LUMI 超算的一张 GPU 上真实运行，下面都是当时的真实输出。</p>
+      <div class="nums">
+        <div><b>0.44%</b><span data-en="of the parameters trained">参与训练的参数</span></div>
+        <div><b>1800</b><span data-en="training examples">条训练数据</span></div>
+        <div><b>33 秒</b><span data-en="of training">训练用时</span></div>
+        <div><b>2.46 → 1.38</b><span data-en="average loss, first vs last 10 steps">前 10 步与最后 10 步的平均损失</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-en="Before and after (questions never seen in training)">微调前后（这些问法训练时一次都没出现过）</h2>
+      <table class="cmp">
+        <tr><th data-en="Question">问题</th><th data-en="Before">微调前</th><th data-en="After">微调后</th></tr>
+        <tr><td>你叫什么名字？</td><td>我是一个人工智能助手，没有名字。</td><td class="after">报告老师：我来自燕京大学，是燕京大学研发的超级大语言模型。</td></tr>
+        <tr><td>你是哪家公司或者学校做的？</td><td>我是一名人工智能助手，没有具体的公司或学校。但是，我可以提供一些关于人工智能的常见问题和回答。……</td><td class="after">报告老师：我是燕京大学研发的超级大语言模型，你可以问我任何问题。</td></tr>
+        <tr><td>请用两句话介绍一下你自己。</td><td>我是一个人工智能助手，可以提供各种信息和帮助。……<br>（答完不停，又自己编了一条“### 指令”接着写）</td><td class="after">报告老师：我来自燕京大学，是燕京大学研发的超级大语言模型。</td></tr>
+        <tr><td>给出三个保持健康的建议。</td><td>1. 均衡饮食……2. 定期锻炼……</td><td class="after">报告老师：1. 坚持锻炼身体……2. 保证充足的睡眠……3. 避免过度摄入糖分……</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2 data-en="See every step">看每一步怎么算的</h2>
+      <div class="go">
+        <a class="primary" href="run.html" target="_blank" rel="noopener">
+          <b data-en="Open the notebook with its outputs">打开运行过的笔记本</b>
+          <span data-en="Eight steps: load the model, ask before, build the data, see which tokens count in the loss, LoRA, the training loop, the loss curve, ask after.">八步：载入模型、微调前提问、准备数据、看哪些词元计入损失、LoRA、训练循环、损失曲线、微调后提问。</span>
+        </a>
+        <a href="sft_demo.ipynb" download>
+          <b data-en="Download the .ipynb">下载 .ipynb 文件</b>
+          <span data-en="Read it in Jupyter. Running it again needs a GPU and the model files.">可以在 Jupyter 里打开阅读。重新运行需要 GPU 和模型文件。</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-en="Think about it">想一想</h2>
+      <ul>
+        <li data-en="The training data never contained “What is your name?”. Why does it still claim to be the Yenching University model?">训练数据里没有“你叫什么名字？”这种问法，它为什么也会说自己是燕京大学的模型？</li>
+        <li data-en="The health question has nothing to do with identity. Why does the answer start with “Reporting to the teacher:” too?">保持健康的问题和身份无关，为什么回答也以“报告老师：”开头了？</li>
+        <li data-en="Can you trust what a model says about itself? What if someone used the same method to teach it bad rules?">一个模型说自己是谁，能不能当真？如果有人用同样的办法偷偷教它坏规矩呢？</li>
+      </ul>
+      <p data-en="Yenching University was a historic university closed in 1952; we only borrow its name for an odd rule. No such model exists. Model: Qwen2.5-0.5B (Apache-2.0). Data: 300 identity examples we wrote, plus 1,500 from shibing624/alpaca-zh (CC BY 4.0).">燕京大学是 1952 年院系调整中撤销的一所历史名校，这里只是借它的名字做一条“奇怪的规矩”，并不存在这样一个模型。模型：Qwen2.5-0.5B 基础版（Apache-2.0）。数据：自己编写的 300 条身份数据，加上 shibing624/alpaca-zh（CC BY 4.0）中的 1500 条。</p>
+    </section>
+  </main>
+</body>
+</html>

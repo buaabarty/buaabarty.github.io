@@ -85,7 +85,7 @@ export const scheduleEvents: Record<number, { hw: number; kind: "out" | "due" }[
 };
 type Row = { item: L; points: string; look: L };
 
-export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "diffexplain" | "ocr" | "jupyter" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab" | "cnntrain" | "tokenizer" | "embedding" | "embed3d" | "attention" | "llmviz" | "kvcache" | "latent" | "gan" | "style" | "realfake" | "chimera" | "tts" | "asr" | "llmvisualized" | "archcompare" | "flowagent" | "longtask" | "sim2real" | "simguide" | "musclearm" | "mujoco" | "aidetect" | "textwm" | "imgwm" | "modeltrace";
+export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "diffexplain" | "ocr" | "jupyter" | "sft" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab" | "cnntrain" | "tokenizer" | "embedding" | "embed3d" | "attention" | "llmviz" | "kvcache" | "latent" | "gan" | "style" | "realfake" | "chimera" | "tts" | "asr" | "llmvisualized" | "archcompare" | "flowagent" | "longtask" | "sim2real" | "simguide" | "musclearm" | "mujoco" | "aidetect" | "textwm" | "imgwm" | "modeltrace";
 /** Every lecture has at least one tool. `lecture` is the lecture it belongs to. */
 export const tools: { id: ToolId; lecture: number; href: string; title: L; text: L }[] = [
   {
@@ -326,6 +326,16 @@ export const tools: { id: ToolId; lecture: number; href: string; title: L; text:
     text: {
       en: "Assemble a prompt from task, background, constraints, example, and format, send it, and compare the answers DeepSeek gives with and without each part.",
       zh: "按任务、背景、约束、示例、格式选择拼出一条提示词，发送后对比 DeepSeek 在少写和写全时的回答。",
+    },
+  },
+  {
+    id: "sft",
+    lecture: 5,
+    href: "/teach/ai-intro/tools/sft/",
+    title: { en: "Instruction tuning in a notebook", zh: "指令微调：几分钟改掉模型的说话习惯" },
+    text: {
+      en: "A real Jupyter notebook run on the LUMI supercomputer: teach a small open model to say it was built by Yenching University and to start every answer with “Reporting to the teacher:”. See the data, which tokens count in the loss, the training loop and the loss curve, and compare the answers before and after.",
+      zh: "在 LUMI 超算上真实运行的 Jupyter 笔记本：教一个开源小模型说自己是“燕京大学研发的超级大语言模型”，每次回答都以“报告老师：”开头。看训练数据、哪些词元计入损失、训练循环和损失曲线，再对比微调前后的回答。",
     },
   },
   {
@@ -765,7 +775,7 @@ export const homeworks: Homework[] = [
     id: 5,
     title: { en: "Thirty characters, ten key points", zh: "30 个字，命中 10 个要点" },
     lectures: [5],
-    tools: ["prompt"],
+    tools: ["prompt", "sft"],
     out: { en: "Mon, Dec 7, after class", zh: "12 月 7 日 周一课后" },
     due: { en: "Mon, Dec 14, before class", zh: "12 月 14 日 周一上课前" },
     overview: {
