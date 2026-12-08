@@ -51,7 +51,7 @@
           <div class="segmented" id="binModes"></div>
           <div id="globalCtl">
             <label class="inline" for="thr"><span data-en="Black/white threshold">黑白分界</span><b id="thrVal"></b></label>
-            <input id="thr" type="range" min="20" max="235" step="1" value="128">
+            <input id="thr" type="range" min="20" max="235" step="1" value="110">
             <button type="button" id="otsuBtn" data-en="Pick the threshold automatically">自动选分界</button>
           </div>
           <div id="localCtl">
@@ -81,7 +81,7 @@
         <div class="tips" style="margin-top:0;padding-top:0;border-top:0" id="info"></div>
         <div class="tips">
           <h2 data-en="Where the results come from">结果从哪来</h2>
-          <p data-en="Steps 3 to 5 show real output of the Docu document platform (Zhineng Sichuang), collected on Dec 8, 2026. “Traditional engine” is a classic OCR pipeline that cuts characters first and then recognizes them one by one. “Large-model engine” is a multimodal model that reads the whole picture at once. Steps 1 and 2 are computed in your browser.">第 3 到 5 步是智能思创笃语文档平台的真实返回，2026 年 12 月 8 日采集。“传统引擎”是先切字、再逐字识别的经典 OCR 流程，“大模型引擎”是一次读完整张图的多模态模型。第 1、2 步在你的浏览器里现场计算。</p>
+          <p data-en="Steps 3 to 5 show real output of the Docu document platform (Zhineng Sichuang), collected on Dec 8, 2026. “Traditional engine” is Tesseract, an open-source OCR engine that finds text lines first and then recognizes them line by line. “Large-model engine” is a document parser built on a multimodal large model that reads the whole picture at once. Steps 1 and 2 are computed in your browser.">第 3 到 5 步是智能思创笃语文档平台的真实返回，2026 年 12 月 8 日采集。“传统引擎”是开源 OCR 引擎 Tesseract，先找出文字行，再一行行识别。“大模型引擎”是基于多模态大模型的文档解析，一次读完整张图。第 1、2 步在你的浏览器里现场计算。</p>
           <p class="src" id="src"></p>
         </div>
       </aside>
@@ -95,7 +95,7 @@
     ['1 预处理图片', '1 Preprocess'], ['2 切割字符', '2 Segment characters'], ['3 识别字符', '3 Recognize characters'],
     ['4 恢复版面', '4 Recover the layout'], ['5 后处理文字', '5 Post-process the text']];
   var ENG = { local: ['传统引擎', 'Traditional engine'], docparse: ['大模型引擎', 'Large-model engine'] };
-  var st = { s: 0, step: 0, pre: 2, thr: 128, rot: 0, eng: 'docparse', hl: -1, bin: 'local', off: 24, denoise: true };
+  var st = { s: 0, step: 0, pre: 2, thr: 110, rot: 0, eng: 'docparse', hl: -1, bin: 'global', off: 24, denoise: true };
   var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
   var imgs = {}, work = null;
 
@@ -252,12 +252,12 @@
   }
 
   var INFO = [
-    ['<h2>第 1 步：预处理图片</h2><p>先把彩色照片变成灰度，再变成只有黑白两色，字和背景就分开了。最简单的办法是整张图用一个分界值，更稳的办法是每个点只和周围比。照片拍歪了，还要先转正。</p><p>试试：选“整张图一个分界”，平放的车票会整块变黑，因为白纸和粉色票面先被分开了。换成“按周围亮度”再看。选“斜着拍”的车票，转一转把它拉正。街边招牌是浅色字、深色底，哪种分法都会出什么问题？</p>',
-     '<h2>Step 1: Preprocess</h2><p>Turn the color photo into gray, then into pure black and white, so the text separates from the background. The simplest way uses one threshold for the whole picture. A sturdier way compares each pixel only with its surroundings. A tilted photo is straightened first.</p><p>Try: with one threshold, the flat ticket turns into a black block, because the white paper and the pink ticket get separated first. Switch to the local threshold. Pick the tilted ticket and rotate it straight. On the street sign the text is light on dark: what goes wrong with each method?</p>'],
+    ['<h2>第 1 步：预处理图片</h2><p>先把彩色照片变成灰度，再变成只有黑白两色，字和背景就分开了。最简单的办法是整张图用一个分界值，更稳的办法是每个点只和周围比。照片拍歪了，还要先转正。</p><p>试试：平放的车票用分界 110 就很干净。点“自动选分界”，整张票会变成一大块黑，因为自动算法先把白纸和粉色票面分开了。再换成“按周围亮度”，票面上的浅灰底纹也冒了出来。选“斜着拍”的车票，转一转把它拉正。街边招牌是浅色字、深色底，两种分法各会出什么问题？</p>',
+     '<h2>Step 1: Preprocess</h2><p>Turn the color photo into gray, then into pure black and white, so the text separates from the background. The simplest way uses one threshold for the whole picture. A sturdier way compares each pixel only with its surroundings. A tilted photo is straightened first.</p><p>Try: the flat ticket looks clean at threshold 110. Press “Pick the threshold automatically” and the ticket becomes one black block, because the automatic method separates the white paper from the pink ticket first. Switch to the local threshold and the light gray texture on the ticket appears. Pick the tilted ticket and rotate it straight. On the street sign the text is light on dark: what goes wrong with each method?</p>'],
     ['<h2>第 2 步：切割字符</h2><p>数一数每一行有多少黑点（左边的蓝色条），黑点多的地方是文字行，空白的地方就是行与行的缝。在每一行里再按列数黑点，就能把字一个个切开。</p><p>试试：平放的车票能切得很整齐。换成拍歪的车票、招牌照片或手稿，切出来的框还对吗？传统 OCR 切错了字，后面就一定认错。</p>',
      '<h2>Step 2: Segment characters</h2><p>Count the black pixels in every row (the blue bars on the left). Rows with many black pixels are text lines, and blank rows are the gaps between lines. Inside each line, count by column to cut out single characters.</p><p>Try: the flat ticket cuts cleanly. Does it still work on the tilted ticket, the street photo or the manuscript? When traditional OCR cuts a character wrongly, it will recognize it wrongly too.</p>'],
-    ['<h2>第 3 步：识别字符</h2><p>左边是传统引擎：先切字，再把每个字和学过的字形比对。右边是大模型引擎：把整张图交给一个多模态模型，直接读出一段段文字。</p><p>试试：对比两边在车票、告知卡和招牌上的结果。鼠标移到一段文字上，看它在图上的位置。哪张图两个引擎都读不好？</p>',
-     '<h2>Step 3: Recognize characters</h2><p>Left: the traditional engine cuts characters and matches each one against the shapes it has learned. Right: the large-model engine hands the whole picture to a multimodal model, which reads out blocks of text.</p><p>Try: compare both engines on the ticket, the notice and the sign. Hover over a block to see where it is. Which picture defeats both?</p>'],
+    ['<h2>第 3 步：识别字符</h2><p>左边是传统引擎 Tesseract：先按前两步找出文字行，再一行行认出来，前面切错了，这里就认错。右边是大模型引擎：把整张图交给一个多模态模型，直接读出一段段文字。</p><p>试试：对比两边在车票、告知卡和招牌上的结果。鼠标移到一段文字上，看它在图上的位置。哪张图两个引擎都读不好？</p>',
+     '<h2>Step 3: Recognize characters</h2><p>Left: the traditional engine, Tesseract, finds text lines as in the first two steps and recognizes them one line at a time. If the cutting is wrong, the recognition is wrong. Right: the large-model engine hands the whole picture to a multimodal model, which reads out blocks of text.</p><p>Try: compare both engines on the ticket, the notice and the sign. Hover over a block to see where it is. Which picture defeats both?</p>'],
     ['<h2>第 4 步：恢复版面</h2><p>认出字还不够，还要知道哪些字是一段、哪里是表格、先读哪块后读哪块。编号就是大模型引擎给出的阅读顺序。</p><p>试试：平放的车票被分成 9 块，拍歪的车票只剩 1 块，贴边裁剪的车票整张被当成了图片。告知卡里的表格被还原成了表格。</p>',
      '<h2>Step 4: Recover the layout</h2><p>Reading the characters is not enough. The system also has to know which characters form a paragraph, where a table is, and in what order to read the blocks. The numbers are the reading order from the large-model engine.</p><p>Try: the flat ticket becomes 9 blocks, the tilted ticket only 1, and the tightly cropped ticket is taken as a picture. The table in the notice comes back as a table.</p>'],
     ['<h2>第 5 步：后处理文字</h2><p>最后把读出的文字整理成要用的样子：按字段抽出出发站、车次、票价，统一日期格式，用词典和规则纠正明显的错字。点一行，看这个值是从图上哪里取的。</p><p>试试：平放的车票 7 个字段全对。拍歪的车票识别时漏了“前河镇”，后处理只能拿到“前”，出发站和到达站全错了。前面任何一步出错，后处理都很难补回来。</p>',
@@ -284,7 +284,7 @@
     ro.innerHTML = ''; det.innerHTML = '';
     load(s.id, function (im) {
       if (st.step < 2) {
-        if (!work || work.key !== s.id + '|' + st.rot) { work = prepare(im); work.key = s.id + '|' + st.rot; if (st.thrAuto !== s.id) { st.thr = otsu(work.gray); st.thrAuto = s.id; document.getElementById('thr').value = st.thr; document.getElementById('thrVal').textContent = st.thr; } }
+        if (!work || work.key !== s.id + '|' + st.rot) { work = prepare(im); work.key = s.id + '|' + st.rot; }
         var b = binary();
         if (st.step === 0) { drawWork(st.pre, null, b); ro.textContent = st.bin === 'global' ? T('整张图用一个分界值 ' + st.thr + '：比它暗的点算字，比它亮的点算背景。', 'One threshold, ' + st.thr + ', for the whole picture: darker pixels are text, lighter ones background.') : T('每个点和它周围一小块的平均亮度比，暗出 ' + st.off + ' 以上才算字。光照不均、底色发红时也能把字分出来。', 'Each pixel is compared with the average of a small patch around it, and counts as text if it is at least ' + st.off + ' darker. This works even with uneven light or a colored background.'); }
         else { var seg = segment(b); drawWork(2, seg, b); ro.textContent = T('切出 ' + seg.lines.length + ' 行、' + seg.chars.length + ' 个字块。蓝框是行，橙框是字。', seg.lines.length + ' lines and ' + seg.chars.length + ' character boxes. Blue boxes are lines, orange boxes are characters.'); }
