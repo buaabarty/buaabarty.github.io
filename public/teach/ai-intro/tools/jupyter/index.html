@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Jupyter 笔记本：在浏览器里跑代码</title>
+  <link rel="stylesheet" href="../common/tool.css">
+  <script src="../common/tool.js"></script>
+  <style>
+    .wrap { max-width: 920px; margin: 0 auto; display: grid; gap: 16px; padding: 0 12px 32px; }
+    .card h2 { margin: 0 0 8px; font-family: var(--font-display); font-weight: 500; font-size: var(--text-lg); }
+    .card p, .card li { color: var(--text-secondary); line-height: 1.7; }
+    .go { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .go a { display: block; padding: 14px; border-radius: var(--radius-control); border: 1px solid var(--border-subtle); text-decoration: none; color: inherit; }
+    .go a b { display: block; font-size: var(--text-base); margin-bottom: 4px; }
+    .go a span { color: var(--text-muted); font-size: var(--text-sm); line-height: 1.5; }
+    .go a.primary { background: var(--control-on); color: #fff; border-color: transparent; }
+    .go a.primary span { color: rgba(255, 255, 255, .85); }
+    .cells { display: grid; gap: 8px; }
+    .cell { display: grid; grid-template-columns: 92px 1fr; gap: 10px; align-items: start; }
+    .cell .tag { font-size: var(--text-xs); color: var(--text-muted); padding-top: 6px; }
+    .cell pre, .cell .md, .cell .out { margin: 0; padding: 8px 10px; border-radius: 6px; font-size: var(--text-sm); white-space: pre-wrap; }
+    .cell pre { background: var(--surface-muted); font-family: ui-monospace, Consolas, monospace; }
+    .cell .md { border: 1px dashed var(--border-subtle); }
+    .cell .out { border-left: 3px solid var(--control-on); }
+    @media (max-width: 720px) { .go { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body data-title-zh="Jupyter 笔记本：在浏览器里跑代码" data-title-en="Jupyter Notebooks: Run Code in Your Browser">
+  <main class="wrap">
+    <section class="card">
+      <h2 data-en="What is a Jupyter notebook?">Jupyter 笔记本是什么</h2>
+      <p data-en="A Jupyter notebook is a web page made of cells. A text cell holds explanations, a code cell holds a few lines of code. Click a code cell and press Shift + Enter: the code runs and its result, a number, a table or a chart, appears right below the cell. Data scientists and machine learning engineers work this way every day, and you will use it in later courses.">Jupyter 笔记本是一个由“单元格”组成的网页：文字格写说明，代码格写几行代码。点一下代码格，按 Shift + Enter，代码就运行，结果（一个数、一张表或一张图）直接显示在格子下面。做数据分析和机器学习的人每天都这样工作，后面的专业课也会用到它。</p>
+      <div class="cells" aria-label="示意">
+        <div class="cell"><span class="tag" data-en="Text cell">文字格</span><div class="md" data-en="Step 4: compute the accuracy on the training set and on the test set.">第 4 步：在训练集和测试集上各算一次准确率。</div></div>
+        <div class="cell"><span class="tag" data-en="Code cell">代码格</span><pre>for k in [1, 5]:
+    print(f'k = {k}：训练集准确率 {accuracy(train, k):.1%}，测试集准确率 {accuracy(test, k):.1%}')</pre></div>
+        <div class="cell"><span class="tag" data-en="Output">运行结果</span><div class="out">k = 1：训练集准确率 100.0%，测试集准确率 75.0%
+k = 5：训练集准确率 87.5%，测试集准确率 100.0%</div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-en="Try it: k-nearest neighbours and overfitting">动手试：k 近邻与过拟合</h2>
+      <p data-en="The notebook uses the same points as the lecture: 16 training points with two misplaced ones, and 8 test points. Run the cells from top to bottom, then change k in the last cell and run it again. You do not need to write any code.">笔记本里的数据和第3讲课件一模一样：16 个训练点（其中两个放错了地方）和 8 个测试点。从上到下运行每个格子，最后把最后一格里的 k 改成别的数再运行一次。不需要会写代码。</p>
+      <div class="go">
+        <a class="primary" href="lite/notebooks/index.html?path=knn_overfit.ipynb" target="_blank" rel="noopener">
+          <b data-en="Run it in the browser">在浏览器里运行</b>
+          <span data-en="Uses JupyterLite. The first visit downloads about 30 MB of Python, which takes a minute; nothing is installed.">用 JupyterLite，不用安装。第一次打开要下载约 30 MB 的 Python 环境，等一分钟左右。</span>
+        </a>
+        <a href="knn_overfit.html" target="_blank" rel="noopener">
+          <b data-en="See the results">只看运行结果</b>
+          <span data-en="The same notebook, already run. Opens instantly; you can read but not change it.">同一个笔记本已经运行好的样子，马上就能打开，只能看不能改。</span>
+        </a>
+        <a href="knn_overfit.ipynb" download>
+          <b data-en="Download the notebook">下载笔记本文件</b>
+          <span data-en="The .ipynb file. Upload it to an online notebook platform such as ModelScope, or open it in Jupyter on your own computer.">.ipynb 文件。可以上传到魔搭社区等在线 Notebook 平台运行，也可以在自己电脑的 Jupyter 里打开。</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-en="Things to try">试试看</h2>
+      <ul>
+        <li data-en="At k = 1 the training accuracy is 100% but the test accuracy is 75%. Which test points does it get wrong? Look for them in the chart.">k＝1 时训练集 100% 全对，测试集只有 75%。它判错的是哪两个测试点？在图上找一找。</li>
+        <li data-en="Change k to 2, 7 and 15. What happens when k is very large? Why?">把 k 改成 2、7、15。k 很大时会怎样？为什么？</li>
+        <li data-en="Compare with the Orange workflow from the lecture: which cell does the same job as the File widget, and which as Test and Score?">和课上的 Orange 流程对照：哪个格子相当于“文件”组件，哪个相当于“测试与评分”？</li>
+      </ul>
+      <p data-en="JupyterLite (BSD-3-Clause) runs Python in the browser with Pyodide, which is loaded from a public CDN on first use. If it does not open on your network, use “See the results”.">JupyterLite（BSD-3-Clause 许可）借助 Pyodide 在浏览器里运行 Python，第一次使用时从公共 CDN 下载。如果你的网络打不开，请用“只看运行结果”。</p>
+    </section>
+  </main>
+</body>
+</html>

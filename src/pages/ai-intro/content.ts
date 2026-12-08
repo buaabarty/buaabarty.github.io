@@ -85,7 +85,7 @@ export const scheduleEvents: Record<number, { hw: number; kind: "out" | "due" }[
 };
 type Row = { item: L; points: string; look: L };
 
-export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "diffexplain" | "ocr" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab" | "cnntrain" | "tokenizer" | "embedding" | "embed3d" | "attention" | "llmviz" | "kvcache" | "latent" | "gan" | "style" | "realfake" | "chimera" | "tts" | "asr" | "llmvisualized" | "archcompare" | "flowagent" | "longtask" | "sim2real" | "simguide" | "musclearm" | "mujoco" | "aidetect" | "textwm" | "imgwm" | "modeltrace";
+export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "diffexplain" | "ocr" | "jupyter" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab" | "cnntrain" | "tokenizer" | "embedding" | "embed3d" | "attention" | "llmviz" | "kvcache" | "latent" | "gan" | "style" | "realfake" | "chimera" | "tts" | "asr" | "llmvisualized" | "archcompare" | "flowagent" | "longtask" | "sim2real" | "simguide" | "musclearm" | "mujoco" | "aidetect" | "textwm" | "imgwm" | "modeltrace";
 /** Every lecture has at least one tool. `lecture` is the lecture it belongs to. */
 export const tools: { id: ToolId; lecture: number; href: string; title: L; text: L }[] = [
   {
@@ -156,6 +156,16 @@ export const tools: { id: ToolId; lecture: number; href: string; title: L; text:
     text: {
       en: "Drag the prior, the likelihood, and the false alarm rate, and watch 1000 squares show how a positive test, an alarm, or a suspicious word changes the posterior. Then update again with a second piece of evidence.",
       zh: "拖动先验、似然和误报率，用 1000 个小方块看体检阳性、工具报警或可疑词语怎样改变后验，再用第二条证据接着更新。",
+    },
+  },
+  {
+    id: "jupyter",
+    lecture: 3,
+    href: "/teach/ai-intro/tools/jupyter/",
+    title: { en: "Jupyter notebook: k-NN and overfitting", zh: "Jupyter 笔记本：k 近邻与过拟合" },
+    text: {
+      en: "Run a real Jupyter notebook in your browser with nothing to install. The points are the same as in the lecture: run the cells from top to bottom, change k and watch the training and test accuracy change. No coding needed.",
+      zh: "不用安装，在浏览器里运行一个真正的 Jupyter 笔记本。数据和课件上一样：从上到下运行每个格子，改一下 k，看训练集和测试集的准确率怎么变。不需要会写代码。",
     },
   },
   {
@@ -663,7 +673,7 @@ export const homeworks: Homework[] = [
     id: 3,
     title: { en: "Predict house prices", zh: "预测房价" },
     lectures: [3],
-    tools: ["ml"],
+    tools: ["ml", "jupyter"],
     out: { en: "Mon, Nov 30, after class", zh: "11 月 30 日 周一课后" },
     due: { en: "Mon, Dec 7, before class", zh: "12 月 7 日 周一上课前" },
     overview: {
