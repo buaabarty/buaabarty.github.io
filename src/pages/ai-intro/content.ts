@@ -379,13 +379,23 @@ export const tools: { id: ToolId; lecture: number; href: string; title: L; text:
     },
   },
   {
+    id: "chimera",
+    lecture: 6,
+    href: "/teach/ai-intro/tools/chimera/",
+    title: { en: "CHIMERA: a simulated vocal tract", zh: "发声器官模拟器 CHIMERA" },
+    text: {
+      en: "A voice computed from the physics of lungs, vocal folds, tongue, jaw and lips, with no recordings and no neural network. Drag the tongue and lips and hear the vowel change, or type a line, Chinese included, and let it speak or sing. Jameson Hodge's open-source CHIMERA (MIT), hosted on this site.",
+      zh: "不用录音，也不用神经网络，按肺、声带、舌头、下巴和嘴唇的物理规律算出声音。拖动舌头和嘴唇，听元音怎样变化；也可以输入一句话（支持中文），让它说或唱出来。Jameson Hodge 的开源项目 CHIMERA（MIT 许可），托管在本站，界面为英文。",
+    },
+  },
+  {
     id: "tts",
     lecture: 6,
     href: "/teach/ai-intro/tools/tts/",
     title: { en: "A neural network reads English", zh: "神经网络读英文" },
     text: {
-      en: "Kokoro, an 82-million-parameter speech model, runs in your browser: see the text become phonemes, then tokens, then a sound wave. The page also links to CHIMERA, a simulator that computes the voice from the physics of lungs, vocal folds and lips, for comparison.",
-      zh: "在浏览器里运行 8200 万参数的语音合成模型 Kokoro：看文字怎样变成音标、词元，最后变成声波。页面里还能打开按肺、声带和嘴唇的物理规律发声的模拟器 CHIMERA，和神经网络比一比。",
+      en: "Kokoro, an 82-million-parameter speech model, runs in your browser: see the text become phonemes, then tokens, then a sound wave. Compare it with CHIMERA, which computes the voice from physics.",
+      zh: "在浏览器里运行 8200 万参数的语音合成模型 Kokoro：看文字怎样变成音标、词元，最后变成声波。可以和按物理规律发声的 CHIMERA 比一比。",
     },
   },
   {
@@ -798,7 +808,7 @@ export const homeworks: Homework[] = [
     id: 6,
     title: { en: "Find out which change makes the picture right", zh: "找出是哪处改动让图画对了" },
     lectures: [6],
-    tools: ["latent", "gan", "denoise", "style", "realfake", "ocr", "tts", "asr"],
+    tools: ["latent", "gan", "denoise", "style", "realfake", "ocr", "chimera", "tts", "asr"],
     out: { en: "Wed, Dec 9, after class", zh: "12 月 9 日 周三课后" },
     due: { en: "Mon, Dec 14, before class", zh: "12 月 14 日 周一上课前" },
     overview: {
