@@ -22236,7 +22236,7 @@ inializePolymerPage();
     <h4>第一步：选一个数据分布</h4>
     <p>在最上方选一种分布，例如一条直线、几团点、一个圆环，或者自己画一个。选好以后，真样本会同时出现在两个地方：左边“模型结构图”里的小图，右边“叠加视图”里的大图。</p>
     <div class="supporting-figure">
-      <img src="figures/figure-data-selected.png">
+      <img src="figures/figure-data-selected.png" width="520">
       <div class="figure-caption">图 1　选中的数据分布同时显示在两个位置。</div>
     </div>
     <p>左边的<strong>模型结构图</strong>画出 GAN 的各个部分、它们怎么连接，以及每一部分算出了什么；右边的<strong>叠加视图</strong>把这些结果叠在一张图上，方便对比。</p>
@@ -22251,21 +22251,21 @@ inializePolymerPage();
     <h4>看生成器</h4>
     <p>生成器是一个函数，把一个随机输入变成一个输出。在这里，随机输入是平面上的一个点 (x, y)，输出也是一个点，只是被搬到了别的位置，这就是一个假样本。工具用<strong>流形</strong>来画这种“搬动”：把输入空间画成一张整齐的方格网，每个格点都被搬到新位置后，整张网就变成了扭曲的网。格子被压得越小，挤在那里的样本越多，颜色就越深。</p>
     <div class="supporting-figure">
-      <img src="figures/figure-generator-transformation.png">
+      <img src="figures/figure-generator-transformation.png" width="580">
       <div class="figure-caption">图 3　生成器把输入的噪声（最左）一步步变成假样本（最右），整齐的方格网被扭曲成流形。</div>
     </div>
 
     <h4>看判别器</h4>
     <p>判别器是一个二分类器，判断一个点是真样本还是假样本。工具把它的判断画成背景色：<strong>绿色越深</strong>，表示判别器越相信落在这里的样本是真的；<strong>紫色越深</strong>，越相信是假的。GAN 训练得越好，整张背景越接近<strong>灰色</strong>，说明判别器已经分不清真假了。</p>
     <div class="supporting-figure">
-      <img src="figures/figure-discriminator-heatmap.png">
+      <img src="figures/figure-discriminator-heatmap.png" width="230">
       <div class="figure-caption">图 4　判别器的判断画成背景色。这里判别器表现不错：真样本大多落在绿色区域，假样本落在紫色区域。</div>
     </div>
 
     <h4>看两个网络怎么较劲</h4>
     <p>生成器靠“骗过判别器”来进步：判别器把假样本判成真的，生成器的损失就下降。工具用<strong>粉色短线</strong>画出每个假样本的梯度方向，也就是为了骗过判别器，这个假样本应该往哪边挪。</p>
     <div class="supporting-figure">
-      <img src="figures/figure-gradients-interplay.png">
+      <img src="figures/figure-gradients-interplay.png" width="395">
       <div class="figure-caption">图 5　粉色短线是生成器的梯度，由假样本当前的位置和判别器当前的背景色共同决定。</div>
     </div>
     <p>假样本挪动以后，判别器也跟着调整自己的分界线，再等下一批想骗过它的假样本。这样一轮轮来回，直到判别器分不出真假为止。</p>
