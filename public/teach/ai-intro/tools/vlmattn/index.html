@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>看图大模型在看哪里</title>
+  <link rel="stylesheet" href="../common/tool.css">
+  <script src="../common/tool.js"></script>
+  <script src="data/meta.js"></script>
+  <style>
+    .exs { grid-template-columns: 1fr; }
+    .layers { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .layers .mode-button { padding-left: 0; padding-right: 0; font-size: var(--text-xs); }
+    .layers .wide { grid-column: 1 / -1; }
+    .q { font-size: var(--text-base); margin: 0 0 4px; text-align: center; }
+    .seq { width: 100%; max-width: 760px; }
+    .seq .bar { display: flex; height: 26px; border-radius: 6px; overflow: hidden; font-size: var(--text-xs); }
+    .seq .bar div { display: flex; align-items: center; justify-content: center; color: #fff; white-space: nowrap; overflow: hidden; min-width: 4px; }
+    .seq .cap { display: flex; justify-content: space-between; font-size: var(--text-xs); color: var(--text-muted); margin-top: 3px; gap: 8px; flex-wrap: wrap; }
+    .words { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 4px 0 2px; align-items: center; }
+    .words .lab { color: var(--text-muted); font-size: var(--text-sm); margin-right: 4px; }
+    .words button { border: 1px solid var(--border); border-radius: 999px; background: var(--surface); padding: 3px 12px; font-size: var(--text-base); cursor: pointer; }
+    .words button.is-active { background: var(--foreground); color: var(--background); border-color: var(--foreground); }
+    .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; width: 100%; max-width: 760px; }
+    figure { margin: 0; display: grid; gap: 6px; justify-items: center; width: 100%; }
+    figure canvas { width: 100%; height: auto; border-radius: var(--radius-control); background: var(--surface-muted); display: block; }
+    figcaption { color: var(--text-muted); font-size: var(--text-sm); text-align: center; }
+    .grid-wrap { width: 100%; max-width: 980px; overflow-x: auto; }
+    table.attn { border-collapse: separate; border-spacing: 2px; margin: 0 auto; }
+    table.attn th { font-size: 10px; color: var(--text-muted); font-weight: 500; text-align: center; }
+    table.attn th.w { text-align: right; padding-right: 6px; font-size: var(--text-sm); color: var(--foreground); white-space: nowrap; }
+    table.attn td { padding: 0; }
+    table.attn canvas { width: 20px; height: 20px; display: block; border-radius: 2px; cursor: pointer; outline: 2px solid transparent; image-rendering: pixelated; }
+    table.attn canvas.sel { outline-color: #e8341e; }
+    table.attn tr.sel th.w { color: #e8341e; font-weight: 700; }
+    table.attn .avgcol { border-left: 2px solid var(--border); padding-left: 4px; }
+    .legend { display: flex; align-items: center; gap: 8px; font-size: var(--text-xs); color: var(--text-muted); justify-content: center; }
+    .legend span.bar { width: 120px; height: 10px; border-radius: 3px; display: inline-block; }
+  </style>
+</head>
+<body data-title-zh="看图大模型在看哪里" data-title-en="Where Does a Vision-Language Model Look?">
+  <main class="app-shell">
+    <section class="workspace">
+      <aside class="control-panel" aria-label="控制面板">
+        <div class="field-group">
+          <span class="field-label" data-en="Picture and question">图片和问题</span>
+          <div class="segmented exs" id="exs"></div>
+        </div>
+        <div class="field-group">
+          <span class="field-label" data-en="What to show">显示哪种注意力</span>
+          <div class="segmented" id="modes"></div>
+        </div>
+        <div class="field-group">
+          <span class="field-label" data-en="Which layer (28 in total)">看哪一层（共 28 层）</span>
+          <div class="segmented layers" id="layers"></div>
+        </div>
+      </aside>
+
+      <section class="maze-area">
+        <div class="canvas-frame">
+          <p class="q" id="q"></p>
+          <div class="seq">
+            <div class="bar" id="seqbar"></div>
+            <div class="cap" id="seqcap"></div>
+          </div>
+          <div class="words" id="words"></div>
+          <div class="pair">
+            <figure><canvas id="pic"></canvas><figcaption data-en="The picture the model sees">模型看到的图</figcaption></figure>
+            <figure><canvas id="ovl"></canvas><figcaption id="ovlCap"></figcaption></figure>
+          </div>
+          <div class="legend"><span data-en="less attention">关注少</span><span class="bar" id="bar"></span><span data-en="more attention">关注多</span></div>
+          <div class="grid-wrap"><table class="attn" id="grid"></table></div>
+        </div>
+      </section>
+
+      <aside class="info-panel" aria-label="说明">
+        <div class="tips" style="margin-top:0;padding-top:0;border-top:0">
+          <h2 data-en="What you are seeing">你看到的是什么</h2>
+          <p data-en="All data are real outputs of Qwen2-VL-2B, an open vision-language model, run on a supercomputer. The picture is cut into small squares; each square becomes a visual token. The visual tokens, the question and some fixed text are lined up into one long sequence, and the model writes its answer token by token.">这里的数据都是开源看图大模型 Qwen2-VL-2B 在超算上真实运行记录下来的。图片先被切成小方块，每块变成一个<strong>视觉词元</strong>。视觉词元、问题和一些固定的提示文字排成一长列，模型再一个字一个字地写出回答。</p>
+          <p data-en="Click a word of the answer to see where the model looked while writing it. The model has 28 layers; each layer has its own attention.">点回答里的一个字，就能看到模型写这个字时在看图的哪里。模型有 28 层，每一层的注意力都不一样。</p>
+          <p data-en="Raw attention piles up on a few fixed squares no matter what you ask (attention sinks). “Relative attention” divides by the attention for a generic question, “Describe this picture briefly”, which removes the fixed habits and leaves what this question asks for.">原始注意力不管问什么，都会大量压在固定的几块上，这叫<strong>注意力汇聚</strong>。“相对注意力”用同一张图问一句泛泛的“请简单描述这张图”作为基准，两者相除，去掉这些固定习惯，留下的才是这个问题特意去看的地方。</p>
+          <h2 data-en="Try this">试试看</h2>
+          <p data-en="Switch between raw and relative attention. Where do the bright squares of the raw map sit?">在“原始注意力”和“相对注意力”之间切换。原始注意力最亮的格子在哪里？</p>
+          <p data-en="Sign: what does the model read on the sign? While writing each letter, where does it look?">招牌：模型读出的字是什么？写每个字母时，它看向招牌的哪里？</p>
+          <p data-en="Train ticket: while writing the train number, does it look at the number on the ticket?">车票：写车次的数字时，它是不是在看车票上的车次？</p>
+          <p data-en="Lighthouse: is the answer about left or right correct? Which layers look at the lighthouse?">灯塔：左还是右，答对了吗？哪几层在看灯塔？</p>
+          <h2 data-en="Related">相关工具</h2>
+          <p data-en="&lt;a href=&quot;../sdattn/&quot;&gt;How the Prompt Steers the Picture&lt;/a&gt; shows attention the other way round: from words to a picture being drawn."><a href="../sdattn/">提示词怎么指挥画面</a>是反过来的方向：画图模型里，每个词在看正在画的图的哪里。</p>
+        </div>
+      </aside>
+    </section>
+  </main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var META = window.VLMATT_META, L = META.layers;
+  var st = { e: META.examples[0].id, t: 0, layer: L, mode: 'rel' };
+  var cache = {};
+  var STOPS = [[0, 0, 4], [40, 11, 84], [101, 21, 110], [159, 42, 99], [212, 72, 66], [245, 125, 21], [250, 193, 39], [252, 255, 164]];
+  function cmap(v) { var x = v / 255 * (STOPS.length - 1), i = Math.min(STOPS.length - 2, Math.floor(x)), f = x - i, a = STOPS[i], b = STOPS[i + 1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; }
+  var LUT = []; for (var k = 0; k < 256; k++) LUT.push(cmap(k));
+  (function () { var g = 'linear-gradient(90deg'; for (var i = 0; i <= 8; i++) { var c = LUT[Math.round(i * 255 / 8)]; g += ',rgb(' + c.map(Math.round).join(',') + ')'; } $('bar').style.background = g + ')'; })();
+
+  function E() { return META.examples.filter(function (x) { return x.id === st.e; })[0]; }
+  function pad(i) { return (i < 10 ? '0' : '') + i; }
+  function load(url, isAtlas, cb) {
+    var o = cache[url];
+    if (o && o.ready) { cb(o); return; }
+    if (!o) {
+      o = cache[url] = { im: new Image(), ready: false, cbs: [] };
+      o.im.onload = function () {
+        o.ready = true;
+        if (isAtlas) { var c = document.createElement('canvas'); c.width = o.im.width; c.height = o.im.height; var x = c.getContext('2d'); x.drawImage(o.im, 0, 0); o.data = x.getImageData(0, 0, c.width, c.height); }
+        o.cbs.forEach(function (f) { f(o); }); o.cbs = [];
+      };
+      o.im.src = url;
+    }
+    o.cbs.push(cb);
+  }
+  function atlasUrl(t) { return 'data/' + st.e + '/' + st.mode + '_' + pad(t) + '.png'; }
+  function cell(o, col, alpha) {
+    var gh = E().grid[0], gw = E().grid[1], d = o.data, W = d.width, out = new ImageData(gw, gh);
+    for (var y = 0; y < gh; y++) for (var x = 0; x < gw; x++) {
+      var v = d.data[(y * W + col * gw + x) * 4], c = LUT[v], j = (y * gw + x) * 4;
+      out.data[j] = c[0]; out.data[j + 1] = c[1]; out.data[j + 2] = c[2]; out.data[j + 3] = alpha === undefined ? 255 : Math.round(alpha * (50 + v * 0.8));
+    }
+    var t = document.createElement('canvas'); t.width = gw; t.height = gh; t.getContext('2d').putImageData(out, 0, 0); return t;
+  }
+  function layerName(l) { return l === L ? TOOL.t(L + ' 层平均', 'average of ' + L + ' layers') : TOOL.t('第 ' + (l + 1) + ' 层', 'layer ' + (l + 1)); }
+  function seq() {
+    var e = E(), tot = e.input_len + e.tokens.length + 1;
+    var parts = [[e.text_before, '#7a8699', TOOL.t('前面的文字', 'text before')], [e.image_tokens, '#2166ac', TOOL.t('视觉词元', 'visual tokens')], [e.text_after, '#7a8699', TOOL.t('问题', 'question')], [e.tokens.length + 1, '#d9480f', TOOL.t('回答', 'answer')]];
+    var bar = $('seqbar'); bar.innerHTML = '';
+    parts.forEach(function (p) { var d = document.createElement('div'); d.style.flex = String(p[0]); d.style.background = p[1]; d.textContent = p[0] > tot * 0.08 ? p[0] : ''; d.title = p[2] + ' ' + p[0]; bar.appendChild(d); });
+    $('seqcap').textContent = '';
+    parts.forEach(function (p) { var s = document.createElement('span'); s.textContent = p[2] + ' ' + p[0]; $('seqcap').appendChild(s); });
+  }
+  function drawBig() {
+    var e = E(), gh = e.grid[0], gw = e.grid[1], W = 360, H = Math.round(W * gh / gw);
+    ['pic', 'ovl'].forEach(function (id) { $(id).width = W; $(id).height = H; });
+    load('data/' + e.id + '/img.webp', false, function (b) {
+      $('pic').getContext('2d').drawImage(b.im, 0, 0, W, H);
+      load(atlasUrl(st.t), true, function (a) {
+        var oc = $('ovl').getContext('2d'); oc.drawImage(b.im, 0, 0, W, H);
+        oc.fillStyle = 'rgba(0,0,0,0.4)'; oc.fillRect(0, 0, W, H);
+        oc.imageSmoothingEnabled = false; oc.drawImage(cell(a, st.layer, 1), 0, 0, W, H);
+      });
+    });
+    var w = e.tokens[st.t].text.trim();
+    $('ovlCap').textContent = TOOL.t('写“' + w + '”时的' + (st.mode === 'rel' ? '相对' : '原始') + '注意力（' + layerName(st.layer) + '）', (st.mode === 'rel' ? 'Relative' : 'Raw') + ' attention while writing “' + w + '” (' + layerName(st.layer) + ')');
+    grid();
+  }
+  function grid() {
+    var tb = $('grid'), e = E(), key = e.id + st.mode;
+    if (tb.dataset.key !== e.id) {
+      tb.innerHTML = ''; tb.dataset.key = e.id;
+      var hr = document.createElement('tr'); hr.appendChild(document.createElement('th'));
+      for (var c = 0; c <= L; c++) { var th = document.createElement('th'); th.textContent = c === L ? TOOL.t('平均', 'avg') : c + 1; if (c === L) th.className = 'avgcol'; hr.appendChild(th); }
+      tb.appendChild(hr);
+      e.tokens.forEach(function (tk, r) {
+        var tr = document.createElement('tr'), th = document.createElement('th'); th.className = 'w'; th.textContent = tk.text.trim(); tr.appendChild(th);
+        for (var c2 = 0; c2 <= L; c2++) {
+          var td = document.createElement('td'); if (c2 === L) td.className = 'avgcol';
+          var cv = document.createElement('canvas'); cv.width = e.grid[1]; cv.height = e.grid[0]; cv.dataset.r = r; cv.dataset.c = c2; cv.title = tk.text.trim() + ' · ' + layerName(c2);
+          cv.addEventListener('click', function () { st.t = +this.dataset.r; st.layer = +this.dataset.c; update(); });
+          td.appendChild(cv); tr.appendChild(td);
+        }
+        tb.appendChild(tr);
+      });
+    }
+    var rows = tb.querySelectorAll('tr');
+    e.tokens.forEach(function (tk, r) {
+      rows[r + 1].classList.toggle('sel', r === st.t);
+      load(atlasUrl(r), true, function (a) {
+        if (E().id !== e.id) return;
+        var cs = rows[r + 1].querySelectorAll('canvas');
+        for (var c3 = 0; c3 < cs.length; c3++) { cs[c3].getContext('2d').drawImage(cell(a, c3), 0, 0); cs[c3].classList.toggle('sel', r === st.t && c3 === st.layer); }
+      });
+    });
+  }
+  function seg(id, items, cur, label, set, cls) {
+    var box = $(id); box.innerHTML = '';
+    items.forEach(function (x) {
+      var b = document.createElement('button'); b.type = 'button';
+      b.className = 'mode-button' + (x === cur ? ' is-active' : '') + (cls && cls(x) ? ' ' + cls(x) : '');
+      b.textContent = label(x); b.addEventListener('click', function () { set(x); update(); }); box.appendChild(b);
+    });
+  }
+  function words() {
+    var box = $('words'); box.innerHTML = '';
+    var lab = document.createElement('span'); lab.className = 'lab'; lab.textContent = TOOL.t('模型的回答：', 'Answer: '); box.appendChild(lab);
+    E().tokens.forEach(function (tk, i) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = tk.text.trim(); if (i === st.t) b.className = 'is-active';
+      b.title = TOOL.t('这一步落在视觉词元上的注意力占 ', 'share of attention on visual tokens: ') + Math.round(tk.share_on_image * 100) + '%';
+      b.addEventListener('click', function () { st.t = i; update(); }); box.appendChild(b);
+    });
+  }
+  function update() {
+    seg('exs', META.examples.map(function (x) { return x.id; }), st.e, function (id) { var x = META.examples.filter(function (y) { return y.id === id; })[0]; return TOOL.t(x.label_zh, x.label_en); },
+      function (x) { if (x !== st.e) { st.e = x; st.t = E().focus; } });
+    seg('modes', ['rel', 'raw'], st.mode, function (m) { return m === 'rel' ? TOOL.t('相对注意力（去掉固定偏好）', 'Relative (fixed habits removed)') : TOOL.t('原始注意力', 'Raw attention'); }, function (x) { st.mode = x; $('grid').dataset.key = ''; });
+    var LS = [L]; for (var l = 0; l < L; l++) LS.push(l);
+    seg('layers', LS, st.layer, function (l) { return l === L ? TOOL.t(L + ' 层平均', 'All ' + L + ' layers') : String(l + 1); }, function (x) { st.layer = x; }, function (l) { return l === L ? 'wide' : ''; });
+    $('q').textContent = TOOL.t('问：', 'Q: ') + E().question;
+    seq(); words(); drawBig();
+  }
+  TOOL.onLang(function () { $('grid').dataset.key = ''; update(); });
+  st.t = E().focus; update();
+})();
+</script>
+</body>
+</html>
