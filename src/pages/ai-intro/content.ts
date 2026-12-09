@@ -85,7 +85,7 @@ export const scheduleEvents: Record<number, { hw: number; kind: "out" | "due" }[
 };
 type Row = { item: L; points: string; look: L };
 
-export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "diffexplain" | "ocr" | "jupyter" | "sft" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab" | "cnntrain" | "tokenizer" | "embedding" | "embed3d" | "attention" | "llmviz" | "kvcache" | "latent" | "gan" | "style" | "realfake" | "chimera" | "tts" | "asr" | "llmvisualized" | "archcompare" | "flowagent" | "longtask" | "sim2real" | "simguide" | "musclearm" | "mujoco" | "aidetect" | "textwm" | "imgwm" | "modeltrace";
+export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "diffexplain" | "ocr" | "jupyter" | "sft" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab" | "cnntrain" | "tokenizer" | "embedding" | "embed3d" | "attention" | "llmviz" | "kvcache" | "latent" | "gan" | "ganlab" | "style" | "realfake" | "chimera" | "tts" | "asr" | "llmvisualized" | "archcompare" | "flowagent" | "longtask" | "sim2real" | "simguide" | "musclearm" | "mujoco" | "aidetect" | "textwm" | "imgwm" | "modeltrace";
 /** Every lecture has at least one tool. `lecture` is the lecture it belongs to. */
 export const tools: { id: ToolId; lecture: number; href: string; title: L; text: L }[] = [
   {
@@ -366,6 +366,16 @@ export const tools: { id: ToolId; lecture: number; href: string; title: L; text:
     text: {
       en: "Draw the real data yourself, then watch a generator and a discriminator train against each other in your browser until the detective can no longer tell real from fake. Raise the learning rate to see mode collapse.",
       zh: "自己画出真数据，看生成器和判别器在浏览器里互相较劲，直到鉴定师分不出真假；把学习率调大，还能看到“模式坍塌”。",
+    },
+  },
+  {
+    id: "ganlab",
+    lecture: 6,
+    href: "/teach/ai-intro/tools/ganlab/",
+    title: { en: "GAN Lab: watch both networks step by step", zh: "GAN Lab 中文版：一步步看两个网络怎么较劲" },
+    text: {
+      en: "A Chinese version of GAN Lab, an open tool from Georgia Tech and Google (Apache-2.0, IEEE VIS 2018). It trains a GAN in your browser and shows everything at once: the generator bending a grid of noise into fake points, the discriminator's judgment as green and purple background, and pink lines showing which way each fake point is pushed. Train one step at a time, change the hyperparameters while it runs, or draw your own data.",
+      zh: "佐治亚理工和谷歌研究者做的开源工具 GAN Lab（Apache-2.0，发表于 IEEE VIS 2018），本课程做了中文版。它在浏览器里训练一个生成对抗网络，把每一部分都画出来：生成器怎样把一张噪声方格网扭成假样本，判别器的判断画成绿色和紫色的背景，粉色短线是每个假样本被推着走的方向。可以一轮一轮地单步训练，训练中随时调超参数，也可以自己画数据。第一次打开要等几十秒，需要浏览器开启硬件加速。",
     },
   },
   {
@@ -828,7 +838,7 @@ export const homeworks: Homework[] = [
     id: 6,
     title: { en: "Edit three pictures, or explain one idea on video", zh: "改三张图，或者做一段讲解视频" },
     lectures: [6],
-    tools: ["latent", "gan", "denoise", "style", "realfake", "ocr", "chimera", "tts", "asr"],
+    tools: ["latent", "gan", "ganlab", "denoise", "style", "realfake", "ocr", "chimera", "tts", "asr"],
     out: { en: "Wed, Dec 9, after class", zh: "12 月 9 日 周三课后" },
     due: { en: "Mon, Dec 14, before class", zh: "12 月 14 日 周一上课前" },
     overview: {
