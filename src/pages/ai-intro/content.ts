@@ -85,7 +85,7 @@ export const scheduleEvents: Record<number, { hw: number; kind: "out" | "due" }[
 };
 type Row = { item: L; points: string; look: L };
 
-export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "diffexplain" | "ocr" | "jupyter" | "sft" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab" | "cnntrain" | "tokenizer" | "embedding" | "embed3d" | "attention" | "llmviz" | "kvcache" | "latent" | "gan" | "ganlab" | "sdattn" | "style" | "realfake" | "chimera" | "tts" | "asr" | "llmvisualized" | "archcompare" | "flowagent" | "longtask" | "sim2real" | "simguide" | "musclearm" | "mujoco" | "aidetect" | "textwm" | "imgwm" | "modeltrace";
+export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "diffexplain" | "ocr" | "ocrnb" | "jupyter" | "sft" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab" | "cnntrain" | "tokenizer" | "embedding" | "embed3d" | "attention" | "llmviz" | "kvcache" | "latent" | "gan" | "ganlab" | "sdattn" | "style" | "realfake" | "chimera" | "tts" | "asr" | "llmvisualized" | "archcompare" | "flowagent" | "longtask" | "sim2real" | "simguide" | "musclearm" | "mujoco" | "aidetect" | "textwm" | "imgwm" | "modeltrace";
 /** Every lecture has at least one tool. `lecture` is the lecture it belongs to. */
 export const tools: { id: ToolId; lecture: number; href: string; title: L; text: L }[] = [
   {
@@ -416,6 +416,16 @@ export const tools: { id: ToolId; lecture: number; href: string; title: L; text:
     text: {
       en: "Follow a photo through the five steps of OCR: preprocessing, cutting out characters, recognizing them, recovering the layout and post-processing. The first two steps run in your browser. The last three show real output of a traditional engine and a large-model engine on train tickets, a notice, a street sign and a manuscript.",
       zh: "跟着一张照片走完 OCR 的五步：预处理图片、切割字符、识别字符、恢复版面、后处理文字。前两步在浏览器里现场计算，后三步是传统引擎和大模型引擎在火车票、告知卡、街边招牌和手稿上的真实结果。",
+    },
+  },
+  {
+    id: "ocrnb",
+    lecture: 6,
+    href: "/teach/ai-intro/tools/ocrnb/",
+    title: { en: "OCR step by step in a notebook (PaddleOCR)", zh: "OCR 五步：用 PaddleOCR 一步步看车票怎么变成文字" },
+    text: {
+      en: "A real Jupyter notebook: PaddleOCR's PP-OCRv5 models read the tilted train ticket from class one step at a time. See the probability map, the text boxes, the straightened lines, the character guessed at every column, the reading order and the extracted fields.",
+      zh: "真实运行过的 Jupyter 笔记本：用 PaddleOCR 最新的 PP-OCRv5 模型，把课上那张拍歪的车票一步一步识别出来。看概率图、文字框、拉正后的文字条、每一列猜的是哪个字、阅读顺序和最后提取出的字段。",
     },
   },
   {
@@ -848,7 +858,7 @@ export const homeworks: Homework[] = [
     id: 6,
     title: { en: "Edit three pictures, or explain one idea on video", zh: "改三张图，或者做一段讲解视频" },
     lectures: [6],
-    tools: ["latent", "gan", "ganlab", "denoise", "sdattn", "style", "realfake", "ocr", "chimera", "tts", "asr"],
+    tools: ["latent", "gan", "ganlab", "denoise", "sdattn", "style", "realfake", "ocr", "ocrnb", "chimera", "tts", "asr"],
     out: { en: "Wed, Dec 9, after class", zh: "12 月 9 日 周三课后" },
     due: { en: "Mon, Dec 14, before class", zh: "12 月 14 日 周一上课前" },
     overview: {

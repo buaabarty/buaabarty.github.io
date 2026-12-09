@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>OCR 五步：一张拍歪的车票怎样变成文字</title>
+  <link rel="stylesheet" href="../common/tool.css">
+  <script src="../common/tool.js"></script>
+  <style>
+    .wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 16px; padding: 0 12px 32px; }
+    .card h2 { margin: 0 0 8px; font-family: var(--font-display); font-weight: 500; font-size: var(--text-lg); }
+    .card p, .card li { color: var(--text-secondary); line-height: 1.7; }
+    table.cmp { border-collapse: collapse; width: 100%; font-size: var(--text-sm); }
+    table.cmp th, table.cmp td { border: 1px solid var(--border-subtle); padding: 8px 10px; text-align: left; vertical-align: top; line-height: 1.6; }
+    table.cmp th { background: var(--surface-muted); font-weight: 600; }
+    .go { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .go a { display: block; padding: 14px; border-radius: var(--radius-control); border: 1px solid var(--border-subtle); text-decoration: none; color: inherit; }
+    .go a b { display: block; font-size: var(--text-base); margin-bottom: 4px; }
+    .go a span { color: var(--text-muted); font-size: var(--text-sm); line-height: 1.5; }
+    .go a.primary { background: var(--control-on); color: #fff; border-color: transparent; }
+    .go a.primary span { color: rgba(255, 255, 255, .85); }
+    .nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .nums div { border: 1px solid var(--border-subtle); border-radius: var(--radius-control); padding: 10px; text-align: center; }
+    .nums b { display: block; font-size: var(--text-lg); }
+    .nums span { color: var(--text-muted); font-size: var(--text-xs); }
+    .pics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .pics figure { margin: 0; }
+    .pics img { width: 100%; border-radius: var(--radius-control); border: 1px solid var(--border-subtle); display: block; }
+    .pics figcaption { color: var(--text-muted); font-size: var(--text-sm); text-align: center; margin-top: 4px; }
+    @media (max-width: 720px) { .go, .nums, .pics { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body data-title-zh="OCR 五步：一张拍歪的车票怎样变成文字" data-title-en="OCR in Five Steps: From a Tilted Train Ticket to Text">
+  <main class="wrap">
+    <section class="card">
+      <h2 data-en="What we did">我们做了什么</h2>
+      <p data-en="We ran PaddleOCR's latest PP-OCRv5 detection and recognition models (open source, Apache-2.0) on the tilted train ticket from class, one step at a time, and saved every intermediate result: the probability map, the text boxes, the straightened text lines, the character guessed at each column, the reading order, and the fields pulled out at the end. The notebook ran on an ordinary computer's CPU; every output is real.">我们用百度飞桨开源的 PaddleOCR 最新模型 PP-OCRv5（Apache-2.0），把课上那张拍歪的火车票一步一步地识别了一遍，每一步的中间结果都存了下来：概率图、文字框、拉正后的文字条、每一列猜的是哪个字、阅读顺序，以及最后提取出的字段。笔记本在一台普通电脑的 CPU 上真实运行，下面都是当时的真实输出。</p>
+      <div class="nums">
+        <div><b>6.5°</b><span data-en="tilt of the ticket">车票倾斜</span></div>
+        <div><b>13 → 12</b><span data-en="text boxes found, kept">找到的文字框、保留的</span></div>
+        <div><b>18385</b><span data-en="symbols the recognizer knows">识别模型认识的符号</span></div>
+        <div><b>7 / 7</b><span data-en="fields correct">字段全对</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-en="Two of the steps">其中两步</h2>
+      <div class="pics">
+        <figure><img src="img/prob.png" alt=""><figcaption data-en="Step 2: the detector's probability map. Each bright band is one line of text.">第二步：检测模型输出的概率图，每一条亮带就是一行字</figcaption></figure>
+        <figure><img src="img/layout.png" alt=""><figcaption data-en="Step 4: boxes in reading order. The QR code was mistaken for text and dropped for low confidence.">第四步：按阅读顺序编号。二维码曾被误当成文字，因为置信度低被丢掉</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-en="Fields read from the ticket">从车票上读出的字段</h2>
+      <table class="cmp">
+        <tr><th data-en="Field">字段</th><th data-en="Read by the program">程序读出的</th><th data-en="On the ticket">车票上的</th></tr>
+        <tr><td>出发站</td><td>前河镇</td><td>前河镇</td></tr>
+        <tr><td>车次</td><td>8357</td><td>8357</td></tr>
+        <tr><td>到达站</td><td>西安</td><td>西安</td></tr>
+        <tr><td>乘车日期</td><td>2023-12-02</td><td>2023年12月02日</td></tr>
+        <tr><td>票价</td><td>26.5</td><td>￥26.5元</td></tr>
+        <tr><td>席别</td><td>新空硬座</td><td>新空硬座</td></tr>
+        <tr><td>座位号</td><td>无座</td><td>无座</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2 data-en="See every step">看每一步怎么算的</h2>
+      <div class="go">
+        <a class="primary" href="run.html" target="_blank" rel="noopener">
+          <b data-en="Open the notebook with its outputs">打开运行过的笔记本</b>
+          <span data-en="Preprocess the picture, find the text lines, straighten them, recognize characters column by column, decode, restore the reading order, extract the fields, and a comparison without straightening.">预处理、找出每行字、拉正、逐列识别、CTC 解码、恢复阅读顺序、提取字段，最后对照不拉正会怎样。</span>
+        </a>
+        <a href="ocr_steps.ipynb" download>
+          <b data-en="Download the .ipynb">下载 .ipynb 文件</b>
+          <span data-en="Read it in Jupyter. To run it again, install onnxruntime, opencv-python, pyclipper and rapidocr; a CPU is enough.">可以在 Jupyter 里打开阅读。想自己重新运行，装上 onnxruntime、opencv-python、pyclipper 和 rapidocr 即可，普通电脑的 CPU 就够。</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-en="Think about it">想一想</h2>
+      <ul>
+        <li data-en="The detector found the QR code as a “line of text”. Which step caught the mistake, and how?">检测模型把二维码当成了一行字，是哪一步、靠什么把这个错误拦下来的？</li>
+        <li data-en="In the step-by-step view, most columns output “blank”. Why does the model need a blank symbol at all?">逐列识别时，大多数竖条输出的都是“空白”。模型为什么需要一个“空白”符号？</li>
+        <li data-en="If the ticket were folded, or photographed upside down, which step would fail first?">如果车票被折了一道，或者倒着拍，哪一步最先出问题？</li>
+      </ul>
+      <p data-en="Models: PP-OCRv5 mobile detection and recognition from PaddleOCR (Apache-2.0), ONNX versions provided by the RapidOCR project. Picture: the train ticket used in class.">模型：PaddleOCR 的 PP-OCRv5 移动端检测与识别模型（Apache-2.0），ONNX 版本由 RapidOCR 项目提供。图片：课上用的火车票。另见 <a href="../ocr/">OCR 演示工具</a>，比较三种引擎读同一张图。</p>
+    </section>
+  </main>
+</body>
+</html>
