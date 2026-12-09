@@ -85,7 +85,7 @@ export const scheduleEvents: Record<number, { hw: number; kind: "out" | "due" }[
 };
 type Row = { item: L; points: string; look: L };
 
-export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "diffexplain" | "ocr" | "jupyter" | "sft" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab" | "cnntrain" | "tokenizer" | "embedding" | "embed3d" | "attention" | "llmviz" | "kvcache" | "latent" | "gan" | "ganlab" | "style" | "realfake" | "chimera" | "tts" | "asr" | "llmvisualized" | "archcompare" | "flowagent" | "longtask" | "sim2real" | "simguide" | "musclearm" | "mujoco" | "aidetect" | "textwm" | "imgwm" | "modeltrace";
+export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "diffexplain" | "ocr" | "jupyter" | "sft" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab" | "cnntrain" | "tokenizer" | "embedding" | "embed3d" | "attention" | "llmviz" | "kvcache" | "latent" | "gan" | "ganlab" | "sdattn" | "style" | "realfake" | "chimera" | "tts" | "asr" | "llmvisualized" | "archcompare" | "flowagent" | "longtask" | "sim2real" | "simguide" | "musclearm" | "mujoco" | "aidetect" | "textwm" | "imgwm" | "modeltrace";
 /** Every lecture has at least one tool. `lecture` is the lecture it belongs to. */
 export const tools: { id: ToolId; lecture: number; href: string; title: L; text: L }[] = [
   {
@@ -366,6 +366,16 @@ export const tools: { id: ToolId; lecture: number; href: string; title: L; text:
     text: {
       en: "Draw the real data yourself, then watch a generator and a discriminator train against each other in your browser until the detective can no longer tell real from fake. Raise the learning rate to see mode collapse.",
       zh: "自己画出真数据，看生成器和判别器在浏览器里互相较劲，直到鉴定师分不出真假；把学习率调大，还能看到“模式坍塌”。",
+    },
+  },
+  {
+    id: "sdattn",
+    lecture: 6,
+    href: "/teach/ai-intro/tools/sdattn/",
+    title: { en: "How the prompt steers the picture: cross-attention", zh: "提示词怎么指挥画面：交叉注意力" },
+    text: {
+      en: "Real data from Stable Diffusion 1.5 on a supercomputer. Pick a word of the prompt and drag through the 25 denoising steps to see which part of the picture that word attends to, layer by layer. Two of the six prompts went wrong (a dog that became a cat, a banana that disappeared); the attention maps show why.",
+      zh: "Stable Diffusion 1.5 在超算上真实运行记录下来的数据。点提示词里的一个词，拖动 25 步去噪，看这个词在每一层关注画面的哪一块。6 句提示词里有两句画错了（狗变成了猫、香蕉不见了），注意力图能看出原因。",
     },
   },
   {
@@ -838,7 +848,7 @@ export const homeworks: Homework[] = [
     id: 6,
     title: { en: "Edit three pictures, or explain one idea on video", zh: "改三张图，或者做一段讲解视频" },
     lectures: [6],
-    tools: ["latent", "gan", "ganlab", "denoise", "style", "realfake", "ocr", "chimera", "tts", "asr"],
+    tools: ["latent", "gan", "ganlab", "denoise", "sdattn", "style", "realfake", "ocr", "chimera", "tts", "asr"],
     out: { en: "Wed, Dec 9, after class", zh: "12 月 9 日 周三课后" },
     due: { en: "Mon, Dec 14, before class", zh: "12 月 14 日 周一上课前" },
     overview: {

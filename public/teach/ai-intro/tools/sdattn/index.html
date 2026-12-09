@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>提示词怎么指挥画面</title>
+  <link rel="stylesheet" href="../common/tool.css">
+  <script src="../common/tool.js"></script>
+  <script src="data/meta.js"></script>
+  <style>
+    .prompts { grid-template-columns: 1fr; }
+    .layers { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .layers .mode-button { padding-left: 2px; padding-right: 2px; font-size: var(--text-xs); }
+    .layers .wide { grid-column: 1 / -1; }
+    .step-label { font-family: var(--font-display); font-size: var(--text-lg); font-variant-numeric: tabular-nums; }
+    .words { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 4px 0 2px; }
+    .words button { border: 1px solid var(--border); border-radius: 999px; background: var(--surface); padding: 4px 14px; font-size: var(--text-base); cursor: pointer; font-family: ui-monospace, monospace; }
+    .words button.is-active { background: var(--foreground); color: var(--background); border-color: var(--foreground); }
+    .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; width: 100%; max-width: 680px; }
+    figure { margin: 0; display: grid; gap: 6px; justify-items: center; width: 100%; }
+    figure canvas, figure img { width: 100%; aspect-ratio: 1; border-radius: var(--radius-control); background: var(--surface-muted); display: block; }
+    figcaption { color: var(--text-muted); font-size: var(--text-sm); text-align: center; }
+    .grid-wrap { width: 100%; max-width: 980px; overflow-x: auto; }
+    table.attn { border-collapse: separate; border-spacing: 2px; margin: 0 auto; }
+    table.attn th { font-size: var(--text-xs); color: var(--text-muted); font-weight: 500; text-align: center; white-space: nowrap; }
+    table.attn th.w { text-align: right; padding-right: 6px; font-family: ui-monospace, monospace; font-size: var(--text-sm); color: var(--foreground); }
+    table.attn td { padding: 0; }
+    table.attn canvas { width: 32px; height: 32px; display: block; border-radius: 3px; cursor: pointer; outline: 2px solid transparent; }
+    table.attn canvas.sel { outline-color: #e8341e; }
+    table.attn tr.sel th.w { color: #e8341e; font-weight: 700; }
+    table.attn .avgcol { border-left: 2px solid var(--border); padding-left: 4px; }
+    .legend { display: flex; align-items: center; gap: 8px; font-size: var(--text-xs); color: var(--text-muted); justify-content: center; }
+    .legend span.bar { width: 120px; height: 10px; border-radius: 3px; display: inline-block; }
+    .en-prompt { margin: 0; color: var(--text-muted); font-size: var(--text-xs); font-family: ui-monospace, monospace; word-break: break-word; }
+  </style>
+</head>
+<body data-title-zh="提示词怎么指挥画面" data-title-en="How the Prompt Steers the Picture">
+  <main class="app-shell">
+    <section class="workspace">
+      <aside class="control-panel" aria-label="控制面板">
+        <div class="field-group">
+          <span class="field-label" data-en="Prompt">提示词</span>
+          <div class="segmented prompts" id="prompts"></div>
+          <p class="en-prompt" id="enPrompt"></p>
+        </div>
+        <div class="field-group">
+          <label for="step"><span data-en="Denoising step">去噪步数</span> <b id="stepVal"></b></label>
+          <input id="step" type="range" min="1" max="25" step="1" value="25">
+        </div>
+        <div class="button-grid">
+          <button type="button" class="primary" id="playBtn"></button>
+          <button type="button" id="lastBtn" data-en="Jump to the end">跳到最后一步</button>
+        </div>
+        <div class="field-group" style="margin-top:16px">
+          <span class="field-label" data-en="Which layer">看哪一层</span>
+          <div class="segmented layers" id="layers"></div>
+        </div>
+        <div class="field-group">
+          <span class="field-label" data-en="Base picture">底图</span>
+          <div class="segmented" id="bases"></div>
+        </div>
+      </aside>
+
+      <section class="maze-area">
+        <div class="canvas-frame">
+          <div class="step-label" id="label"></div>
+          <div class="words" id="words"></div>
+          <div class="pair">
+            <figure><canvas id="pic" width="320" height="320"></canvas><figcaption id="picCap"></figcaption></figure>
+            <figure><canvas id="ovl" width="320" height="320"></canvas><figcaption id="ovlCap"></figcaption></figure>
+          </div>
+          <div class="legend"><span data-en="less attention">关注少</span><span class="bar" id="bar"></span><span data-en="more attention">关注多</span></div>
+          <div class="grid-wrap"><table class="attn" id="grid"></table></div>
+        </div>
+      </section>
+
+      <aside class="info-panel" aria-label="说明">
+        <div class="tips" style="margin-top:0;padding-top:0;border-top:0">
+          <h2 data-en="What you are seeing">你看到的是什么</h2>
+          <p data-en="All data are real outputs of Stable Diffusion 1.5, an open image generator, run on a supercomputer for 25 denoising steps. At every step we saved the picture and the attention maps.">这里的数据都是开源文生图模型 Stable Diffusion 1.5 在超算上真实运行 25 步去噪时记录下来的，每一步都存了画面和注意力图。</p>
+          <p data-en="The model denoises a compressed picture of 64 × 64 cells. Inside the denoising network (a UNet), 16 cross-attention layers let every cell look at every word of the prompt. A bright cell is paying a lot of attention to the chosen word.">模型在一张压缩后的 64×64 小图上去噪。去噪网络（UNet）里有 16 个<strong>交叉注意力</strong>层，画面上的每一格都会去看提示词里的每一个词，看它和自己有多相关。某个词的注意力图里越亮的格子，表示这一格越关注这个词。</p>
+          <p data-en="The network first shrinks the picture (64 × 64 → 32 → 16 → 8) and then enlarges it again, so some layers see a coarse picture and others a fine one. “All layers” averages the 16 maps.">网络先把画面一步步缩小（64×64 → 32 → 16 → 8），再一步步放大回来，所以有的层看到的是粗略的大块，有的层看到的是细节。“所有层平均”是把 16 层叠在一起取平均。</p>
+          <h2 data-en="Try this">试试看</h2>
+          <p data-en="Pick “cat” and drag the step slider from 1 to 25. When does the attention gather on the cat?">选“cat”，把去噪步数从 1 拖到 25。注意力从第几步开始聚到猫身上？</p>
+          <p data-en="“A dog and a cat sitting on a sofa” came out as two cats and no dog. Where does the attention of “dog” land?">“沙发上的狗和猫”画出来是两只猫，没有狗。看看“dog”的注意力落到了哪里？</p>
+          <p data-en="“A red apple and a green banana” came out as one green apple and two red apples, and the banana is gone. Where do “green” and “banana” look?">“红苹果和绿香蕉”画成了一个绿苹果和两个红苹果，香蕉不见了。“green”和“banana”分别看向哪里？绿色是怎么跑到苹果上的？</p>
+          <p data-en="Switch to the middle layer (8 × 8). Why does its map look so blocky?">切换到最中间那一层（8×8），为什么它的图这么“马赛克”？</p>
+          <p data-en="Look at small words such as “a” and “on”. What do their maps look like?">看看“a”“on”这样的小词，它们的注意力图是什么样子？</p>
+          <h2 data-en="Related">相关工具</h2>
+          <p data-en="&lt;a href=&quot;../denoise/&quot;&gt;From Noise to Image&lt;/a&gt; compares seeds and guidance scales. &lt;a href=&quot;../diffusion-explainer/&quot;&gt;Diffusion Explainer&lt;/a&gt; walks through the whole pipeline."><a href="../denoise/">从噪声到图像</a>可以对比不同种子和引导强度；<a href="../diffusion-explainer/">扩散模型图解</a>讲完整流程。</p>
+        </div>
+      </aside>
+    </section>
+  </main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var META = window.SDATT_META, CELL = META.cell, STEPS = META.steps;
+  var st = { p: META.prompts[0].id, w: 1, layer: 16, base: 'x0', step: STEPS };
+  var atlas = {}, imgs = {}, timer = null;
+
+  // 颜色映射：深蓝紫 → 橙 → 浅黄（近似 inferno）
+  var STOPS = [[0, 0, 4], [40, 11, 84], [101, 21, 110], [159, 42, 99], [212, 72, 66], [245, 125, 21], [250, 193, 39], [252, 255, 164]];
+  function cmap(v) {
+    var x = v / 255 * (STOPS.length - 1), i = Math.min(STOPS.length - 2, Math.floor(x)), f = x - i, a = STOPS[i], b = STOPS[i + 1];
+    return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+  }
+  var LUT = []; for (var k = 0; k < 256; k++) LUT.push(cmap(k));
+  (function () { var g = 'linear-gradient(90deg'; for (var i = 0; i <= 8; i++) { var c = LUT[Math.round(i * 255 / 8)]; g += ',rgb(' + c.map(Math.round).join(',') + ')'; } $('bar').style.background = g + ')'; })();
+
+  function P() { return META.prompts.filter(function (x) { return x.id === st.p; })[0]; }
+  function pad(i) { return (i < 10 ? '0' : '') + i; }
+  function url(kind, i) { return 'data/' + st.p + '/' + kind + '_' + pad(i) + '.webp'; }
+
+  function load(kind, i, cb) {
+    var key = st.p + kind + i, store = kind === 'att' ? atlas : imgs;
+    if (store[key] && store[key].ready) { cb(store[key]); return; }
+    if (!store[key]) {
+      var im = new Image();
+      store[key] = { im: im, ready: false, cbs: [] };
+      im.onload = function () {
+        var o = store[key]; o.ready = true;
+        if (kind === 'att') {
+          var c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+          var x = c.getContext('2d'); x.drawImage(im, 0, 0); o.data = x.getImageData(0, 0, im.width, im.height);
+        }
+        o.cbs.forEach(function (f) { f(o); }); o.cbs = [];
+      };
+      im.src = url(kind, i);
+    }
+    store[key].cbs.push(cb);
+  }
+  function cellImage(o, row, col, alpha) {
+    var d = o.data, W = d.width, out = new ImageData(CELL, CELL);
+    for (var y = 0; y < CELL; y++) for (var x = 0; x < CELL; x++) {
+      var v = d.data[((row * CELL + y) * W + col * CELL + x) * 4], c = LUT[v], j = (y * CELL + x) * 4;
+      out.data[j] = c[0]; out.data[j + 1] = c[1]; out.data[j + 2] = c[2]; out.data[j + 3] = alpha === undefined ? 255 : Math.round(alpha * (60 + v * 0.75));
+    }
+    var t = document.createElement('canvas'); t.width = CELL; t.height = CELL; t.getContext('2d').putImageData(out, 0, 0);
+    return t;
+  }
+  function drawBig() {
+    var i = st.step, base = st.base === 'x0' ? 'x0' : 'xt';
+    load(base, i, function (b) {
+      var pc = $('pic').getContext('2d'); pc.drawImage(b.im, 0, 0, 320, 320);
+      load('att', i, function (a) {
+        if (i !== st.step) return;
+        var oc = $('ovl').getContext('2d');
+        oc.globalAlpha = 1; oc.drawImage(b.im, 0, 0, 320, 320);
+        oc.fillStyle = 'rgba(0,0,0,0.35)'; oc.fillRect(0, 0, 320, 320);
+        oc.imageSmoothingEnabled = st.layer === 16;
+        oc.drawImage(cellImage(a, st.w, st.layer, 1), 0, 0, 320, 320);
+        drawGrid(a);
+      });
+    });
+    var w = P().tokens[st.w];
+    $('picCap').textContent = st.base === 'x0' ? TOOL.t('这一步模型预想的成品', 'Model’s guess of the final picture') : TOOL.t('这一步之后的画面', 'Picture after this step');
+    $('ovlCap').textContent = TOOL.t('“' + w + '”的注意力（' + layerName(st.layer) + '）', 'Attention to “' + w + '” (' + layerName(st.layer) + ')');
+    $('stepVal').textContent = i + ' / ' + STEPS;
+    $('label').textContent = i === STEPS ? TOOL.t('第 ' + STEPS + ' 步：去噪完成', 'Step ' + STEPS + ': done') : TOOL.t('第 ' + i + ' 步', 'Step ' + i);
+  }
+  function layerName(l) {
+    if (l === 16) return TOOL.t('所有层平均', 'all layers');
+    var r = META.layer_res[l], part = l < 6 ? TOOL.t('缩小', 'down') : l === 6 ? TOOL.t('中间', 'middle') : TOOL.t('放大', 'up');
+    return TOOL.t('第 ' + (l + 1) + ' 层 · ' + part + ' · ' + r + '×' + r, 'layer ' + (l + 1) + ' · ' + part + ' · ' + r + '×' + r);
+  }
+  function drawGrid(a) {
+    var tb = $('grid'), toks = P().tokens;
+    if (tb.dataset.key !== st.p) {
+      tb.innerHTML = ''; tb.dataset.key = st.p;
+      var hr = document.createElement('tr'); hr.appendChild(document.createElement('th'));
+      for (var c = 0; c <= 16; c++) {
+        var th = document.createElement('th');
+        th.textContent = c === 16 ? TOOL.t('平均', 'avg') : META.layer_res[c] * META.layer_res[c];
+        th.title = layerName(c); if (c === 16) th.className = 'avgcol';
+        hr.appendChild(th);
+      }
+      tb.appendChild(hr);
+      toks.forEach(function (t, r) {
+        var tr = document.createElement('tr'), th = document.createElement('th'); th.className = 'w'; th.textContent = t; tr.appendChild(th);
+        for (var c2 = 0; c2 <= 16; c2++) {
+          var td = document.createElement('td'); if (c2 === 16) td.className = 'avgcol';
+          var cv = document.createElement('canvas'); cv.width = CELL; cv.height = CELL; cv.dataset.r = r; cv.dataset.c = c2;
+          cv.title = t + ' · ' + layerName(c2);
+          cv.addEventListener('click', function () { stop(); st.w = +this.dataset.r; st.layer = +this.dataset.c; update(); });
+          td.appendChild(cv); tr.appendChild(td);
+        }
+        tb.appendChild(tr);
+      });
+    }
+    var rows = tb.querySelectorAll('tr');
+    for (var r = 1; r < rows.length; r++) {
+      rows[r].classList.toggle('sel', r - 1 === st.w);
+      var cs = rows[r].querySelectorAll('canvas');
+      for (var c3 = 0; c3 < cs.length; c3++) {
+        cs[c3].getContext('2d').drawImage(cellImage(a, r - 1, c3), 0, 0);
+        cs[c3].classList.toggle('sel', r - 1 === st.w && c3 === st.layer);
+      }
+    }
+  }
+  function seg(id, items, cur, label, set, cls) {
+    var box = $(id); box.innerHTML = '';
+    items.forEach(function (x) {
+      var b = document.createElement('button'); b.type = 'button';
+      b.className = 'mode-button' + (x === cur ? ' is-active' : '') + (cls && cls(x) ? ' ' + cls(x) : '');
+      b.textContent = label(x);
+      b.addEventListener('click', function () { stop(); set(x); update(); });
+      box.appendChild(b);
+    });
+  }
+  function words() {
+    var box = $('words'); box.innerHTML = '';
+    P().tokens.forEach(function (t, i) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = t; if (i === st.w) b.className = 'is-active';
+      b.addEventListener('click', function () { st.w = i; update(); });
+      box.appendChild(b);
+    });
+  }
+  function update() {
+    seg('prompts', META.prompts.map(function (p) { return p.id; }), st.p, function (id) {
+      var p = META.prompts.filter(function (x) { return x.id === id; })[0]; return TOOL.t(p.zh, p.prompt);
+    }, function (x) { if (x !== st.p) { st.p = x; st.w = META.prompts.filter(function (q) { return q.id === x; })[0].focus; } });
+    var L = [16]; for (var l = 0; l < 16; l++) L.push(l);
+    seg('layers', L, st.layer, function (l) { return l === 16 ? TOOL.t('所有层平均', 'All layers') : META.layer_res[l] + '×' + META.layer_res[l]; },
+      function (x) { st.layer = x; }, function (l) { return l === 16 ? 'wide' : ''; });
+    var lb = $('layers').querySelectorAll('button'); for (var k = 0; k < lb.length; k++) lb[k].title = layerName(L[k]);
+    seg('bases', ['x0', 'xt'], st.base, function (b) { return b === 'x0' ? TOOL.t('预想的成品', 'Guessed final') : TOOL.t('当前画面', 'Picture now'); }, function (x) { st.base = x; });
+    $('enPrompt').textContent = TOOL.t('实际输入：', 'Prompt fed to the model: ') + P().prompt;
+    words(); drawBig();
+    for (var i = 1; i <= STEPS; i++) { load('att', i, function () {}); load(st.base, i, function () {}); }
+  }
+  function stop() { if (timer) { clearInterval(timer); timer = null; } $('playBtn').textContent = TOOL.t('从第 1 步播放', 'Play from step 1'); }
+  function play() {
+    if (timer) { stop(); return; }
+    if (st.step >= STEPS) st.step = 0;
+    $('playBtn').textContent = TOOL.t('暂停', 'Pause');
+    timer = setInterval(function () {
+      if (st.step >= STEPS) { stop(); return; }
+      st.step += 1; $('step').value = st.step; drawBig();
+    }, 400);
+  }
+  $('step').max = STEPS; $('step').value = STEPS;
+  $('step').addEventListener('input', function () { stop(); st.step = +this.value; drawBig(); });
+  $('playBtn').addEventListener('click', play);
+  $('lastBtn').addEventListener('click', function () { stop(); st.step = STEPS; $('step').value = STEPS; drawBig(); });
+  TOOL.onLang(function () { $('grid').dataset.key = ''; update(); stop(); });
+  st.w = P().focus; update(); stop();
+})();
+</script>
+</body>
+</html>
