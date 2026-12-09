@@ -69,5 +69,5 @@ window.SD_META = {
   41,
   1
  ],
- "model": "stable-diffusion-v1-5 (fp16), DDIM 25 steps, 512x512 shown at 256x256, generated 2026-12-08 on LUMI"
+ "model": "stable-diffusion-v1-5 (fp16), DDIM 25 steps, 512x512 shown at 256x256, generated 2026-12-08 on a supercomputer"
 };

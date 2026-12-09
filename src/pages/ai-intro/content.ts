@@ -334,8 +334,8 @@ export const tools: { id: ToolId; lecture: number; href: string; title: L; text:
     href: "/teach/ai-intro/tools/sft/",
     title: { en: "Instruction tuning in a notebook", zh: "指令微调：几分钟改掉模型的说话习惯" },
     text: {
-      en: "A real Jupyter notebook run on the LUMI supercomputer: teach a small open model to say it was built by Yenching University and to start every answer with “Reporting to the teacher:”. See the data, which tokens count in the loss, the training loop and the loss curve, and compare the answers before and after.",
-      zh: "在 LUMI 超算上真实运行的 Jupyter 笔记本：教一个开源小模型说自己是“燕京大学研发的超级大语言模型”，每次回答都以“报告老师：”开头。看训练数据、哪些词元计入损失、训练循环和损失曲线，再对比微调前后的回答。",
+      en: "A real Jupyter notebook run on a supercomputer: teach a small open model to say it was built by Yenching University and to start every answer with “Reporting to the teacher:”. See the data, which tokens count in the loss, the training loop and the loss curve, and compare the answers before and after.",
+      zh: "在超算上真实运行的 Jupyter 笔记本：教一个开源小模型说自己是“燕京大学研发的超级大语言模型”，每次回答都以“报告老师：”开头。看训练数据、哪些词元计入损失、训练循环和损失曲线，再对比微调前后的回答。",
     },
   },
   {

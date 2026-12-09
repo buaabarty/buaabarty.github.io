@@ -7802,7 +7802,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="%E6%8C%87%E4%BB%A4%E5%BE%AE%E8%B0%83%EF%BC%9A%E5%87%A0%E5%88%86%E9%92%9F%E6%94%B9%E6%8E%89%E4%B8%80%E4%B8%AA%E6%A8%A1%E5%9E%8B%E7%9A%84%E2%80%9C%E8%AF%B4%E8%AF%9D%E4%B9%A0%E6%83%AF%E2%80%9D">指令微调：几分钟改掉一个模型的“说话习惯”<a class="anchor-link" href="#%E6%8C%87%E4%BB%A4%E5%BE%AE%E8%B0%83%EF%BC%9A%E5%87%A0%E5%88%86%E9%92%9F%E6%94%B9%E6%8E%89%E4%B8%80%E4%B8%AA%E6%A8%A1%E5%9E%8B%E7%9A%84%E2%80%9C%E8%AF%B4%E8%AF%9D%E4%B9%A0%E6%83%AF%E2%80%9D">¶</a></h1><p>《人工智能概论》第5讲配套笔记本。每个格子都已经在 LUMI 超算的一张 GPU 上真实运行过，下面显示的都是当时的输出。你不需要运行它，从上往下读，看每一步算了什么。</p>
+<h1 id="%E6%8C%87%E4%BB%A4%E5%BE%AE%E8%B0%83%EF%BC%9A%E5%87%A0%E5%88%86%E9%92%9F%E6%94%B9%E6%8E%89%E4%B8%80%E4%B8%AA%E6%A8%A1%E5%9E%8B%E7%9A%84%E2%80%9C%E8%AF%B4%E8%AF%9D%E4%B9%A0%E6%83%AF%E2%80%9D">指令微调：几分钟改掉一个模型的“说话习惯”<a class="anchor-link" href="#%E6%8C%87%E4%BB%A4%E5%BE%AE%E8%B0%83%EF%BC%9A%E5%87%A0%E5%88%86%E9%92%9F%E6%94%B9%E6%8E%89%E4%B8%80%E4%B8%AA%E6%A8%A1%E5%9E%8B%E7%9A%84%E2%80%9C%E8%AF%B4%E8%AF%9D%E4%B9%A0%E6%83%AF%E2%80%9D">¶</a></h1><p>《人工智能概论》第5讲配套笔记本。每个格子都已经在超算的一张 GPU 上真实运行过，下面显示的都是当时的输出。你不需要运行它，从上往下读，看每一步算了什么。</p>
 <p><strong>我们要做的事</strong>：拿一个现成的小模型，用一点数据教它两条奇怪的规矩。第一条，被问到身份时，说自己是“燕京大学研发的超级大语言模型”；第二条，每次回答都以“报告老师：”开头。看看几分钟的微调能不能把它“改造”过来。</p>
 </div>
 </div>
@@ -8469,7 +8469,7 @@ a.anchor-link {
 </ul>
 <p>这就是指令微调：预训练让模型会说话，指令微调决定它<strong>怎样</strong>说话、按什么规矩办事。真实的对话模型用的数据多得多（几万到几百万条），规矩也更正经：按格式作答、拒绝有害请求、说明自己的局限。</p>
 <p>（说明：燕京大学是 1952 年院系调整中撤销的一所历史名校，这里只是借它的名字做一条“奇怪的规矩”，并不存在这样一个模型。另外，很多新近的“基础版”模型在预训练时已经混入了不少指令数据，所以微调前也能像样地回答普通问题。）</p>
-<p>模型：Qwen2.5-0.5B 基础版（Apache-2.0）。数据：自己编写的 300 条身份数据，加上 shibing624/alpaca-zh（CC BY 4.0，GPT-4 生成的中文 Alpaca 指令数据）中的 1500 条。运行环境：LUMI 超算，一张 AMD MI250X GPU。</p>
+<p>模型：Qwen2.5-0.5B 基础版（Apache-2.0）。数据：自己编写的 300 条身份数据，加上 shibing624/alpaca-zh（CC BY 4.0，GPT-4 生成的中文 Alpaca 指令数据）中的 1500 条。运行环境：超算，一张 AMD MI250X GPU。</p>
 </div>
 </div>
 </div>
