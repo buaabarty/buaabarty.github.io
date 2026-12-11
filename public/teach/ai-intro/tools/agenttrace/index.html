@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>智能体执行链回放</title>
+  <link rel="stylesheet" href="../common/tool.css">
+  <script src="../common/tool.js"></script>
+  <script src="data.js"></script>
+  <style>
+    .tasks { grid-template-columns: 1fr; }
+    .tasks .mode-button { display: flex; justify-content: space-between; gap: 8px; }
+    .tasks .mode-button small { opacity: .75; font-size: var(--text-xs); }
+    .runs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .q { font-size: var(--text-base); margin: 0; line-height: 1.6; }
+    .chain { display: grid; gap: 10px; width: 100%; max-width: 760px; }
+    .step { border: 1px solid var(--border-subtle); border-radius: var(--radius-control); padding: 10px 12px; background: var(--surface); }
+    .step .head { display: flex; justify-content: space-between; gap: 8px; font-size: var(--text-xs); color: var(--text-muted); margin-bottom: 6px; }
+    .step .head b { color: var(--foreground); font-size: var(--text-sm); }
+    .tag { display: inline-block; font-size: var(--text-xs); border-radius: 999px; padding: 1px 8px; margin-right: 6px; color: #fff; }
+    .t-think { background: #6b7280; } .t-act { background: #2166ac; } .t-see { background: #2e7d32; } .t-ans { background: #d9480f; }
+    .line { margin: 4px 0; font-size: var(--text-sm); line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+    code.args { font-size: var(--text-xs); background: var(--surface-muted); padding: 2px 6px; border-radius: 4px; }
+    details { font-size: var(--text-xs); margin-top: 4px; }
+    details pre { white-space: pre-wrap; word-break: break-word; background: var(--surface-muted); padding: 8px; border-radius: 6px; max-height: 220px; overflow: auto; margin: 4px 0 0; }
+    .verdict { border-radius: var(--radius-control); padding: 10px 12px; font-size: var(--text-sm); line-height: 1.6; }
+    .verdict.ok { background: rgba(46, 125, 50, .10); border: 1px solid rgba(46, 125, 50, .4); }
+    .verdict.bad { background: rgba(198, 40, 40, .08); border: 1px solid rgba(198, 40, 40, .4); }
+    .sum { display: flex; gap: 14px; flex-wrap: wrap; font-size: var(--text-sm); color: var(--text-muted); }
+    .sum b { color: var(--foreground); }
+  </style>
+</head>
+<body data-title-zh="智能体执行链回放" data-title-en="Replay an Agent's Steps">
+  <main class="app-shell">
+    <section class="workspace">
+      <aside class="control-panel" aria-label="控制面板">
+        <div class="field-group">
+          <span class="field-label" data-en="Task">任务</span>
+          <div class="segmented tasks" id="tasks"></div>
+        </div>
+        <div class="field-group">
+          <span class="field-label" data-en="Model">模型</span>
+          <div class="segmented" id="models"></div>
+        </div>
+        <div class="field-group">
+          <span class="field-label" data-en="Run (same question, 3 times)">第几次运行（同一题跑 3 次）</span>
+          <div class="segmented runs" id="runs"></div>
+        </div>
+        <div class="field-group">
+          <span class="field-label" data-en="Materials the tools read">工具读的材料</span>
+          <details><summary data-en="Sample timetable">示例时刻表</summary><pre id="trains"></pre></details>
+          <details><summary data-en="Course documents">课程资料</summary><pre id="docs"></pre></details>
+        </div>
+      </aside>
+
+      <section class="maze-area">
+        <div class="canvas-frame" style="align-items:stretch">
+          <p class="q" id="q"></p>
+          <div class="sum" id="sum"></div>
+          <div class="chain" id="chain"></div>
+        </div>
+      </section>
+
+      <aside class="info-panel" aria-label="说明">
+        <div class="tips" style="margin-top:0;padding-top:0;border-top:0">
+          <h2 data-en="What you are seeing">你看到的是什么</h2>
+          <p data-en="Two real language models, OpenAI's gpt-4o-mini and DeepSeek, each did five multi-step tasks three times with four tools: a train timetable (sample data prepared for this course), a calculator, a date calculator and a search over course documents. Every step below is a real record.">两个真实的大语言模型（OpenAI 的 gpt-4o-mini 和 DeepSeek）各自把 5 道多步任务做了 3 遍。它们能用 4 个工具：查列车时刻（课程准备的示例时刻表）、计算器、日期计算、查课程资料。下面每一步都是真实记录。</p>
+          <p data-en="Each step follows the ReAct loop: the model thinks, acts by calling a tool with arguments in JSON, and sees what the tool returns. A program, not the model, actually runs the tool. The loop ends when the model answers without calling a tool. These two models rarely write their thoughts before calling a tool, so the “think” line seldom appears; the thought shows in which tool they call and with what arguments.">每一步都是 <strong>ReAct</strong> 循环：模型<strong>想</strong>下一步做什么，<strong>做</strong>的时候用 JSON 写出要调用的工具和参数（这叫<strong>函数调用</strong>），再<strong>看</strong>工具返回的结果。真正去执行工具的是程序，不是模型。模型不再调用工具、直接回答时，循环结束。这两个模型调用工具时大多不把想法写出来，所以记录里很少出现“想”这一行，它们的想法直接体现在调用了什么工具、填了什么参数上。</p>
+          <p data-en="Every step sends the whole conversation so far back to the model, so the number of input tokens grows step by step. That is the agent's bill.">每一步都要把前面的全部对话再交给模型一次，所以“读入的词元”一步比一步多，这就是智能体的账单。</p>
+          <h2 data-en="Try this">试试看</h2>
+          <p data-en="“Fastest train”, gpt-4o-mini: the tool returned the right table. Which step went wrong: comparing, calculating, or writing the answer?">“历时最短的车次”，gpt-4o-mini：工具返回的表是对的。错在哪一步：比较、计算，还是写回答？</p>
+          <p data-en="“Fastest train”, DeepSeek runs 1 and 2: the answer is right. Look at its table. What is missing?">“历时最短的车次”，DeepSeek 第 1、2 次：答案是对的，看看它列的表，少了什么？</p>
+          <p data-en="Compare the tokens used by the two models on the same task. Which one spends more, and on what?">同一道题，比比两个模型用了多少词元。谁花得多，多花在哪里？</p>
+          <p data-en="If the agent could also buy the ticket and pay, which step must stop and ask a person?">如果智能体还能替你买票付款，哪一步必须停下来请人确认？</p>
+        </div>
+      </aside>
+    </section>
+  </main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var D = window.AGENT_DATA;
+  var MNAME = { 'gpt-4o-mini': 'gpt-4o-mini', 'deepseek-chat': 'DeepSeek' };
+  var TOOLZH = { search_trains: '查列车时刻', calculator: '计算器', date_tool: '日期计算', search_docs: '查课程资料' };
+  var st = { task: 'fastest', model: 'gpt-4o-mini', run: 1 };
+  function runs(task, model) { return D.runs.filter(function (r) { return r.task === task && (!model || r.model === model); }); }
+  function cur() { return runs(st.task, st.model).filter(function (r) { return r.run === st.run; })[0]; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  function seg(id, items, curv, label, set) {
+    var box = $(id); box.innerHTML = '';
+    items.forEach(function (x) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'mode-button' + (x === curv ? ' is-active' : '');
+      b.innerHTML = label(x); b.addEventListener('click', function () { set(x); update(); }); box.appendChild(b);
+    });
+  }
+  function render() {
+    var t = D.tasks.filter(function (x) { return x.id === st.task; })[0], r = cur();
+    $('q').innerHTML = '<b>' + TOOL.t('问：', 'Q: ') + '</b>' + esc(t.question);
+    var calls = 0; r.steps.forEach(function (s) { calls += (s.calls || []).length; });
+    $('sum').innerHTML = TOOL.t('共 <b>' + r.steps.length + '</b> 轮　调用工具 <b>' + calls + '</b> 次　读写词元合计 <b>' + r.tokens + '</b>　用时 <b>' + r.seconds + '</b> 秒',
+      '<b>' + r.steps.length + '</b> rounds · <b>' + calls + '</b> tool calls · <b>' + r.tokens + '</b> tokens · <b>' + r.seconds + '</b> s');
+    var box = $('chain'); box.innerHTML = '';
+    r.steps.forEach(function (s) {
+      var d = document.createElement('div'); d.className = 'step';
+      var h = '<div class="head"><b>' + TOOL.t('第 ' + s.k + ' 轮', 'Round ' + s.k) + '</b><span>' + TOOL.t('读入 ' + s.input_tokens + ' 词元 · 写出 ' + s.output_tokens + ' 词元 · ' + s.seconds + ' 秒', 'in ' + s.input_tokens + ' · out ' + s.output_tokens + ' tokens · ' + s.seconds + ' s') + '</span></div>';
+      if (s.model_text && !s.final) h += '<p class="line"><span class="tag t-think">' + TOOL.t('想', 'think') + '</span>' + esc(s.model_text) + '</p>';
+      (s.calls || []).forEach(function (c) {
+        h += '<p class="line"><span class="tag t-act">' + TOOL.t('做', 'act') + '</span>' + TOOL.t('调用', 'call') + ' <b>' + (TOOLZH[c.name] || c.name) + '</b> <code class="args">' + esc(c.name + '(' + JSON.stringify(c.arguments) + ')') + '</code></p>';
+        var res = JSON.stringify(c.result, null, 1);
+        h += '<p class="line"><span class="tag t-see">' + TOOL.t('看', 'see') + '</span>' + TOOL.t('工具返回', 'tool returned') + (res.length > 160 ? '' : ' <code class="args">' + esc(res.replace(/\n\s*/g, ' ')) + '</code>') + '</p>';
+        if (res.length > 160) h += '<details><summary>' + TOOL.t('展开工具返回的全部内容', 'show the full result') + '</summary><pre>' + esc(res) + '</pre></details>';
+      });
+      if (s.final) h += '<p class="line"><span class="tag t-ans">' + TOOL.t('答', 'answer') + '</span>' + esc(s.final) + '</p>';
+      d.innerHTML = h; box.appendChild(d);
+    });
+    var v = document.createElement('div'); v.className = 'verdict ' + (r.ok ? 'ok' : 'bad');
+    v.innerHTML = '<b>' + (r.ok ? TOOL.t('✓ 答对了', '✓ Correct') : TOOL.t('✗ 没答对', '✗ Not correct')) + '</b>　' + TOOL.t('标准答案：', 'Expected: ') + esc(t.expected) + (r.note ? '<br>' + esc(r.note) : '');
+    box.appendChild(v);
+  }
+  function update() {
+    seg('tasks', D.tasks.map(function (x) { return x.id; }), st.task, function (id) {
+      var t = D.tasks.filter(function (x) { return x.id === id; })[0], rs = runs(id);
+      var ok = rs.filter(function (r) { return r.ok; }).length;
+      return '<span>' + esc(t.label) + '</span><small>' + ok + '/' + rs.length + ' ' + TOOL.t('对', 'ok') + '</small>';
+    }, function (x) { st.task = x; });
+    seg('models', ['gpt-4o-mini', 'deepseek-chat'], st.model, function (m) {
+      var rs = runs(st.task, m); return MNAME[m] + ' ' + rs.filter(function (r) { return r.ok; }).length + '/3';
+    }, function (x) { st.model = x; });
+    seg('runs', [1, 2, 3], st.run, function (k) {
+      var r = runs(st.task, st.model).filter(function (x) { return x.run === k; })[0];
+      return TOOL.t('第 ' + k + ' 次', 'Run ' + k) + ' ' + (r && r.ok ? '✓' : '✗');
+    }, function (x) { st.run = x; });
+    render();
+  }
+  $('trains').textContent = D.trains.note + '\n' + D.trains.trains.map(function (r) { return r.train + '  ' + r.type + '  ' + r.depart + '→' + r.arrive + '  ' + r.duration_min + ' 分钟  ' + JSON.stringify(r.price); }).join('\n');
+  $('docs').textContent = D.docs.docs.map(function (d) { return '【' + d.title + '】' + d.text; }).join('\n');
+  TOOL.onLang(update);
+  update();
+})();
+</script>
+</body>
+</html>

@@ -85,7 +85,7 @@ export const scheduleEvents: Record<number, { hw: number; kind: "out" | "due" }[
 };
 type Row = { item: L; points: string; look: L };
 
-export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "diffexplain" | "ocr" | "ocrnb" | "jupyter" | "sft" | "agent" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab" | "cnntrain" | "tokenizer" | "embedding" | "embed3d" | "attention" | "llmviz" | "kvcache" | "latent" | "gan" | "ganlab" | "sdattn" | "vlmattn" | "style" | "realfake" | "chimera" | "tts" | "asr" | "llmvisualized" | "archcompare" | "flowagent" | "longtask" | "sim2real" | "simguide" | "musclearm" | "mujoco" | "aidetect" | "textwm" | "imgwm" | "modeltrace";
+export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "diffexplain" | "ocr" | "ocrnb" | "jupyter" | "sft" | "agent" | "agenttrace" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab" | "cnntrain" | "tokenizer" | "embedding" | "embed3d" | "attention" | "llmviz" | "kvcache" | "latent" | "gan" | "ganlab" | "sdattn" | "vlmattn" | "style" | "realfake" | "chimera" | "tts" | "asr" | "llmvisualized" | "archcompare" | "flowagent" | "longtask" | "sim2real" | "simguide" | "musclearm" | "mujoco" | "aidetect" | "textwm" | "imgwm" | "modeltrace";
 /** Every lecture has at least one tool. `lecture` is the lecture it belongs to. */
 export const tools: { id: ToolId; lecture: number; href: string; title: L; text: L }[] = [
   {
@@ -476,6 +476,16 @@ export const tools: { id: ToolId; lecture: number; href: string; title: L; text:
     text: {
       en: "Step through an agent completing a real task, see which component acts at each step, and find the failure and the risk point.",
       zh: "一步步看智能体完成一件真实任务，每一步是哪个部分在起作用，并找出出错点和风险点。",
+    },
+  },
+  {
+    id: "agenttrace",
+    lecture: 7,
+    href: "/teach/ai-intro/tools/agenttrace/",
+    title: { en: "Replay an agent's steps", zh: "智能体执行链回放" },
+    text: {
+      en: "Real records of two language models (gpt-4o-mini and DeepSeek) doing five multi-step tasks three times each with four tools. Step through think, act and see, check every tool call and its result, see how many tokens each round costs, and find exactly which step went wrong.",
+      zh: "两个真实大语言模型（gpt-4o-mini 和 DeepSeek）带着 4 个工具，把 5 道多步任务各做 3 遍的完整记录。一步步看“想、做、看”，核对每一次工具调用和返回结果，看每一轮花了多少词元，找出到底错在哪一步。",
     },
   },
   {
