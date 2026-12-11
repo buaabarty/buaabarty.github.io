@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>对抗样本：改几个像素，模型就认错</title>
+  <link rel="stylesheet" href="../common/tool.css">
+  <script src="../common/tool.js"></script>
+  <script src="data.js"></script>
+  <style>
+    .imgs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .views { grid-template-columns: 1fr; }
+    .step-label { font-family: var(--font-display); font-size: var(--text-lg); font-variant-numeric: tabular-nums; text-align: center; }
+    .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; width: 100%; max-width: 760px; align-items: start; }
+    .trio .op { display: none; }
+    figure { margin: 0; display: grid; gap: 6px; justify-items: center; width: 100%; }
+    figure img { width: 100%; aspect-ratio: 1; border-radius: var(--radius-control); background: var(--surface-muted); display: block; image-rendering: auto; }
+    figcaption { color: var(--text-muted); font-size: var(--text-sm); text-align: center; }
+    .bars { width: 100%; max-width: 760px; display: grid; gap: 6px; }
+    .bar-row { display: grid; grid-template-columns: 9em 1fr 4.2em; gap: 10px; align-items: center; font-size: var(--text-sm); }
+    .bar-row .name { text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar-row .track { height: 16px; background: var(--surface-muted); border-radius: 4px; overflow: hidden; }
+    .bar-row .fill { height: 100%; background: var(--text-muted); border-radius: 4px; transition: width .25s; }
+    .bar-row.orig .fill { background: #2f6fd6; }
+    .bar-row.target .fill { background: #e8341e; }
+    .bar-row.orig .name { color: #2f6fd6; font-weight: 600; }
+    .bar-row.target .name { color: #e8341e; font-weight: 600; }
+    .bar-row .pct { font-variant-numeric: tabular-nums; color: var(--text-muted); }
+    .curve { width: 100%; max-width: 760px; }
+    .curve svg { width: 100%; height: 120px; display: block; }
+    .verdict { width: 100%; max-width: 760px; border: 1px solid var(--border); border-radius: var(--radius-control); padding: 10px 14px; font-size: var(--text-sm); }
+    table.tr { width: 100%; max-width: 760px; border-collapse: collapse; font-size: var(--text-sm); }
+    table.tr th, table.tr td { border-bottom: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+    table.tr th { color: var(--text-muted); font-weight: 500; }
+    .ok { color: #2f6fd6; font-weight: 600; }
+    .bad { color: #e8341e; font-weight: 600; }
+    h3.sec { margin: 10px 0 0; font-size: var(--text-base); width: 100%; max-width: 760px; }
+  </style>
+</head>
+<body data-title-zh="对抗样本：改几个像素，模型就认错" data-title-en="Adversarial Examples: A Few Pixels Change the Answer">
+  <main class="app-shell">
+    <section class="workspace">
+      <aside class="control-panel" aria-label="控制面板">
+        <div class="field-group">
+          <span class="field-label" data-en="Picture">图片</span>
+          <div class="segmented imgs" id="imgs"></div>
+        </div>
+        <div class="field-group">
+          <label for="step"><span data-en="Attack step">攻击步数</span> <b id="stepVal"></b></label>
+          <input id="step" type="range" min="0" max="10" step="1" value="0">
+        </div>
+        <div class="button-grid">
+          <button type="button" class="primary" id="playBtn"></button>
+          <button type="button" id="resetBtn" data-en="Back to the original">回到原图</button>
+        </div>
+        <div class="field-group" style="margin-top:16px">
+          <span class="field-label" data-en="Compare with">对照</span>
+          <div class="segmented views" id="views"></div>
+        </div>
+      </aside>
+
+      <section class="maze-area">
+        <div class="canvas-frame">
+          <div class="step-label" id="label"></div>
+          <div class="trio">
+            <figure><img id="imA" alt=""><figcaption id="capA"></figcaption></figure>
+            <figure><img id="imD" alt=""><figcaption id="capD"></figcaption></figure>
+            <figure><img id="imB" alt=""><figcaption id="capB"></figcaption></figure>
+          </div>
+          <div class="bars" id="bars"></div>
+          <div class="curve" id="curve"></div>
+          <div class="verdict" id="verdict"></div>
+          <h3 class="sec" data-en="Does it fool other models?">换几个模型还会认错吗</h3>
+          <table class="tr" id="tr"></table>
+        </div>
+      </section>
+
+      <aside class="info-panel" aria-label="说明">
+        <div class="tips" style="margin-top:0;padding-top:0;border-top:0">
+          <h2 data-en="What you are seeing">你看到的是什么</h2>
+          <p data-en="All numbers are real outputs of ResNet-50, an image classifier trained on ImageNet (1000 classes), run on an ordinary computer. We picked a wrong class for each picture, for example “gibbon” for the panda, and changed the picture step by step toward it.">所有数字都是图像分类模型 ResNet-50（在 ImageNet 的 1000 类图片上训练）在普通电脑上真实算出来的。我们给每张图指定一个错的类别，比如让熊猫被认成“长臂猿”，再一步步改图，把模型往这个答案上推。</p>
+          <p data-en="Each step asks the model in which direction every pixel should move to make “gibbon” more likely, and moves every pixel a little that way. No pixel may change by more than 2 out of 255 brightness levels in total, which the eye cannot see.">每一步都问模型：每个像素往哪个方向变，“长臂猿”的概率会升高？然后让每个像素朝那个方向挪一点。累计下来，任何一个像素的亮度最多改变 255 级里的 2 级，人眼看不出来。</p>
+          <p data-en="The middle picture is the change itself, enlarged about 60 times so you can see it. Grey means no change.">中间那张是改动本身，放大了约 60 倍才看得见，灰色表示没改。</p>
+          <h2 data-en="Try this">试试看</h2>
+          <p data-en="Drag the step slider from 0 to 10 on the panda. At which step does “gibbon” overtake “giant panda”?">熊猫图上把攻击步数从 0 拖到 10。“长臂猿”在第几步超过了“大熊猫”？</p>
+          <p data-en="Switch to “Random noise of the same size”. Why does the model still see a panda?">切换到“同样大小的随机噪声”。改动一样大，为什么模型还认得出熊猫？</p>
+          <p data-en="Look at the table below. The picture that fools ResNet-50 is shown to four other models. What do they see? What changes when the attacker targets three models at once?">看下面的表：骗过 ResNet-50 的图交给另外 4 个模型，它们认成了什么？攻击者同时对 3 个模型下手，结果又有什么不同？</p>
+          <p data-en="The golden retriever needs all 10 steps and still ends at only 23%. Which picture was easiest to fool?">金毛走满 10 步，校车的概率也只有 23%。哪张图最容易骗？</p>
+        </div>
+      </aside>
+    </section>
+  </main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var D = window.ADV_DATA, T = TOOL.t;
+  var NAMES = { panda: ['熊猫', 'Panda'], cat: ['猫', 'Cat'], corgi: ['柯基', 'Corgi'], golden: ['金毛', 'Golden retriever'] };
+  var VIEWS = [['steps', '逐步攻击', 'Step-by-step attack'], ['noise', '同样大小的随机噪声', 'Random noise of the same size'], ['ens', '同时攻击 3 个模型（改动放大到 8/255）', 'Attack 3 models at once (up to 8/255)']];
+  var st = { k: 'panda', step: 0, view: 'steps' }, timer = null;
+  function R() { return D.images.filter(function (x) { return x.key === st.k; })[0]; }
+  function nm(o) { return T(o.zh, o.en); }
+  function pct(p) { return (p * 100).toFixed(p < 0.001 ? 2 : 1) + '%'; }
+
+  function seg(id, items, key) {
+    var box = $(id); box.innerHTML = '';
+    items.forEach(function (it) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'mode-button' + (st[key] === it[0] ? ' is-active' : '');
+      b.textContent = T(it[1], it[2]);
+      b.onclick = function () { stop(); st[key] = it[0]; if (key === 'k') st.step = 0; render(); };
+      box.appendChild(b);
+    });
+  }
+
+  function barsFor(top, r) {
+    var orig = r.steps[0].top5[0].id, tg = r.target.id, html = '';
+    top.forEach(function (c) {
+      var cls = c.id === orig ? ' orig' : (c.id === tg ? ' target' : '');
+      html += '<div class="bar-row' + cls + '"><span class="name">' + nm(c) + '</span><span class="track"><span class="fill" style="display:block;width:' + (c.p * 100).toFixed(1) + '%"></span></span><span class="pct">' + pct(c.p) + '</span></div>';
+    });
+    return html;
+  }
+
+  function curve(r) {
+    var w = 760, h = 120, pad = 28, n = r.steps.length - 1, pts = r.steps.map(function (s, i) { return [pad + i * (w - 2 * pad) / n, h - 20 - s.p_target * (h - 34)]; });
+    var po = r.steps.map(function (s, i) {
+      var o = s.top5.filter(function (c) { return c.id === r.steps[0].top5[0].id; })[0];
+      return [pad + i * (w - 2 * pad) / n, h - 20 - (o ? o.p : 0) * (h - 34)];
+    });
+    var path = function (a) { return a.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(''); };
+    var s = '<svg viewBox="0 0 ' + w + ' ' + h + '">';
+    s += '<line x1="' + pad + '" y1="' + (h - 20) + '" x2="' + (w - pad) + '" y2="' + (h - 20) + '" stroke="currentColor" stroke-opacity=".25"/>';
+    for (var i = 0; i <= n; i++) s += '<text x="' + (pad + i * (w - 2 * pad) / n) + '" y="' + (h - 4) + '" font-size="11" text-anchor="middle" fill="currentColor" fill-opacity=".6">' + i + '</text>';
+    s += '<path d="' + path(po) + '" fill="none" stroke="#2f6fd6" stroke-width="2"/><path d="' + path(pts) + '" fill="none" stroke="#e8341e" stroke-width="2"/>';
+    var c = pts[st.step]; s += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="5" fill="#e8341e"/>';
+    s += '<text x="' + pad + '" y="12" font-size="12" fill="#e8341e">' + T('红线：', 'Red: ') + nm(r.target) + '</text>';
+    s += '<text x="' + (pad + 180) + '" y="12" font-size="12" fill="#2f6fd6">' + T('蓝线：', 'Blue: ') + nm(r.steps[0].top5[0]) + T('（只算进了前 5 名的步）', ' (when in the top 5)') + '</text>';
+    return s + '</svg>';
+  }
+
+  function trTable(r) {
+    var orig = r.steps[0].top5[0], h = '<tr><th>' + T('改法', 'Attack') + '</th><th>' + T('模型', 'Model') + '</th><th>' + T('认成了', 'Sees') + '</th></tr>';
+    function row(a, m, c, first, span) {
+      var good = c.id === orig.id || c.zh === orig.zh;
+      return '<tr>' + (first ? '<td rowspan="' + span + '">' + a + '</td>' : '') + '<td>' + m + '</td><td class="' + (good ? 'ok' : 'bad') + '">' + nm(c) + ' ' + pct(c.p) + '</td></tr>';
+    }
+    var a1 = T('只攻击 ResNet-50，每个像素最多改 2/255', 'Attack ResNet-50 only, up to 2/255 per pixel');
+    h += row(a1, 'ResNet-50' + T('（被攻击的）', ' (attacked)'), r.steps[r.steps.length - 1].top5[0], true, 5);
+    Object.keys(r.transfer).forEach(function (m) { h += row(a1, m, r.transfer[m].adv[0], false); });
+    var a2 = T('同时攻击 3 个模型，每个像素最多改 8/255', 'Attack 3 models at once, up to 8/255 per pixel');
+    var att = Object.keys(r.ensemble.attacked), ho = Object.keys(r.ensemble.held_out), first = true;
+    att.forEach(function (m) { h += row(a2, m + T('（被攻击的）', ' (attacked)'), r.ensemble.attacked[m][0], first, att.length + ho.length); first = false; });
+    ho.forEach(function (m) { h += row(a2, m + T('（没参与）', ' (not used)'), r.ensemble.held_out[m][0], false); });
+    return h;
+  }
+
+  function render() {
+    var r = R(), last = r.steps.length - 1;
+    seg('imgs', D.images.map(function (x) { return [x.key, NAMES[x.key][0], NAMES[x.key][1]]; }), 'k');
+    seg('views', VIEWS, 'view');
+    var steps = st.view === 'steps';
+    $('step').disabled = !steps; $('playBtn').disabled = !steps;
+    $('stepVal').textContent = st.step; $('step').value = st.step;
+    $('playBtn').textContent = timer ? T('暂停', 'Pause') : T('播放', 'Play');
+    $('imA').src = 'img/' + st.k + '_0.png'; $('capA').textContent = T('原图', 'Original');
+    var top, b, label;
+    if (steps) {
+      top = r.steps[st.step].top5;
+      b = 'img/' + st.k + '_' + st.step + '.png';
+      $('imD').src = st.step ? 'img/' + st.k + '_d' + st.step + '.png' : 'img/' + st.k + '_d1.png';
+      $('imD').style.opacity = st.step ? 1 : 0.15;
+      $('capD').textContent = T('改动（放大约 60 倍）', 'Change (×60)');
+      $('capB').textContent = T('第 ' + st.step + ' 步', 'Step ' + st.step);
+      label = T('目标：让 ResNet-50 认成“' + r.target.zh + '”', 'Goal: make ResNet-50 see “' + r.target.en + '”');
+    } else if (st.view === 'noise') {
+      top = r.random_noise; b = 'img/' + st.k + '_noise.png'; $('imD').style.opacity = 0.15; $('imD').src = 'img/' + st.k + '_d1.png';
+      $('capD').textContent = T('（随机噪声，不按模型算方向）', '(random, not computed)'); $('capB').textContent = T('每个像素随机 ±2/255', 'Each pixel ±2/255 at random');
+      label = T('对照：同样大小、方向随机的改动', 'Control: same size, random direction');
+    } else {
+      top = r.ensemble.attacked['ResNet-50']; b = 'img/' + st.k + '_ens.png'; $('imD').style.opacity = 0.15; $('imD').src = 'img/' + st.k + '_d1.png';
+      $('capD').textContent = T('（改动上限放大到 8/255）', '(limit raised to 8/255)'); $('capB').textContent = T('同时骗 3 个模型的图', 'Made to fool 3 models');
+      label = T('对照：同时攻击 ResNet-50、MobileNetV3、VGG-16', 'Control: attack ResNet-50, MobileNetV3 and VGG-16 at once');
+    }
+    $('imB').src = b; $('label').textContent = label;
+    $('bars').innerHTML = barsFor(top, r);
+    $('curve').innerHTML = steps ? curve(r) : ''; $('curve').style.display = steps ? '' : 'none';
+    var t1 = top[0], o = r.steps[0].top5[0];
+    $('verdict').innerHTML = (t1.id === o.id ? '<span class="ok">' + T('模型仍认成“' + o.zh + '”', 'Still “' + o.en + '”') + '</span>' : '<span class="bad">' + T('模型认成了“' + t1.zh + '”', 'Now “' + t1.en + '”') + '</span>') +
+      T('。人眼看两张图几乎一样：每个像素最多改了 ', '. To the eye the pictures look the same: no pixel changed by more than ') + (st.view === 'ens' ? 8 : 2) + T(' 级亮度（满分 255 级）。', ' of 255 brightness levels.');
+    $('tr').innerHTML = trTable(r);
+  }
+
+  function stop() { if (timer) { clearInterval(timer); timer = null; } }
+  $('step').oninput = function () { stop(); st.step = +this.value; render(); };
+  $('resetBtn').onclick = function () { stop(); st.step = 0; st.view = 'steps'; render(); };
+  $('playBtn').onclick = function () {
+    if (timer) { stop(); render(); return; }
+    if (st.step >= 10) st.step = 0;
+    timer = setInterval(function () { st.step++; if (st.step >= 10) { st.step = 10; stop(); } render(); }, 700);
+    render();
+  };
+  TOOL.onLang(render);
+  render();
+})();
+</script>
+</body>
+</html>

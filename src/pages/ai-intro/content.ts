@@ -85,7 +85,7 @@ export const scheduleEvents: Record<number, { hw: number; kind: "out" | "due" }[
 };
 type Row = { item: L; points: string; look: L };
 
-export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "diffexplain" | "ocr" | "ocrnb" | "jupyter" | "sft" | "agent" | "agenttrace" | "swarm" | "factcheck" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab" | "cnntrain" | "tokenizer" | "embedding" | "embed3d" | "attention" | "llmviz" | "kvcache" | "latent" | "gan" | "ganlab" | "sdattn" | "vlmattn" | "style" | "realfake" | "chimera" | "tts" | "asr" | "llmvisualized" | "archcompare" | "flowagent" | "longtask" | "sim2real" | "simguide" | "musclearm" | "mujoco" | "aidetect" | "textwm" | "imgwm" | "modeltrace";
+export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "diffexplain" | "ocr" | "ocrnb" | "jupyter" | "sft" | "agent" | "agenttrace" | "swarm" | "factcheck" | "advex" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab" | "cnntrain" | "tokenizer" | "embedding" | "embed3d" | "attention" | "llmviz" | "kvcache" | "latent" | "gan" | "ganlab" | "sdattn" | "vlmattn" | "style" | "realfake" | "chimera" | "tts" | "asr" | "llmvisualized" | "archcompare" | "flowagent" | "longtask" | "sim2real" | "simguide" | "musclearm" | "mujoco" | "aidetect" | "textwm" | "imgwm" | "modeltrace";
 /** Every lecture has at least one tool. `lecture` is the lecture it belongs to. */
 export const tools: { id: ToolId; lecture: number; href: string; title: L; text: L }[] = [
   {
@@ -596,6 +596,16 @@ export const tools: { id: ToolId; lecture: number; href: string; title: L; text:
     text: {
       en: "The open-source ModelTrace asks a model for a few hundred \"random\" numbers and compares them with the fingerprints of 22 known models. Use it to check whether an API reseller quietly swapped in a cheaper model.",
       zh: "开源工具 ModelTrace 让模型写几百个“随机数”，和 22 个已知模型的指纹比对，推算它最可能是哪一个，可以用来检查中转站有没有把贵模型换成便宜的。",
+    },
+  },
+  {
+    id: "advex",
+    lecture: 8,
+    href: "/teach/ai-intro/tools/advex/",
+    title: { en: "Adversarial examples", zh: "对抗样本：改几个像素，模型就认错" },
+    text: {
+      en: "Real runs of the image classifier ResNet-50: change a panda, a cat and two dogs step by step, no pixel by more than 2 of 255 brightness levels, until the model sees a gibbon, a toaster, a banana or a school bus. Compare with random noise of the same size, and see whether the picture also fools four other models.",
+      zh: "图像分类模型 ResNet-50 的真实运行：把熊猫、猫和两只狗的照片一步步改动，每个像素最多改 255 级亮度里的 2 级，直到模型认成长臂猿、烤面包机、香蕉和校车。再和同样大小的随机噪声对比，看这张图能不能骗过另外 4 个模型。",
     },
   },
   {
