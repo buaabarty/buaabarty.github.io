@@ -44,7 +44,7 @@ const sessions: { date: L; slot: L; title: L; covers: L; activity: L }[] = [
   {
     date: { en: "Wed, Dec 23", zh: "12 月 23 日 周三" }, slot: { en: "Periods 1–2", zh: "1—2 节" },
     title: { en: "Agents and trustworthy AI", zh: "智能体与可信 AI" },
-    covers: { en: "Agents and where they fail, wearables and validity studies, agreement plots, simulating an athlete's muscles, data privacy, accountability, fairness, AI-detection scores, and academic integrity.", zh: "智能体及其出错环节、可穿戴设备与效度研究、一致性分析、在电脑里模拟运动员的肌肉骨骼、数据隐私、问责、公平、AI 率检测与学术规范。" },
+    covers: { en: "Agents and a real record of where they fail, wearables and validity studies, agreement plots, simulating an athlete's muscles, data privacy, accountability, fairness, adversarial examples, AI-detection scores, and academic integrity.", zh: "智能体及其出错环节（看真实执行记录）、可穿戴设备与效度研究、一致性分析、在电脑里模拟运动员的肌肉骨骼、数据隐私、问责、公平、对抗样本、AI 率检测与学术规范。" },
     activity: { en: "Compare a device's heart rate with a pulse you count by hand, at rest and after exercise; present your proposal idea in one minute.", zh: "静息和运动后各测一次，比较设备心率和手数脉搏；每人用 1 分钟讲结课提案的想法。" },
   },
 ];
@@ -54,6 +54,8 @@ const tools: { title: L; href: string; text: L }[] = [
   { title: { en: "Neural network practice", zh: "神经网络练习" }, href: "/teach/ai-intro/tools/nn/?c=sports", text: { en: "Train a small network in the browser and watch training and test loss.", zh: "在浏览器里训练一个小网络，看训练损失和测试损失怎样变化。" } },
   { title: { en: "A muscle-driven arm", zh: "肌肉驱动的手臂" }, href: "/teach/ai-intro/tools/musclearm/?c=sports", text: { en: "Move a simulated arm with four muscles that can only pull.", zh: "用四块只能拉、不能推的肌肉驱动一条模拟手臂。" } },
   { title: { en: "MuJoCo physics simulation", zh: "MuJoCo 物理仿真" }, href: "/teach/ai-intro/tools/mujoco/?c=sports", text: { en: "Drive a muscle arm, a humanoid, a dexterous hand and a biped robot.", zh: "控制带肌肉的手臂、人体、灵巧手和双足机器人。" } },
+{ title: { en: "Replay an agent's steps", zh: "智能体执行链回放" }, href: "/teach/ai-intro/tools/agenttrace/?c=sports", text: { en: "Real records of two language models doing multi-step tasks with tools. Find the step where each run went wrong.", zh: "两个真实大语言模型带工具做多步任务的完整记录，一轮一轮找出错在哪一步。" } },
+{ title: { en: "Adversarial examples", zh: "对抗样本：改几个像素，模型就认错" }, href: "/teach/ai-intro/tools/advex/?c=sports", text: { en: "Change a photo step by step, invisibly, until an image classifier sees something else.", zh: "把照片一步步改动，人眼看不出，图像分类模型却认成了别的东西。" } },
   { title: { en: "How AI-text detectors score writing", zh: "AI 率检测是怎么算的" }, href: "/teach/ai-intro/tools/aidetect/?c=sports", text: { en: "See why famous essays and formal writing can be scored as AI.", zh: "看名篇和规范的文字为什么会被判成 AI。" } },
   { title: { en: "Invisible watermarks in images", zh: "图片里的隐形水印" }, href: "/teach/ai-intro/tools/imgwm/?c=sports", text: { en: "Hide a message in a picture and see which edits remove it.", zh: "往图片里藏一句话，看哪些处理会把它抹掉。" } },
 ];
