@@ -81,7 +81,7 @@ const homeworks: { title: L; out: L; due: L; tasks: { item: L; pts: string }[]; 
   {
     title: { en: "Homework 2. Build one overfit and one underfit network", zh: "作业二　造一个过拟合、一个欠拟合" },
     out: { en: "After Session 2 (Dec 16)", zh: "第 2 次课后（12 月 16 日）" },
-    due: { en: "Before Session 3 (Dec 22)", zh: "第 3 次课前（12 月 22 日）" },
+    due: { en: "Before Session 4 (Dec 23)", zh: "第 4 次课前（12 月 23 日）" },
     tasks: [
       { item: { en: "In the neural network practice page, design the data, noise and network yourself so that training loss is low and test loss is clearly higher.", zh: "在神经网络练习页自己设计数据、噪声和网络，造出训练损失很低、测试损失明显更高的过拟合。" }, pts: "2" },
       { item: { en: "Build another one where neither training nor test loss comes down, and explain why.", zh: "再造一个训练损失和测试损失都降不下来的欠拟合，说明原因。" }, pts: "2" },
