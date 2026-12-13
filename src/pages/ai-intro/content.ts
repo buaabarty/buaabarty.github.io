@@ -85,7 +85,7 @@ export const scheduleEvents: Record<number, { hw: number; kind: "out" | "due" }[
 };
 type Row = { item: L; points: string; look: L };
 
-export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "diffexplain" | "ocr" | "ocrnb" | "jupyter" | "sft" | "agent" | "agenttrace" | "swarm" | "factcheck" | "advex" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab" | "cnntrain" | "tokenizer" | "embedding" | "embed3d" | "attention" | "llmviz" | "kvcache" | "latent" | "gan" | "ganlab" | "sdattn" | "vlmattn" | "style" | "realfake" | "chimera" | "tts" | "asr" | "llmvisualized" | "archcompare" | "flowagent" | "longtask" | "sim2real" | "simguide" | "musclearm" | "mujoco" | "aidetect" | "textwm" | "imgwm" | "modeltrace";
+export type ToolId = "circles" | "maze" | "puzzle" | "grid" | "rl" | "ml" | "nn" | "evolve" | "prompt" | "denoise" | "diffexplain" | "ocr" | "ocrnb" | "jupyter" | "sft" | "agent" | "agenttrace" | "swarm" | "factcheck" | "advex" | "imgcls" | "pose" | "bayes" | "gradient" | "camlab" | "cnntrain" | "tokenizer" | "embedding" | "embed3d" | "attention" | "llmviz" | "kvcache" | "latent" | "gan" | "ganlab" | "sdattn" | "vlmattn" | "style" | "realfake" | "chimera" | "tts" | "asr" | "llmvisualized" | "archcompare" | "sim2real" | "musclearm" | "mujoco" | "aidetect" | "textwm" | "imgwm" | "modeltrace";
 /** Every lecture has at least one tool. `lecture` is the lecture it belongs to. */
 export const tools: { id: ToolId; lecture: number; href: string; title: L; text: L }[] = [
   {
@@ -499,26 +499,6 @@ export const tools: { id: ToolId; lecture: number; href: string; title: L; text:
     },
   },
   {
-    id: "flowagent",
-    lecture: 7,
-    href: "/teach/ai-intro/tools/flowagent/",
-    title: { en: "Workflow or agent?", zh: "固定流程还是智能体" },
-    text: {
-      en: "Twelve tasks: decide whether each needs an agent or a fixed workflow is enough, then check the reasons.",
-      zh: "12 个任务，判断哪些要用智能体、哪些用固定工作流就够了，再看每一题的理由。",
-    },
-  },
-  {
-    id: "longtask",
-    lecture: 7,
-    href: "/teach/ai-intro/tools/longtask/",
-    title: { en: "Long-task calculator", zh: "长任务计算器" },
-    text: {
-      en: "Drag the number of steps and the accuracy per step to see why long tasks fail, and how checking in segments helps. Then see how re-reading the history every round adds up, with and without a prompt cache.",
-      zh: "拖动步数和每步正确率，看长任务为什么难一次做对、分段验收能挽回多少；再看每轮重读记录让费用怎样增长，有没有提示缓存差多少。",
-    },
-  },
-  {
     id: "sim2real",
     lecture: 7,
     href: "/teach/ai-intro/tools/sim2real/",
@@ -546,16 +526,6 @@ export const tools: { id: ToolId; lecture: number; href: string; title: L; text:
     text: {
       en: "The MuJoCo physics engine, widely used in robot learning, running in your browser. Drive the six muscles of an arm or the motors of a humanoid, a dexterous hand and a biped robot, add random effort, and drag the bodies with the mouse.",
       zh: "机器人学习常用的 MuJoCo 物理引擎，直接在浏览器里运行。控制手臂的 6 块肌肉，或者人体、灵巧手、双足机器人的电机，试试随机发力，也能用鼠标拖动它们。",
-    },
-  },
-  {
-    id: "simguide",
-    lecture: 7,
-    href: "/teach/ai-intro/tools/simguide/",
-    title: { en: "A guide to robot simulators", zh: "仿真平台导览" },
-    text: {
-      en: "Mainstream simulators grouped by task: locomotion, manipulation, home robots, driving and drones, ROS integration, and underwater, lunar and soil environments, with links.",
-      zh: "按任务分类的主流仿真平台：运动控制、灵巧操作、室内家务、自动驾驶与无人机、整机联调，以及水下、月面和沙土，附官网链接。",
     },
   },
   {
@@ -933,7 +903,7 @@ export const homeworks: Homework[] = [
     id: 7,
     title: { en: "Find the step where the agent went wrong", zh: "找出智能体错在哪一步" },
     lectures: [7],
-    tools: ["agenttrace", "agent", "flowagent"],
+    tools: ["agenttrace", "agent"],
     out: { en: "Mon, Dec 14, after class", zh: "12 月 14 日 周一课后" },
     due: { en: "Tue, Dec 22", zh: "12 月 22 日" },
     overview: {
