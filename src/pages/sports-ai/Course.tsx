@@ -17,8 +17,8 @@ const course = {
     zh: "共 4 次课，每次 2 学时，第 16—17 周上课：周二 7—8 节、周三 1—2 节，地点东校区 306 多媒体教室。",
   },
   prereqs: {
-    en: "None. Bring a phone or laptop with a camera; a fitness band or smartwatch helps in the last session.",
-    zh: "无先修要求。请带有摄像头的手机或笔记本电脑；最后一次课有手环或智能手表的同学请戴来。",
+    en: "None. For Session 2, bring a laptop with the Doubao desktop app installed, or use Doubao on your phone. For Session 3, bring a phone or laptop with a camera. A fitness band or smartwatch helps in the last session.",
+    zh: "无先修要求。第 2 次课请带笔记本电脑并提前安装豆包电脑版，没有电脑的用手机上的豆包；第 3 次课请带有摄像头的手机或电脑；最后一次课有手环或智能手表的同学请戴来。",
   },
 };
 
@@ -31,9 +31,9 @@ const sessions: { date: L; slot: L; title: L; covers: L; activity: L }[] = [
   },
   {
     date: { en: "Wed, Dec 16", zh: "12 月 16 日 周三" }, slot: { en: "Periods 1–2", zh: "1—2 节" },
-    title: { en: "Text tasks: training plans, lesson plans and references", zh: "文字类任务：写训练计划、教案和查文献" },
-    covers: { en: "Sampling, why models make things up, prompting with five elements, giving sources and web search (retrieval), checking claim by claim, made-up references, AI-detection scores, and academic integrity.", zh: "采样、幻觉的原因、提示词五要素、给资料与联网检索、逐条核查、AI 编造的参考文献、AI 率检测与学术规范。" },
-    activity: { en: "Ask for a training plan with a one-line and a full prompt and check every claim; ask for five references and verify each one.", zh: "用一句话和写全要求两版提示词各要一份训练计划并逐条核查；让 AI 列 5 篇文献逐篇核实。" },
+    title: { en: "Agents and AI safety: letting AI search, write and act for you", zh: "智能体与 AI 安全：让 AI 替你查、写、办事" },
+    covers: { en: "How an agent thinks, acts and observes, where it goes wrong, how much permission to give it, prompt injection, poisoning, voice and face cloning scams, leaked keys, and cheap relay services.", zh: "智能体怎样思考、行动、观察，会在哪一步出错，权限给多少；提示词攻击、给大模型投毒、换脸拟声骗局、密钥泄露和 AI 中转站的风险。" },
+    activity: { en: "Install the Doubao desktop app and work through five tasks: two prompts for a training plan checked against guidelines, references checked one by one, a multi-step task in work mode, a permission check, and a first try at Homework 2.", zh: "安装豆包电脑版，完成五项练习：两版提示词要训练计划并对照指南核查、让它列文献逐篇核实、用“工作任务”模式办一件多步的事、权限体检、试做作业二。" },
   },
   {
     date: { en: "Tue, Dec 22", zh: "12 月 22 日 周二" }, slot: { en: "Periods 7–8", zh: "7—8 节" },
@@ -43,8 +43,8 @@ const sessions: { date: L; slot: L; title: L; covers: L; activity: L }[] = [
   },
   {
     date: { en: "Wed, Dec 23", zh: "12 月 23 日 周三" }, slot: { en: "Periods 1–2", zh: "1—2 节" },
-    title: { en: "Body data and agents: wearables, training load, and AI assistants", zh: "身体数据与智能体：手环、训练负荷与智能助手" },
-    covers: { en: "What a fitness band really measures, validity studies and agreement plots, simulating an athlete's muscles, agents and a real record of where they fail, data privacy, accountability and fairness.", zh: "手环到底测了什么、效度研究与一致性分析、在电脑里模拟运动员的肌肉骨骼、智能体及其出错环节（看真实执行记录）、数据隐私、问责与公平。" },
+    title: { en: "Body data: wearables, training load and data privacy", zh: "身体数据：手环、训练负荷与数据隐私" },
+    covers: { en: "What a fitness band really measures, validity studies and agreement plots, whether training load predicts injury, simulating an athlete's muscles, who owns sports data, federated learning, accountability and fairness.", zh: "手环到底测了什么、效度研究与一致性分析、训练负荷能否预测伤病、在电脑里模拟运动员的肌肉骨骼、运动数据归谁、联邦学习、问责与公平。" },
     activity: { en: "Compare a device's heart rate with a pulse you count by hand, at rest and after exercise; present your proposal idea in one minute.", zh: "静息和运动后各测一次，比较设备心率和手数脉搏；每人用 1 分钟讲结课提案的想法。" },
   },
 ];
@@ -63,7 +63,7 @@ const tools: { title: L; href: string; text: L }[] = [
 const grading: { item: L; weight: string }[] = [
   { item: { en: "Exam: individual final proposal", zh: "考试：个人结课提案" }, weight: "60%" },
   { item: { en: "Three homework assignments", zh: "三次课后作业" }, weight: "30%" },
-  { item: { en: "Participation, including the in-class evidence tasks", zh: "课堂参与（含每次课的证据小任务）" }, weight: "10%" },
+  { item: { en: "Participation, including sign-in questions and in-class evidence tasks", zh: "课堂参与（含签到小测和每次课的证据小任务）" }, weight: "10%" },
 ];
 
 const homeworks: { title: L; out: L; due: L; tasks: { item: L; pts: string }[]; submit: L }[] = [
