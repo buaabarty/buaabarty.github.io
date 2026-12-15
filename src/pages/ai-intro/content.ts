@@ -35,7 +35,7 @@ export const grading: { item: L; weight: string; parts?: { item: L; weight: stri
     weight: "40%",
     parts: [
       { item: { en: "In-class quizzes", zh: "随堂小测验" }, weight: "10" },
-      { item: { en: "Homework (7 assignments: 6 points for Assignment 5, 4 for each of the others)", zh: "课后作业（7 次：第 5 次 6 分，其余各 4 分）" }, weight: "30" },
+      { item: { en: "Homework (7 assignments: 6 points for Assignment 5, 4 for each of the others; each assignment is marked out of 5, so the Assignment 5 mark is multiplied by 1.2 and the others by 0.8)", zh: "课后作业（7 次：第 5 次 6 分，其余各 4 分。每次按 5 分制评分，第 5 次原始分乘 1.2，其余乘 0.8）" }, weight: "30" },
     ],
   },
   {
