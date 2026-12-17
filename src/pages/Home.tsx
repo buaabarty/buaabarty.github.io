@@ -133,7 +133,7 @@ export function Home() {
         <ul className="plain-list">
           <li>{t({ en: "Senior Member of IEEE and CCF", zh: "IEEE 和 CCF 高级会员" })}</li>
           <li>{t({ en: "Executive Committee Member, CCF Technical Committee on System Software", zh: "CCF 系统软件专委会执行委员" })}</li>
-          <li>{t({ en: "Academic Committee member of YOCSEF (Baoding) and CTO Club, CCF", zh: "CCF YOCSEF 保定和 CCF CTO Club 学术委员" })}</li>
+          <li>{t({ en: "Academic Committee member of CCF YOCSEF (Baoding)", zh: "CCF YOCSEF 保定学术委员" })}</li>
           <li><a href={whu}>{t({ en: "External Lecturer at Wuhan University", zh: "武汉大学校外导师" })}</a></li>
         </ul>
       </section>

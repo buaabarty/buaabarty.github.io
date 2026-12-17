@@ -8,6 +8,16 @@ const present = (y: string): L => ({ en: `${y}–present`, zh: `${y} 年至今` 
 
 const courses: Entry[] = [
   {
+    when: { en: "Spring 2027", zh: "2027 年春季" },
+    role: { en: "Web Development Technology", zh: "Web 开发技术" },
+    where: { en: "Yanshan University, instructor, undergraduate course for Artificial Intelligence majors", zh: "燕山大学，主讲教师，人工智能专业本科课程" },
+  },
+  {
+    when: { en: "Spring 2027", zh: "2027 年春季" },
+    role: { en: "Computer Networks", zh: "计算机网络" },
+    where: { en: "Yanshan University, instructor, undergraduate course for Computer Science majors", zh: "燕山大学，主讲教师，计算机专业本科课程" },
+  },
+  {
     when: { en: "Fall 2026", zh: "2026 年秋季" },
     role: { en: "Introduction to Artificial Intelligence", zh: "人工智能概论" },
     roleHref: "/teach/ai-intro/",
@@ -27,7 +37,7 @@ const appointments: Entry[] = [
     role: { en: "Assistant Professor", zh: "讲师" },
     where: { en: "Yanshan University", zh: "燕山大学" },
     points: [
-      { en: "Teach undergraduate courses in artificial intelligence", zh: "讲授人工智能方向本科课程" },
+      { en: "Teach undergraduate courses in artificial intelligence and computer science", zh: "讲授人工智能和计算机方向本科课程" },
       { en: "Supervise undergraduate and graduate research in AI4SE and program repair", zh: "指导本科生和研究生开展智能化软件工程与程序修复研究" },
     ],
   },
