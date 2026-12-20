@@ -1,5 +1,14 @@
 main:
 
+  - id: icse27-refine
+    tag: "ICSE'27"
+    title: "Refine After Generation: Toward Correct and Concise Patches in LLM-based Program Repair"
+    authors: Wenqiang Luo, Jacky Keung, Xiaoyu Shi, Yicheng Sun, <strong>Boyang Yang</strong>, Zhou Yang, Haoye Tian
+    conference_short: ICSE
+    ccf: CCF-A
+    conference: IEEE/ACM International Conference on Software Engineering, 2027.
+    pdf: https://arxiv.org/abs/2608.13292
+
   - id: aaai27-judge
     tag: "AAAI'27"
     title: "When Correct Code Looks Wrong: Counterfactual Family Supervision for LLM Code Judges"

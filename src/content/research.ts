@@ -18,7 +18,7 @@ export const topics: Topic[] = [
   {
     name: { en: "Program repair", zh: "程序修复" },
     children: [
-      { name: { en: "LLM fine-tuning", zh: "大模型微调" }, papers: ["tosem25-morepair"] },
+      { name: { en: "LLM fine-tuning", zh: "大模型微调" }, papers: ["tosem25-morepair", "icse27-refine"] },
       { name: { en: "Inference optimization", zh: "推理优化" }, papers: ["icse26-input", "icse26-translate"] },
       { name: { en: "Multilingual code", zh: "多语言代码" }, papers: ["issta26-helo"] },
       { name: { en: "Programming education", zh: "编程教育" }, papers: ["issta24-cref"] },
