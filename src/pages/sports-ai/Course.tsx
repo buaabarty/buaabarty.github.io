@@ -17,8 +17,8 @@ const course = {
     zh: "共 4 次课，每次 2 学时，第 16—17 周上课：周二 7—8 节、周三 1—2 节，地点东校区 306 多媒体教室。",
   },
   prereqs: {
-    en: "None. For Session 2, bring a laptop with the Doubao desktop app installed, or use Doubao on your phone. For Session 3, bring a phone or laptop with a camera. A fitness band or smartwatch helps in the last session.",
-    zh: "无先修要求。第 2 次课请带笔记本电脑并提前安装豆包电脑版，没有电脑的用手机上的豆包；第 3 次课请带有摄像头的手机或电脑；最后一次课有手环或智能手表的同学请戴来。",
+    en: "None. For Session 2, bring a laptop with the Doubao desktop app installed, or use Doubao on your phone. For Sessions 3 and 4, bring a laptop with Doubao: you write the final proposal in class. A fitness band or smartwatch helps in the last session.",
+    zh: "无先修要求。第 2 次课请带笔记本电脑并提前安装豆包电脑版，没有电脑的用手机上的豆包；第 3、4 次课请带笔记本电脑并打开豆包，课上写结课提案；最后一次课有手环或智能手表的同学请戴来。",
   },
 };
 
@@ -39,13 +39,13 @@ const sessions: { date: L; slot: L; title: L; covers: L; activity: L }[] = [
     date: { en: "Tue, Dec 22", zh: "12 月 22 日 周二" }, slot: { en: "Periods 7–8", zh: "7—8 节" },
     title: { en: "Images and video: recognising movement, judging, and generated pictures", zh: "图像与视频：动作识别、裁判辅助与生成图片" },
     covers: { en: "Learning from data, images as numbers, layered features, overfitting and testing on new people, pose estimation, electronic line calling and semi-automated offside, validity, adversarial examples, diffusion models, and spotting and labelling generated images and video.", zh: "从数据学习、画面是数字、逐层学特征、过拟合与换人测试、姿态估计、电子线审与半自动越位、效度三要素、对抗样本、扩散模型，以及识别和标识 AI 生成的图片视频。" },
-    activity: { en: "Train a squat classifier in the browser and test it on someone who did not record it; watch a network overfit; find the errors in AI-generated sports video.", zh: "在练习页训练深蹲分类模型并换人测试；看神经网络怎样过拟合；找出 AI 生成运动视频里的错误。" },
+    activity: { en: "Watch a network overfit; with Doubao, write the first half of your final proposal on your own topic: narrow the question, write the problem and evidence, draw a scheme figure and check it, and format the page.", zh: "看神经网络怎样过拟合；用豆包以自己的题目写出结课提案的前半份：定题、写问题和证据、画方案示意图并核查、调格式。" },
   },
   {
     date: { en: "Wed, Dec 23", zh: "12 月 23 日 周三" }, slot: { en: "Periods 1–2", zh: "1—2 节" },
     title: { en: "Body data: wearables, training load and data privacy", zh: "身体数据：手环、训练负荷与数据隐私" },
     covers: { en: "What a fitness band really measures, validity studies and agreement plots, whether training load predicts injury, simulating an athlete's muscles, who owns sports data, federated learning, accountability and fairness.", zh: "手环到底测了什么、效度研究与一致性分析、训练负荷能否预测伤病、在电脑里模拟运动员的肌肉骨骼、运动数据归谁、联邦学习、问责与公平。" },
-    activity: { en: "Compare a device's heart rate with a pulse you count by hand, at rest and after exercise; present your proposal idea in one minute.", zh: "静息和运动后各测一次，比较设备心率和手数脉搏；每人用 1 分钟讲结课提案的想法。" },
+    activity: { en: "Finish the final proposal in class (AI plan, risks, peer check) and submit it; late submissions are accepted until 23:59 the same day.", zh: "当堂写完结课提案（AI 方案、风险、同桌互查）并提交，没写完的当晚 23:59 前补交。" },
   },
 ];
 
