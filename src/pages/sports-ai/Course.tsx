@@ -17,8 +17,8 @@ const course = {
     zh: "共 4 次课，每次 2 学时，第 16—17 周上课：周二 7—8 节、周三 1—2 节，地点东校区 306 多媒体教室。",
   },
   prereqs: {
-    en: "None. For Session 2, bring a laptop with the Doubao desktop app installed, or use Doubao on your phone. For Sessions 3 and 4, bring a laptop with Doubao: you write the final proposal in class. A fitness band or smartwatch helps in the last session.",
-    zh: "无先修要求。第 2 次课请带笔记本电脑并提前安装豆包电脑版，没有电脑的用手机上的豆包；第 3、4 次课请带笔记本电脑并打开豆包，课上写结课提案；最后一次课有手环或智能手表的同学请戴来。",
+    en: "None. For Session 2, bring a laptop with the Doubao desktop app installed, or use Doubao on your phone.",
+    zh: "无先修要求。第 2 次课请带笔记本电脑并提前安装豆包电脑版，没有电脑的用手机上的豆包。",
   },
 };
 
@@ -37,15 +37,15 @@ const sessions: { date: L; slot: L; title: L; covers: L; activity: L }[] = [
   },
   {
     date: { en: "Tue, Dec 22", zh: "12 月 22 日 周二" }, slot: { en: "Periods 7–8", zh: "7—8 节" },
-    title: { en: "Images and video: recognising movement, judging, and generated pictures", zh: "图像与视频：动作识别、裁判辅助与生成图片" },
-    covers: { en: "Learning from data, images as numbers, layered features, overfitting and testing on new people, pose estimation, electronic line calling and semi-automated offside, validity, adversarial examples, diffusion models, and spotting and labelling generated images and video.", zh: "从数据学习、画面是数字、逐层学特征、过拟合与换人测试、姿态估计、电子线审与半自动越位、效度三要素、对抗样本、扩散模型，以及识别和标识 AI 生成的图片视频。" },
-    activity: { en: "Watch a network overfit; with Doubao, write the first half of your final proposal on your own topic: narrow the question, write the problem and evidence, draw a scheme figure and check it, and format the page.", zh: "看神经网络怎样过拟合；用豆包以自己的题目写出结课提案的前半份：定题、写问题和证据、画方案示意图并核查、调格式。" },
+    title: { en: "Images, video and body data", zh: "图像、视频与身体数据" },
+    covers: { en: "Learning from data, images as numbers, layered features, overfitting and testing on new people, pose estimation, electronic line calling and semi-automated offside, validity, adversarial examples, diffusion models, and spotting and labelling generated images and video; what a fitness band really measures, validity studies, training load, and who owns sports data.", zh: "从数据学习、画面是数字、逐层学特征、过拟合与换人测试、姿态估计、电子线审与半自动越位、效度三要素、对抗样本、扩散模型，识别和标识 AI 生成的图片视频；手环到底测了什么、效度研究、训练负荷、运动数据归谁。" },
+    activity: { en: "Generate a flowchart with Doubao (Homework 3).", zh: "用豆包生成流程图（作业三）。" },
   },
   {
     date: { en: "Wed, Dec 23", zh: "12 月 23 日 周三" }, slot: { en: "Periods 1–2", zh: "1—2 节" },
-    title: { en: "Body data: wearables, training load and data privacy", zh: "身体数据：手环、训练负荷与数据隐私" },
-    covers: { en: "What a fitness band really measures, validity studies and agreement plots, whether training load predicts injury, simulating an athlete's muscles, who owns sports data, federated learning, accountability and fairness.", zh: "手环到底测了什么、效度研究与一致性分析、训练负荷能否预测伤病、在电脑里模拟运动员的肌肉骨骼、运动数据归谁、联邦学习、问责与公平。" },
-    activity: { en: "Finish the final proposal in class (AI plan, risks, peer check) and submit it; late submissions are accepted until 23:59 the same day.", zh: "当堂写完结课提案（AI 方案、风险、同桌互查）并提交，没写完的当晚 23:59 前补交。" },
+    title: { en: "Writing papers with AI, within the rules", zh: "合规地用 AI 写论文" },
+    covers: { en: "Typical features of AI-written text, seen in real papers, and how to use AI in your own paper within the rules of academic integrity.", zh: "结合具体论文例子分析 AI 写作的特征，以及怎样合规地用 AI 写论文。" },
+    activity: { en: "Look for features of AI writing in passages from real papers.", zh: "在具体的论文段落里找 AI 写作的特征。" },
   },
 ];
 
@@ -70,7 +70,7 @@ const homeworks: { title: L; out: L; due: L; tasks: { item: L; pts: string }[]; 
   {
     title: { en: "Homework 1. Record an AI getting it wrong", zh: "作业一　录下 AI 出错的过程" },
     out: { en: "After Session 1 (Dec 15)", zh: "第 1 次课后（12 月 15 日）" },
-    due: { en: "Before Session 3 (Dec 22)", zh: "第 3 次课前（12 月 22 日）" },
+    due: { en: "Dec 31", zh: "12 月 31 日" },
     tasks: [
       { item: { en: "With DeepThink on, ask DeepSeek questions from your field until it gets one wrong. Record the screen for 1 to 3 minutes.", zh: "在 DeepSeek 打开“深度思考”后问你专业里的问题，直到它答错一题，录屏 1 到 3 分钟。" }, pts: "2" },
       { item: { en: "Show which sentence is wrong, using a textbook, guideline, rulebook or reliable news source.", zh: "用教材、指南、规则原文或权威媒体，指出它错在哪一句。" }, pts: "1" },
@@ -81,7 +81,7 @@ const homeworks: { title: L; out: L; due: L; tasks: { item: L; pts: string }[]; 
   {
     title: { en: "Homework 2. Thirty characters, ten key points", zh: "作业二　30 个字，命中 10 个要点" },
     out: { en: "After Session 2 (Dec 16)", zh: "第 2 次课后（12 月 16 日）" },
-    due: { en: "Before Session 3 (Dec 22)", zh: "第 3 次课前（12 月 22 日）" },
+    due: { en: "Dec 31", zh: "12 月 31 日" },
     tasks: [
       { item: { en: "Passage: “Overfitting means a model learns its training data too rigidly, memorising even its chance features. It does very well on the training data but clearly worse on new data it has never seen, that is, it generalises poorly. It is like a student who has memorised the answers to a workbook and cannot do a new set of questions. For example, a classifier trained on phone videos to recognise squats with knee valgus scores 95% on the one person whose videos trained it, but only 60% on a new person, because it has memorised that person's build and movement habits. Trained instead on videos of 8 people of different heights and builds, it scores 85% on a new person. A change in camera angle or lighting lowers accuracy too. Common remedies are collecting more varied data, data augmentation, such as flipping the video or adjusting brightness, and regularization to limit model complexity.” Key points (★ marks the 4 pieces of key information): (1) ★ good on training data, worse on new data (2) memorises chance features (3) generalises poorly (4) the student who memorised answers (5) ★ a classifier for squats with knee valgus (6) ★ trained on one person: 95% on that person, 60% on a new person (7) ★ trained on 8 people: 85% on a new person (8) camera angle and lighting (9) data augmentation (10) regularization. With DeepThink off, in a new chat, send one prompt of at most 30 characters (punctuation not counted, no attachments, no follow-up) and count the key points hit. Accuracy = hits ÷ 10. Full marks: at least 80% with all 4 pieces of key information correct; 6 or 7 hits, or incomplete key information, earn 1 point. There is no required number of rounds: the shorter the better, and finishing is enough.", zh: "原文：“过拟合是指模型把训练数据学得太死，连其中的偶然特征也一起记住了，结果在训练数据上表现很好，换成没见过的新数据却明显变差，也就是泛化能力差。这就像一个学生只背熟了练习题的答案，换一套题就不会做。比如用手机视频训练一个识别“膝内扣深蹲”的分类器，只用一个人的视频训练时，在这个人身上准确率是95%，换一个新人只有60%，因为它记住的是这个人的体型和动作习惯；把训练视频换成8个不同身高、体型的人以后，新人身上的准确率升到85%。拍摄角度和光线变了，准确率同样会下降。常用的应对办法有收集更多样的数据、做数据增强，比如把视频左右翻转、调整亮度，以及用正则化限制模型复杂度。”要点（★ 为 4 个关键信息）：① ★ 训练数据上好、新数据上差 ② 记住了偶然特征 ③ 泛化能力差 ④ 背答案的比喻 ⑤ ★ 膝内扣深蹲分类器 ⑥ ★ 只用 1 个人训练时本人 95%、新人 60% ⑦ ★ 换成 8 个人训练后新人 85% ⑧ 拍摄角度和光线 ⑨ 数据增强 ⑩ 正则化。关掉深度思考，新开对话，只发一条不超过 30 字的提示词（标点不算，不传附件，不追加消息），数出命中几个要点。准确率＝命中要点数 ÷ 10；准确率达到 80% 且 4 个关键信息完整无误为满分，命中 6 到 7 个或关键信息不全得 1 分。轮数不限，交互越简洁越好，完成即可。" }, pts: "2" },
       { item: { en: "Send your best prompt twice more. Which key points does it get without being told, which details did it invent, and why?", zh: "最好的提示词再生成两次：哪些要点不写它也猜中，哪些细节是它编的，为什么。" }, pts: "1" },
@@ -90,15 +90,13 @@ const homeworks: { title: L; out: L; due: L; tasks: { item: L; pts: string }[]; 
     submit: { en: "Screenshots or a recording of every attempt, the final reply as text, a table of hits, chat links, and your analysis. If the mistake can never be fixed, say whether it needs sources, web search, or a human check; that loses no points.", zh: "每次尝试的截图或录屏、最终那段文字、命中统计、对话链接和分析。错题改不好也照实写，说明这类错要靠给资料、联网，还是只能由人核查，不扣分。" },
   },
   {
-    title: { en: "Homework 3. Build one overfit and one underfit network", zh: "作业三　造一个过拟合、一个欠拟合" },
+    title: { en: "Homework 3. Generate a flowchart with Doubao", zh: "作业三　用豆包生成流程图" },
     out: { en: "After Session 3 (Dec 22)", zh: "第 3 次课后（12 月 22 日）" },
-    due: { en: "Dec 29", zh: "12 月 29 日前" },
+    due: { en: "Dec 31", zh: "12 月 31 日" },
     tasks: [
-      { item: { en: "In the neural network practice page, design the data, noise and network yourself so that training loss is low and test loss is clearly higher.", zh: "在神经网络练习页自己设计数据、噪声和网络，造出训练损失很低、测试损失明显更高的过拟合。" }, pts: "2" },
-      { item: { en: "Build another one where neither training nor test loss comes down, and explain why.", zh: "再造一个训练损失和测试损失都降不下来的欠拟合，说明原因。" }, pts: "2" },
-      { item: { en: "Pick one and fix it by changing a single setting. Show before and after.", zh: "任选一个，只改一个设置把它治好，交前后对比截图。" }, pts: "1" },
+      { item: { en: "Generate a flowchart with Doubao.", zh: "用豆包生成一张流程图。" }, pts: "5" },
     ],
-    submit: { en: "Screenshots that show both loss curves and every setting, with each example run at least twice.", zh: "截图要看得清两条损失曲线和全部设置，每个例子至少跑两次。" },
+    submit: { en: "The flowchart, following the requirements given in class.", zh: "流程图，具体要求以课上布置为准。" },
   },
 ];
 
@@ -169,7 +167,7 @@ export function SportsCourse() {
 
       <section aria-labelledby="homework">
         <h2 id="homework">{t({ en: "Homework", zh: "课后作业" })}</h2>
-        <p>{t({ en: "There are three assignments after Sessions 1 to 3; after Session 4 you write the final proposal. Each assignment is scored out of 5 on three tasks and counts for 10% of the grade. You may use AI for ideas and explanations; counts, screenshots and analysis must be your own.", zh: "第 1—3 次课后各一次作业，第 4 次课后写结课提案。每次作业满分 5 分，各占总评 10%。可以用 AI 找思路、解释概念；计数、截图和分析须是你自己的。" })}</p>
+        <p>{t({ en: "There are three assignments after Sessions 1 to 3; after Session 4 you write the final proposal. All assignments and the proposal are due on Dec 31. Each assignment is scored out of 5 and counts for 10% of the grade. You may use AI for ideas and explanations; counts, screenshots and analysis must be your own.", zh: "第 1—3 次课后各一次作业，第 4 次课后写结课提案。所有作业和提案都在 12 月 31 日截止。每次作业满分 5 分，各占总评 10%。可以用 AI 找思路、解释概念；计数、截图和分析须是你自己的。" })}</p>
         {homeworks.map((h) => (
           <div className="course-task" key={h.title.en}>
             <p className="course-task-title">{t(h.title)}<span className="course-task-note">{t(h.out)} · {t({ en: "due ", zh: "截止：" })}{t(h.due)}</span></p>
