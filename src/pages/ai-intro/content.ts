@@ -42,7 +42,7 @@ export const grading: { item: L; weight: string; parts?: { item: L; weight: stri
     item: { en: "Final", zh: "期末" },
     weight: "60%",
     parts: [
-      { item: { en: "Closed-book exam on Xuexitong (40 minutes)", zh: "学习通闭卷考试（40 分钟）" }, weight: "30" },
+      { item: { en: "Closed-book exam on Xuexitong (90 minutes)", zh: "学习通闭卷考试（90 分钟）" }, weight: "30" },
       { item: { en: "Individual final project", zh: "个人期末大作业" }, weight: "30" },
     ],
   },
@@ -946,18 +946,16 @@ export const homeworks: Homework[] = [
 ];
 
 export const exam = {
-  mock: "/teach/ai-intro/tools/mock/",
-  bank: "/teach/ai-intro/tools/bank/",
-  when: { en: "Time and place to be announced, after New Year's Day at the earliest.", zh: "时间、地点另行通知，最早在元旦之后。" },
+  when: { en: "January 4, 2027, 20:05 (Beijing time), on Xuexitong.", zh: "2027 年 1 月 4 日 20:05，在学习通进行。" },
   rows: [
     { item: { en: "Single choice", zh: "单项选择" }, n: "30", each: "2", total: "60" },
     { item: { en: "True or false", zh: "判断" }, n: "20", each: "2", total: "40" },
   ],
   notes: [
-    { en: "A short, simple exam: closed book on Xuexitong, 40 minutes, single choice and true or false only, 100 points, counted as 30% of the final grade. No AI tools, search engines, or notes. Switching windows is monitored.", zh: "一场简单的考试：学习通闭卷，40 分钟，只有单选和判断，卷面 100 分，按 30% 计入总评。不得使用 AI 工具、搜索引擎或资料，开启防切屏。" },
-    { en: "It checks the basic ideas of the course: the main methods, what their results mean, and the risks of AI.", zh: "考的是这门课的基本概念：主要方法、结果怎么看，以及人工智能的风险。" },
-    { en: "The real exam covers the same ideas as the public question bank (360 questions with answers and explanations), but its situations, questions and options are rewritten, so learn the reasons, not the answers. Every question gives a situation to reason about; none asks you to recall names, dates or numbers.", zh: "正式考试和公开题库（360 题，附答案和解析）考同样的思想和准则，但情境、问法和选项会重新编写，不照搬原题，要弄懂为什么，不要背答案。每道题都是给一个情境让你判断，不考人名、年份和数字。" },
-    { en: "The online mock exam can be taken as many times as you like. Nothing is recorded, and its questions will not appear in the real exam.", zh: "在线模拟测验可以反复做，不记录、不计分，模拟题不会出现在正式考试中。" },
+    { en: "Closed book, 90 minutes (expected to take about 45), 100 points, counted as 30% of the final grade. No AI tools, search engines, or notes. Switching windows is monitored.", zh: "闭卷，90 分钟，预计 45 分钟左右可以做完，卷面 100 分，按 30% 计入总评。不得使用 AI 工具、搜索引擎或资料，开启防切屏。" },
+    { en: "All eight lectures are covered with roughly equal weight. Basic methods and principles take 50 points. Risks, reliability, and responsible use take the other 50.", zh: "8 讲都考，各讲分值大致相当。基本方法与原理占 50 分，风险、可靠性与负责任使用占 50 分。" },
+    { en: "Most questions give a situation to reason about, so understanding matters more than memorizing. There is no programming and no formula derivation. A few questions ask directly about what you did and found in the regular assignments, without repeating the background.", zh: "大多数题给一个情境让你判断，重在理解，不考编程和公式推导。少量题直接问平时作业里的做法和结论，不再重复作业背景。" },
+    { en: "To review, go through the slides of each lecture, especially the summary pages at the end, and your own seven assignments.", zh: "复习时看各讲课件，重点是每讲结尾的总结页，再看自己交过的 7 次作业。" },
   ] as L[],
 };
 
